@@ -1,0 +1,36 @@
+const {chromium}=require('C:/Users/Nguyen Nhi/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),base='http://127.0.0.1:8013',pass=JSON.parse(fs.readFileSync(path.join(__dirname,'account-flow-private.json'))).password;
+const results=[],errors=[];let browser;
+const mark=name=>{results.push({name,passed:true});console.log('PASS '+name);};
+(async()=>{
+ browser=await chromium.launch({channel:'chrome',headless:true});
+ const contexts=await Promise.all([browser.newContext(),browser.newContext(),browser.newContext(),browser.newContext({viewport:{width:390,height:844}})]);
+ const [a,c,old,p]=await Promise.all(contexts.map(x=>x.newPage()));
+ for(const page of[a,c,old,p]){page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());}
+ const login=async(page,name)=>{await page.goto(base+'/dang-nhap');await page.locator('#username').fill(name);await page.locator('#password').fill(pass);await page.locator('.auth-panel button[type=submit]').click();await page.waitForLoadState();};
+ const edit=async(name,enabled)=>{await a.goto(base+'/quan-tri/accounts/'+name+'/sua');await a.locator('[name=enable]').setChecked(enabled);await a.locator('.form-actions button').click();await a.waitForLoadState();};
+ const error=()=>a.getByText('Không thể khóa hoặc xóa quản trị viên đang hoạt động cuối cùng.',{exact:true});
+ await login(a,'__flow_admin');await login(c,'__flow_customer');await login(old,'__flow_customer');
+ await edit('__flow_admin',false);assert.ok(await error().isVisible());mark('Last active admin lock blocked despite another inactive admin');
+ await a.goto(base+'/quan-tri/accounts');await a.locator('tr').filter({hasText:'__flow_admin'}).getByRole('button',{name:'Xóa',exact:true}).click();await a.waitForLoadState();assert.ok(await error().isVisible());mark('Last active admin deletion blocked');
+ const legacy=await a.evaluate(async()=>{const token=document.querySelector('input[name=_token]').value;const r=await fetch('/suataikhoan.php?tendangnhap=__flow_admin',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({_token:token,tendangnhap:'__flow_admin',hoten:'Kiểm thử riêng'})});return (await r.text()).includes('Không thể khóa hoặc xóa quản trị viên đang hoạt động cuối cùng.');});assert.equal(legacy,true);mark('Legacy PHP edit cannot lock last admin');
+ await edit('__flow_customer',false);await c.goto(base+'/gio-hang');assert.ok(c.url().endsWith('/dang-nhap'));mark('Locking customer revokes current browser session');
+ await login(c,'__flow_customer');assert.ok(c.url().endsWith('/dang-nhap'));assert.ok(await c.locator('[data-error-summary]').isVisible());mark('Locked customer login rejected');
+ await edit('__flow_customer',true);await old.goto(base+'/gio-hang');assert.ok(old.url().endsWith('/dang-nhap'));await login(c,'__flow_customer');assert.equal(c.url(),base+'/');mark('Unlock requires fresh login and old session stays invalid');
+ const forbidden=await c.goto(base+'/quan-tri/accounts');assert.equal(forbidden.status(),403);mark('Customer receives 403 on account management');
+ await a.setViewportSize({width:1440,height:1000});await edit('__flow_admin',false);await a.screenshot({path:path.join(root,'docs/security-screenshots/last-admin-retest-desktop.png'),fullPage:true});
+ await p.goto(base+'/dang-ky');await p.locator('#username').fill('__flow_registered');await p.locator('#password').fill(pass);await p.locator('#password-confirm').fill(pass);await p.locator('#email').fill('tniw.dev@gmail.com');await p.locator('.auth-panel button[type=submit]').click();await p.waitForURL('**/dang-ky/xac-nhan-email');
+ const sent=JSON.parse(fs.readFileSync(path.join(__dirname,'account-flow-private-mail.json')));assert.equal(sent.smtpAccepted,true);mark('Registration sends real verification email to tniw.dev@gmail.com');
+ await login(old,'__flow_registered');assert.ok(old.url().endsWith('/dang-nhap'));mark('Unverified registration cannot log in');
+ await p.locator('#email-code').fill('000000');await p.getByRole('button',{name:'Xác nhận và tạo tài khoản',exact:true}).click();await p.waitForLoadState();assert.ok(await p.locator('[data-error-summary]').isVisible());mark('Wrong registration code rejected');
+ await p.getByRole('button',{name:'Gửi lại mã',exact:true}).click();await p.waitForLoadState();assert.ok(await p.getByText('Vui lòng chờ đủ 60 giây sau lần gửi trước rồi gửi lại mã.',{exact:true}).isVisible());mark('Resend cooldown enforced');
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await p.locator('#email-code').fill('');await p.screenshot({path:path.join(root,'docs/security-screenshots/email-verification-mobile.png'),fullPage:true});
+ await p.setViewportSize({width:1440,height:1000});await p.screenshot({path:path.join(root,'docs/security-screenshots/email-verification-desktop.png'),fullPage:true});mark('Verification form fits mobile and desktop');
+ await p.locator('#email-code').fill(sent.code);await p.getByRole('button',{name:'Xác nhận và tạo tài khoản',exact:true}).click();await p.waitForURL('**/dang-nhap');mark('Delivered verification code completes registration');
+ await login(p,'__flow_registered');assert.equal(p.url(),base+'/');const r=await p.goto(base+'/quan-tri');assert.equal(r.status(),403);mark('Verified account can log in and retains customer permissions');
+ await p.goto(base+'/dang-ky/xac-nhan-email');assert.ok(p.url().endsWith('/dang-ky'));mark('Completed verification cannot be reopened or reused');
+ assert.deepEqual(errors,[]);
+ fs.writeFileSync(path.join(root,'docs/account-flow-results.json'),JSON.stringify({timestamp:new Date().toISOString(),database:'foodfast_v2_security_flow_test',smtp:'Real Gmail SMTP accepted; owner receipt not yet confirmed',results,consoleErrors:errors},null,2));
+})().catch(e=>{console.error('FAILED '+e.message);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();});

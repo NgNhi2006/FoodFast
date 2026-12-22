@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="D:\Website\FoodFastV2\phpunit.xml" tests="14" assertions="130" errors="0" failures="0" skipped="0" time="10.081961">
+    <testsuite name="Feature" tests="14" assertions="130" errors="0" failures="0" skipped="0" time="10.081961">
+      <testsuite name="Tests\Feature\AccountSecurityTest" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" tests="14" assertions="130" errors="0" failures="0" skipped="0" time="10.081961">
+        <testcase name="test_registration_password_policy_confirmation_and_activation_are_server_owned" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="26" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="17" time="1.101231"/>
+        <testcase name="test_plaintext_is_converted_without_changing_original_password_and_rejected_at_runtime" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="33" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="13" time="1.448820"/>
+        <testcase name="test_disabled_account_cannot_login_or_keep_session" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="43" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="10" time="0.387847"/>
+        <testcase name="test_unlocking_does_not_revive_an_old_session" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="50" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="4" time="0.576299"/>
+        <testcase name="test_last_active_admin_cannot_be_deleted_or_locked_including_legacy_edit" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="56" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="10" time="0.395855"/>
+        <testcase name="test_admin_can_lock_another_admin_but_that_session_stops" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="65" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="4" time="0.380849"/>
+        <testcase name="test_password_change_and_session_revocation_require_current_password" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="71" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="11" time="1.637865"/>
+        <testcase name="test_sensitive_fields_are_never_flashed_after_validation_error" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="80" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="6" time="0.386798"/>
+        <testcase name="test_reset_mail_uses_saved_email_and_token_is_hashed_expiring_single_use" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="84" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="12" time="0.753013"/>
+        <testcase name="test_two_factor_enrollment_challenge_replay_recovery_and_disable" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="95" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="20" time="1.112110"/>
+        <testcase name="test_two_factor_challenge_expires_and_cannot_bypass_lock" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="108" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="6" time="0.370324"/>
+        <testcase name="test_logs_are_admin_only_append_only_and_do_not_contain_secrets" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="114" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="7" time="0.627743"/>
+        <testcase name="test_server_search_and_pagination_keep_query_and_do_not_search_passwords" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="121" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="5" time="0.479396"/>
+        <testcase name="test_referenced_category_and_account_cannot_be_deleted" file="D:\Website\FoodFastV2\tests\Feature\AccountSecurityTest.php" line="128" class="Tests\Feature\AccountSecurityTest" classname="Tests.Feature.AccountSecurityTest" assertions="5" time="0.423813"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

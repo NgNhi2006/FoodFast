@@ -1,0 +1,21 @@
+{
+  "preview": "Browser render of email HTML; not a Gmail/Outlook rendering guarantee. Text selection checked; system clipboard not modified.",
+  "demoCode": true,
+  "results": [
+    {
+      "width": 1440,
+      "noOverflow": true,
+      "codeSelectableWithoutSpaces": true
+    },
+    {
+      "width": 390,
+      "noOverflow": true,
+      "codeSelectableWithoutSpaces": true
+    },
+    {
+      "width": 320,
+      "noOverflow": true,
+      "codeSelectableWithoutSpaces": true
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T01:23:14.705048+00:00",
+  "title": "Design System: FoodFast V2",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted"
+      },
+      "orange": {
+        "role": "primary",
+        "displayName": "Orange"
+      },
+      "orange-dark": {
+        "role": "primary",
+        "displayName": "Orange Dark"
+      },
+      "peach": {
+        "role": "neutral",
+        "displayName": "Peach"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White"
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger"
+      },
+      "success-text": {
+        "role": "neutral",
+        "displayName": "Success Text"
+      },
+      "success-surface": {
+        "role": "neutral",
+        "displayName": "Success Surface"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper"
+      },
+      "forest": {
+        "role": "primary",
+        "displayName": "Forest"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Menu display",
+        "purpose": "Opening copy uses a responsive clamp and 46px at 700px and below."
+      },
+      "body": {
+        "displayName": "Shopping body",
+        "purpose": "Readable Vietnamese copy."
+      },
+      "brand-display": {
+        "displayName": "Brand introduction",
+        "purpose": "Home opening; 56px at 1100px, 46px at 700px, 41px at 360px."
+      },
+      "wordmark": {
+        "displayName": "Selectable FoodFast wordmark",
+        "purpose": "Identity text paired with the flat f/loaf symbol."
+      }
+    },
+    "shadows": [
+      {
+        "name": "account-dropdown",
+        "value": "0 10px 30px #2a211c20",
+        "purpose": "Account menu elevation."
+      },
+      {
+        "name": "pinned-actions",
+        "value": "-3px 0 6px #29211c0a",
+        "purpose": "Mobile table right action boundary."
+      },
+      {
+        "name": "category-dropdown",
+        "value": "0 12px 24px #293c3114",
+        "purpose": "Desktop food-type dropdown; removed on phones."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Opening entrance and button transform."
+      },
+      {
+        "name": "button-transition",
+        "value": "background .18s, color .18s, transform .25s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Button state changes; disabled under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "1100",
+        "value": "1100px"
+      },
+      {
+        "name": "1000",
+        "value": "1000px"
+      },
+      {
+        "name": "850",
+        "value": "850px"
+      },
+      {
+        "name": "600",
+        "value": "600px"
+      },
+      {
+        "name": "700",
+        "value": "700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary button as implemented in FoodFast.",
+      "html": "<button class=\"ds-primary\">Khám phá thực đơn</button>",
+      "css": ".ds-primary{font-family:var(--font,\"Familjen Grotesk\",sans-serif);font-size:16px;background:var(--orange-dark,#91472d);color:#fff;border:0;border-radius:8px;padding:13px 23px;min-height:50px;font-weight:600;cursor:pointer;transition:background .2s}.ds-primary:hover{background:#743721}.ds-primary:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    },
+    {
+      "name": "Light button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Light button as implemented in FoodFast.",
+      "html": "<button class=\"ds-light\">Chọn món</button>",
+      "css": ".ds-light{font-family:var(--font,\"Familjen Grotesk\",sans-serif);font-size:16px;background:#fff;color:var(--ink,#293c31);border:0;border-radius:8px;padding:13px 23px;min-height:50px;font-weight:600;cursor:pointer}.ds-light:hover{background:#ffe9d7}.ds-light:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Outline button as implemented in FoodFast.",
+      "html": "<button class=\"ds-outline\">Trở về danh sách</button>",
+      "css": ".ds-outline{font-family:var(--font,\"Familjen Grotesk\",sans-serif);font-size:16px;background:transparent;color:var(--ink,#293c31);border:1px solid #cfc6bc;border-radius:8px;padding:13px 23px;min-height:50px;font-weight:600;cursor:pointer}.ds-outline:hover{background:var(--peach,#f0e1ce)}.ds-outline:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    },
+    {
+      "name": "Input field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Input field as implemented in FoodFast.",
+      "html": "<label class=\"ds-label\">Họ và tên<input class=\"ds-input\" placeholder=\"Nhập họ tên\"></label>",
+      "css": ".ds-label{font-family:var(--font,\"Familjen Grotesk\",sans-serif);font-size:16px;display:grid;gap:7px;font-size:15px;font-weight:600;color:var(--ink,#293c31)}.ds-input{font-family:var(--font,\"Familjen Grotesk\",sans-serif);font-size:16px;background:#fff;color:var(--ink,#293c31);border:1px solid #aaa59d;border-radius:7px;padding:11px 14px;min-height:50px}.ds-input:focus{border-color:var(--orange,#b4623d)}.ds-input:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    },
+    {
+      "name": "Shopping navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Shopping navigation as implemented in FoodFast.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-active\" href=\"#menu\">Thực đơn</a><a href=\"#contact\">Liên hệ</a></nav>",
+      "css": ".ds-nav{font-family:var(--font,\"Familjen Grotesk\",sans-serif);font-size:16px;display:flex;gap:28px}.ds-nav a{color:var(--ink,#293c31);padding:10px 0;text-decoration:none;font-weight:500}.ds-nav a:hover,.ds-nav a.ds-active{color:var(--orange-dark,#91472d)}.ds-nav a.ds-active{border-bottom:2px solid var(--orange,#b4623d)}.ds-nav a:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    },
+    {
+      "name": "Catalog type link",
+      "kind": "chip",
+      "refersTo": "catalog-type",
+      "description": "Desktop catalog rail link; mobile uses a native selector and submit.",
+      "html": "<a class=\"ds-type\" href=\"#menu\">Bánh mặn <small>4</small></a>",
+      "css": ".ds-type{font-family:var(--font,\"Familjen Grotesk\",sans-serif);display:flex;justify-content:space-between;gap:12px;padding:13px 14px;min-height:50px;box-sizing:border-box;border:1px solid transparent;border-radius:7px;color:var(--ink,#293c31);text-decoration:none;font-size:16px}.ds-type:hover{background:#f1e9da}.ds-type:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    },
+    {
+      "name": "Selected catalog type",
+      "kind": "chip",
+      "refersTo": "catalog-type-selected",
+      "description": "Current catalog type with forest fill and explicit current state.",
+      "html": "<a class=\"ds-selected\" aria-current=\"true\" href=\"#menu\">Tất cả món <small>24</small></a>",
+      "css": ".ds-selected{font-family:var(--font,\"Familjen Grotesk\",sans-serif);display:flex;justify-content:space-between;gap:12px;padding:13px 14px;min-height:50px;box-sizing:border-box;border:1px solid transparent;border-radius:7px;background:var(--forest,#294e3e);color:var(--paper,#fffdf8);text-decoration:none;font-size:16px}.ds-selected:hover{background:var(--forest,#294e3e)}.ds-selected:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    },
+    {
+      "name": "Meal tile",
+      "kind": "card",
+      "refersTo": "meal-tile",
+      "description": "Unboxed meal name, price and add control beneath a square food illustration; catalog names use 18px desktop and 16px mobile.",
+      "html": "<article class=\"ds-meal\"><a href=\"#meal\">Croissant bơ</a><div><strong>32.000đ</strong><button aria-label=\"Thêm Croissant bơ\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\"><path d=\"M12 5v14M5 12h14\"/></svg></button></div></article>",
+      "css": ".ds-meal{font-family:var(--font,\"Familjen Grotesk\",sans-serif);font-size:16px;max-width:280px;color:var(--ink,#293c31)}.ds-meal a{font-size:18px;font-weight:600;text-decoration:none;color:inherit}.ds-meal a:hover{color:var(--orange-dark,#91472d)}.ds-meal>div{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.ds-meal strong{font-size:20px;color:var(--orange-dark,#91472d)}.ds-meal button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:10px;background:#eee4d2;color:var(--forest,#294e3e);cursor:pointer}.ds-meal button:hover{background:var(--forest,#294e3e);color:white}.ds-meal a:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}.ds-meal button:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    },
+    {
+      "name": "Brand lockup",
+      "kind": "custom",
+      "refersTo": "brand-lockup",
+      "description": "Flat f/loaf monogram with selectable wordmark; warm-white reverse in the footer.",
+      "html": "<a class=\"ds-brand\" href=\"#home\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" class=\"ds-brand-symbol\" aria-hidden=\"true\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M42 3C31-1 23 6 20 17l-2 7h-6a5 5 0 0 0 0 10h3L7 55c-2 5 0 7 5 7h38c9 0 13-6 10-14-3-8-10-13-19-13-7 0-14 2-19 6l2-7h12a5 5 0 1 0 0-10h-9l1-5c2-6 5-8 9-7 2 2 6 3 9 1 5-3 2-9-4-10ZM20 52c3-7 9-11 15-11-4 2-7 6-8 10-3 2-5 2-7 1Zm16 0c1-5 4-8 9-9 4 2 6 4 7 7-5-3-10-1-14 2-1 1-2 1-2 0Z\"/></svg><span>FoodFast<span class=\"ds-brand-dot\">.</span></span></a>",
+      "css": ".ds-brand{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;text-decoration:none;color:var(--forest,#294e3e);font-family:\"Familjen Grotesk\",\"Segoe UI\",sans-serif;font-size:29px;font-weight:700;line-height:1;letter-spacing:-1px}.ds-brand-symbol{display:block;width:43px;height:43px}.ds-brand-dot{color:var(--orange-dark,#91472d)}.ds-brand:focus-visible{outline:3px solid #ba4e10;outline-offset:4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Photographic Food Menu",
+    "overview": "FoodFast retains its warm photographic menu world: food imagery, clear names and prices, and direct controls. Forest-green typography provides structure while muted terracotta marks actions and prices; cream and warm paper surfaces keep ordering legible. Home and about extend this world with an editorial brand introduction before ordering content, as recorded in .impeccable/surfaces/brand-home.md.\n\nThe same visual vocabulary continues into management with denser tables and forms. A flat f/loaf symbol and selectable FoodFast wordmark replace the former logo. The catalog combines the retained owner-provided atlas with original AI-generated food illustrations; the new table banner is also AI-generated. Familjen Grotesk is served locally with its OFL license. This is an extension of the incumbent world, not a palette or font replacement.",
+    "keyCharacteristics": [
+      "Food imagery leads the menu; generated illustrations are described as illustrations.",
+      "Forest text and terracotta emphasis sit on warm paper and cream surfaces.",
+      "Rounded controls remain distinct from rectangular photographic composition.",
+      "Storefront spacing opens up; management tables keep records compact."
+    ],
+    "rules": [
+      {
+        "name": "The Price Pair Rule",
+        "body": "Show the current price in strong orange text; show the previous price smaller and struck through only when it exceeds the current price.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Use the local Familjen Grotesk family across shopping and management, with role changes carried by size and weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Surface Rule",
+        "body": "Separate ordinary content through surface color, spacing and thin borders; use the observed shadows for the dropdown and pinned table boundary.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Illustration Disclosure Rule",
+        "body": "Keep “Ảnh minh họa” visible in the home hero, including phones. Catalog, detail and cart use resources/views/partials/food-illustration-note.blade.php when FoodImage::frame recognizes the generated or reference sprite imagery. Ordinary uploaded images are not automatically classified or labeled as AI. The detail disclosure states that all four views are whole-dish and close-up crops of one image. Shared disclosure copy uses the existing muted form-note treatment (13px, 1.65 line height), not a new palette or component redesign. Source evidence includes the updated store/catalog.blade.php, store/detail.blade.php and store/cart.blade.php templates and the final brand-story.css override.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do use the new f/loaf lockup and owner-authorized imagery with its recorded provenance.",
+      "Do give forms visible labels and controls the shared keyboard focus ring.",
+      "Do preserve the hierarchy of meal image, name, current price and add action.",
+      "Do collapse shopping grids and management navigation for smaller viewports."
+    ],
+    "donts": [
+      "Don't invent discounts, ratings or independent gallery photographs; menu names and prices follow owner-authorized catalog changes.",
+      "Don't apply the account dropdown shadow to every product tile.",
+      "Don't treat decorative hover motion as necessary to complete a task."
+    ]
+  }
+}

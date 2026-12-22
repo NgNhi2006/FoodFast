@@ -1,0 +1,434 @@
+[
+    {
+        "file": "food-images\/73d7d06dd93f2278a51c953a0d8623cee41f5eb860e8ab2891d63199ba814d56-360.webp",
+        "origin": "Existing V2 upload\/a1.jpg",
+        "source_sha256": "23075fa3cc583d8707e5cafeb302d835579abe69fdd4e0f5ac75d7bf8e9c47ca",
+        "source_bytes": 47010,
+        "bytes": 11772,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/73d7d06dd93f2278a51c953a0d8623cee41f5eb860e8ab2891d63199ba814d56-720.webp",
+        "origin": "Existing V2 upload\/a1.jpg",
+        "source_sha256": "23075fa3cc583d8707e5cafeb302d835579abe69fdd4e0f5ac75d7bf8e9c47ca",
+        "source_bytes": 47010,
+        "bytes": 21984,
+        "width": 540,
+        "height": 360
+    },
+    {
+        "file": "food-images\/3695432abd7b32d7dbf6cf359906475b092974fdc9f72869ee0c600be2da8258-360.webp",
+        "origin": "Existing V2 upload\/a3.jpg",
+        "source_sha256": "7a68a9a9a119c942cca0564ce419e673c931749749c8f4c7766291135a77828e",
+        "source_bytes": 66215,
+        "bytes": 13456,
+        "width": 360,
+        "height": 202
+    },
+    {
+        "file": "food-images\/3695432abd7b32d7dbf6cf359906475b092974fdc9f72869ee0c600be2da8258-720.webp",
+        "origin": "Existing V2 upload\/a3.jpg",
+        "source_sha256": "7a68a9a9a119c942cca0564ce419e673c931749749c8f4c7766291135a77828e",
+        "source_bytes": 66215,
+        "bytes": 34468,
+        "width": 643,
+        "height": 360
+    },
+    {
+        "file": "food-images\/668ba7efca54f89641c0657091fb58737015b81f1d72bf49bb9ac52de977a265-360.webp",
+        "origin": "Existing V2 upload\/a2.avif",
+        "source_sha256": "202dea474ae307dabc0099317f560d7306709760d37d507c9f25e37e4a9d1440",
+        "source_bytes": 45284,
+        "bytes": 17016,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/668ba7efca54f89641c0657091fb58737015b81f1d72bf49bb9ac52de977a265-720.webp",
+        "origin": "Existing V2 upload\/a2.avif",
+        "source_sha256": "202dea474ae307dabc0099317f560d7306709760d37d507c9f25e37e4a9d1440",
+        "source_bytes": 45284,
+        "bytes": 43206,
+        "width": 626,
+        "height": 417
+    },
+    {
+        "file": "food-images\/c8c454166a74492d3e7e2369d62ce42a3b2aac1b258873fc8a01243a22880ec4-360.webp",
+        "origin": "Existing V2 upload\/a4.jpg",
+        "source_sha256": "fabcb4afe15d380ba4b3b91ccd98d6761395d6e8e3aa34034b355697f36612e9",
+        "source_bytes": 51094,
+        "bytes": 17166,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/c8c454166a74492d3e7e2369d62ce42a3b2aac1b258873fc8a01243a22880ec4-720.webp",
+        "origin": "Existing V2 upload\/a4.jpg",
+        "source_sha256": "fabcb4afe15d380ba4b3b91ccd98d6761395d6e8e3aa34034b355697f36612e9",
+        "source_bytes": 51094,
+        "bytes": 41684,
+        "width": 612,
+        "height": 408
+    },
+    {
+        "file": "food-images\/962a88c46185201ffdc110762b112fdefcc7dd0b05345a8734f17caa6a72729d-360.webp",
+        "origin": "Existing V2 upload\/a6.jpg",
+        "source_sha256": "85a09ee7125de76af76bdd25176c6234d7c5aca8eb29e83334fb984ac21b5cd0",
+        "source_bytes": 140478,
+        "bytes": 19960,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/962a88c46185201ffdc110762b112fdefcc7dd0b05345a8734f17caa6a72729d-720.webp",
+        "origin": "Existing V2 upload\/a6.jpg",
+        "source_sha256": "85a09ee7125de76af76bdd25176c6234d7c5aca8eb29e83334fb984ac21b5cd0",
+        "source_bytes": 140478,
+        "bytes": 48432,
+        "width": 720,
+        "height": 480
+    },
+    {
+        "file": "food-images\/832544ff220a55e3f90b63602756879512156e44d4bf113869086d17ddcb426a-360.webp",
+        "origin": "Existing V2 upload\/a8.jpg",
+        "source_sha256": "0a255bd7a5271d22f4d5c17ffa38623713af2895cbcea9ca4ea7559b20af1aed",
+        "source_bytes": 103451,
+        "bytes": 17764,
+        "width": 360,
+        "height": 203
+    },
+    {
+        "file": "food-images\/832544ff220a55e3f90b63602756879512156e44d4bf113869086d17ddcb426a-720.webp",
+        "origin": "Existing V2 upload\/a8.jpg",
+        "source_sha256": "0a255bd7a5271d22f4d5c17ffa38623713af2895cbcea9ca4ea7559b20af1aed",
+        "source_bytes": 103451,
+        "bytes": 47024,
+        "width": 720,
+        "height": 405
+    },
+    {
+        "file": "food-images\/dc40b3048137124a5ed04f6512daa9ae2a1675bab69875ad38be70148c115c65-360.webp",
+        "origin": "Existing V2 upload\/a5.jfif",
+        "source_sha256": "1fb64b597f92432b6d74b1a893d49865ed40e726d93b0482660e67c49a86e768",
+        "source_bytes": 15066,
+        "bytes": 13092,
+        "width": 275,
+        "height": 183
+    },
+    {
+        "file": "food-images\/dc40b3048137124a5ed04f6512daa9ae2a1675bab69875ad38be70148c115c65-720.webp",
+        "origin": "Existing V2 upload\/a5.jfif",
+        "source_sha256": "1fb64b597f92432b6d74b1a893d49865ed40e726d93b0482660e67c49a86e768",
+        "source_bytes": 15066,
+        "bytes": 13092,
+        "width": 275,
+        "height": 183
+    },
+    {
+        "file": "food-images\/4a061147869bde0fd78485b27c1becff71e522be9b4470aa77540bdfd1eddde6-360.webp",
+        "origin": "Existing V2 upload\/a7.jpg",
+        "source_sha256": "363e87015d6604bccbe7774a6524afa03ed3f422f3c35eeef613accfcdd669b3",
+        "source_bytes": 120562,
+        "bytes": 21336,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/4a061147869bde0fd78485b27c1becff71e522be9b4470aa77540bdfd1eddde6-720.webp",
+        "origin": "Existing V2 upload\/a7.jpg",
+        "source_sha256": "363e87015d6604bccbe7774a6524afa03ed3f422f3c35eeef613accfcdd669b3",
+        "source_bytes": 120562,
+        "bytes": 54126,
+        "width": 720,
+        "height": 480
+    },
+    {
+        "file": "food-images\/1765835e3acd862f844e96d2408a7fd8caaecc5eef2371a63a377dab49e77d3a-360.webp",
+        "origin": "Existing V2 upload\/d4.jpg",
+        "source_sha256": "0d77c256030eb27f7c61e4bf13c8e7d515c6bb0fedb2e9d83204a8a0d9a012c6",
+        "source_bytes": 1174873,
+        "bytes": 22040,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/1765835e3acd862f844e96d2408a7fd8caaecc5eef2371a63a377dab49e77d3a-720.webp",
+        "origin": "Existing V2 upload\/d4.jpg",
+        "source_sha256": "0d77c256030eb27f7c61e4bf13c8e7d515c6bb0fedb2e9d83204a8a0d9a012c6",
+        "source_bytes": 1174873,
+        "bytes": 65694,
+        "width": 720,
+        "height": 480
+    },
+    {
+        "file": "food-images\/3520a0f78ee174898c6c3b9ebc1a47d2fe40c954afc2c36c6782ca1eab04b257-360.webp",
+        "origin": "Existing V2 upload\/d5.jpg",
+        "source_sha256": "98b379e3aac3ccd5c2384f01e50fcc6bb44d35fd148af2db91ceba55b7e21515",
+        "source_bytes": 135326,
+        "bytes": 22122,
+        "width": 360,
+        "height": 268
+    },
+    {
+        "file": "food-images\/3520a0f78ee174898c6c3b9ebc1a47d2fe40c954afc2c36c6782ca1eab04b257-720.webp",
+        "origin": "Existing V2 upload\/d5.jpg",
+        "source_sha256": "98b379e3aac3ccd5c2384f01e50fcc6bb44d35fd148af2db91ceba55b7e21515",
+        "source_bytes": 135326,
+        "bytes": 69042,
+        "width": 720,
+        "height": 536
+    },
+    {
+        "file": "food-images\/07beac02fb48f98d4cf783feb962f14c587153d2a579f9d0e4d64f5932d061a5-360.webp",
+        "origin": "Existing V2 upload\/d6.jpg",
+        "source_sha256": "6a26e6733f6904d8dd1c5b47a2a8066bfe2fb7b5c7e845eed14af924672fc051",
+        "source_bytes": 166048,
+        "bytes": 15128,
+        "width": 360,
+        "height": 203
+    },
+    {
+        "file": "food-images\/07beac02fb48f98d4cf783feb962f14c587153d2a579f9d0e4d64f5932d061a5-720.webp",
+        "origin": "Existing V2 upload\/d6.jpg",
+        "source_sha256": "6a26e6733f6904d8dd1c5b47a2a8066bfe2fb7b5c7e845eed14af924672fc051",
+        "source_bytes": 166048,
+        "bytes": 39068,
+        "width": 720,
+        "height": 406
+    },
+    {
+        "file": "food-images\/584c401b77200e5a471d762ed0d08f8617a9d1d613b514cade0d931e8c9e1953-360.webp",
+        "origin": "Existing V2 upload\/d7.jpg",
+        "source_sha256": "a6013bb70ccd54ce562eeaf5204bd2ad36bd6d9499aa19af1b425301f17c5937",
+        "source_bytes": 634013,
+        "bytes": 23288,
+        "width": 360,
+        "height": 270
+    },
+    {
+        "file": "food-images\/584c401b77200e5a471d762ed0d08f8617a9d1d613b514cade0d931e8c9e1953-720.webp",
+        "origin": "Existing V2 upload\/d7.jpg",
+        "source_sha256": "a6013bb70ccd54ce562eeaf5204bd2ad36bd6d9499aa19af1b425301f17c5937",
+        "source_bytes": 634013,
+        "bytes": 63162,
+        "width": 720,
+        "height": 540
+    },
+    {
+        "file": "food-images\/f6a8e240b30366215bca0128d8c4646f06ea93ec635f51bd932557bcf57faace-360.webp",
+        "origin": "Existing V2 upload\/a9.jfif",
+        "source_sha256": "f7fa94dc77b07b2db21be0b2d0cab8a871f9c88629b60237911cb3df23feaa3b",
+        "source_bytes": 10823,
+        "bytes": 14096,
+        "width": 276,
+        "height": 183
+    },
+    {
+        "file": "food-images\/f6a8e240b30366215bca0128d8c4646f06ea93ec635f51bd932557bcf57faace-720.webp",
+        "origin": "Existing V2 upload\/a9.jfif",
+        "source_sha256": "f7fa94dc77b07b2db21be0b2d0cab8a871f9c88629b60237911cb3df23feaa3b",
+        "source_bytes": 10823,
+        "bytes": 14096,
+        "width": 276,
+        "height": 183
+    },
+    {
+        "file": "food-images\/0dac4231efaee4666d4db10ba53f5bb064b1d7d096fce2950e6df36d5f30b563-360.webp",
+        "origin": "Existing V2 upload\/v2.jpg",
+        "source_sha256": "9d3948156cdae69a0ae517ff235630ba91d83cf77c6db0d6f228d43efa355030",
+        "source_bytes": 247308,
+        "bytes": 12162,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/0dac4231efaee4666d4db10ba53f5bb064b1d7d096fce2950e6df36d5f30b563-720.webp",
+        "origin": "Existing V2 upload\/v2.jpg",
+        "source_sha256": "9d3948156cdae69a0ae517ff235630ba91d83cf77c6db0d6f228d43efa355030",
+        "source_bytes": 247308,
+        "bytes": 34428,
+        "width": 720,
+        "height": 480
+    },
+    {
+        "file": "food-images\/ad0e4574f6c058bb33af7e90ffd64b01a72f0e25213a37650c60d1fa59097138-360.webp",
+        "origin": "Existing V2 upload\/v1.jpg",
+        "source_sha256": "414de63264002dbbfe612e5c91b19b0d34994bc833eea8946867a804ba1c47a5",
+        "source_bytes": 304406,
+        "bytes": 21000,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/ad0e4574f6c058bb33af7e90ffd64b01a72f0e25213a37650c60d1fa59097138-720.webp",
+        "origin": "Existing V2 upload\/v1.jpg",
+        "source_sha256": "414de63264002dbbfe612e5c91b19b0d34994bc833eea8946867a804ba1c47a5",
+        "source_bytes": 304406,
+        "bytes": 58120,
+        "width": 720,
+        "height": 480
+    },
+    {
+        "file": "food-images\/5f4f6a3d5ed0734d0a4a1ee44eedff0b1ce613fe3a22a7efa8b13869dd688229-360.webp",
+        "origin": "Existing V2 upload\/d2.jpg",
+        "source_sha256": "e1b1702f1081210504e995948cec3fd51cc12d7e99e6609388ca5781d548f5cf",
+        "source_bytes": 125569,
+        "bytes": 24156,
+        "width": 360,
+        "height": 209
+    },
+    {
+        "file": "food-images\/5f4f6a3d5ed0734d0a4a1ee44eedff0b1ce613fe3a22a7efa8b13869dd688229-720.webp",
+        "origin": "Existing V2 upload\/d2.jpg",
+        "source_sha256": "e1b1702f1081210504e995948cec3fd51cc12d7e99e6609388ca5781d548f5cf",
+        "source_bytes": 125569,
+        "bytes": 57590,
+        "width": 720,
+        "height": 419
+    },
+    {
+        "file": "food-images\/1c5c0a804267ddfaa9eaf5c630081daba6e469b623ddcd81ccc34f1b84eccf59-360.webp",
+        "origin": "Existing V2 upload\/d3.jpg",
+        "source_sha256": "2630fa1d862775dfc1ddf7643a623fcce80913954d052cea99746023baa0f057",
+        "source_bytes": 91048,
+        "bytes": 25634,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/1c5c0a804267ddfaa9eaf5c630081daba6e469b623ddcd81ccc34f1b84eccf59-720.webp",
+        "origin": "Existing V2 upload\/d3.jpg",
+        "source_sha256": "2630fa1d862775dfc1ddf7643a623fcce80913954d052cea99746023baa0f057",
+        "source_bytes": 91048,
+        "bytes": 59708,
+        "width": 600,
+        "height": 400
+    },
+    {
+        "file": "food-images\/302dbfd405dad87913b7ea1c20ed21486e507a8a5626d71391bc2004b6d30327-360.webp",
+        "origin": "Existing V2 upload\/d1.jpg",
+        "source_sha256": "b81f1d42e5302700e4fb52088cdb2ef7c32154cf9340af3abbca7a89a08e42db",
+        "source_bytes": 562883,
+        "bytes": 21234,
+        "width": 360,
+        "height": 255
+    },
+    {
+        "file": "food-images\/302dbfd405dad87913b7ea1c20ed21486e507a8a5626d71391bc2004b6d30327-720.webp",
+        "origin": "Existing V2 upload\/d1.jpg",
+        "source_sha256": "b81f1d42e5302700e4fb52088cdb2ef7c32154cf9340af3abbca7a89a08e42db",
+        "source_bytes": 562883,
+        "bytes": 69314,
+        "width": 710,
+        "height": 502
+    },
+    {
+        "file": "food-images\/f44838f60d102f226ef07736cc96ebf046105ae54a984024c847c27f54d5c415-360.webp",
+        "origin": "Existing V2 upload\/n9.jpg",
+        "source_sha256": "4c15281920b1bcba1e5821082fed0fbe2ec311b7278c1e2138468bf5597f711a",
+        "source_bytes": 150520,
+        "bytes": 12200,
+        "width": 360,
+        "height": 203
+    },
+    {
+        "file": "food-images\/f44838f60d102f226ef07736cc96ebf046105ae54a984024c847c27f54d5c415-720.webp",
+        "origin": "Existing V2 upload\/n9.jpg",
+        "source_sha256": "4c15281920b1bcba1e5821082fed0fbe2ec311b7278c1e2138468bf5597f711a",
+        "source_bytes": 150520,
+        "bytes": 33246,
+        "width": 720,
+        "height": 406
+    },
+    {
+        "file": "food-images\/a8d4ab3be5e0c993eda75fefedfdf69b9b730f45bb7cd707a9ec2d74e8d46cb0-360.webp",
+        "origin": "Existing V2 upload\/n8.jpg",
+        "source_sha256": "4eb62e5073199f904f7a210f87930ec68944a6f1d111755411b267be84a15822",
+        "source_bytes": 60347,
+        "bytes": 16724,
+        "width": 360,
+        "height": 203
+    },
+    {
+        "file": "food-images\/a8d4ab3be5e0c993eda75fefedfdf69b9b730f45bb7cd707a9ec2d74e8d46cb0-720.webp",
+        "origin": "Existing V2 upload\/n8.jpg",
+        "source_sha256": "4eb62e5073199f904f7a210f87930ec68944a6f1d111755411b267be84a15822",
+        "source_bytes": 60347,
+        "bytes": 45752,
+        "width": 686,
+        "height": 386
+    },
+    {
+        "file": "food-images\/400968b571cded25a32dbd3aa4901b71e028a6b86eacba0d20bf4a446a146375-360.webp",
+        "origin": "Existing V2 upload\/n7.jpg",
+        "source_sha256": "bc7745cc16710ff003d58825f5254dd7e8782553f6a9d3b269e175bdf31fc0c3",
+        "source_bytes": 979751,
+        "bytes": 18254,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/400968b571cded25a32dbd3aa4901b71e028a6b86eacba0d20bf4a446a146375-720.webp",
+        "origin": "Existing V2 upload\/n7.jpg",
+        "source_sha256": "bc7745cc16710ff003d58825f5254dd7e8782553f6a9d3b269e175bdf31fc0c3",
+        "source_bytes": 979751,
+        "bytes": 47360,
+        "width": 720,
+        "height": 480
+    },
+    {
+        "file": "food-images\/b51251842ad4a6b258a2f921809a2519d6ab09fe69581c4f6d6cd5df28eb2201-360.webp",
+        "origin": "Existing V2 upload\/v5.jpg",
+        "source_sha256": "a38cd758442c46c894eb4e505fa0c5bb17b16ad1a1418d26e1290ab91ea847a0",
+        "source_bytes": 1226553,
+        "bytes": 29066,
+        "width": 360,
+        "height": 240
+    },
+    {
+        "file": "food-images\/b51251842ad4a6b258a2f921809a2519d6ab09fe69581c4f6d6cd5df28eb2201-720.webp",
+        "origin": "Existing V2 upload\/v5.jpg",
+        "source_sha256": "a38cd758442c46c894eb4e505fa0c5bb17b16ad1a1418d26e1290ab91ea847a0",
+        "source_bytes": 1226553,
+        "bytes": 79656,
+        "width": 720,
+        "height": 480
+    },
+    {
+        "file": "food-images\/cb3a6d4ab1d251331c8c5537b298384c1f6c06c30c7b0d0f3074cc5efb5a373a-360.webp",
+        "origin": "Existing V2 upload\/v3.jpg",
+        "source_sha256": "eae2c3f2737d1ff6a3a69e11bf4742a176d176b5ab8977b682fb9cbb89337392",
+        "source_bytes": 94118,
+        "bytes": 20198,
+        "width": 360,
+        "height": 225
+    },
+    {
+        "file": "food-images\/cb3a6d4ab1d251331c8c5537b298384c1f6c06c30c7b0d0f3074cc5efb5a373a-720.webp",
+        "origin": "Existing V2 upload\/v3.jpg",
+        "source_sha256": "eae2c3f2737d1ff6a3a69e11bf4742a176d176b5ab8977b682fb9cbb89337392",
+        "source_bytes": 94118,
+        "bytes": 51246,
+        "width": 720,
+        "height": 450
+    },
+    {
+        "file": "food-images\/68f641a0a88d9ec77fc9adfac682b296b4934a7b9a5db4e2190bbc00106ab639-360.webp",
+        "origin": "Existing V2 upload\/v4.jpg",
+        "source_sha256": "974b45d244e1a3f6a63a9f4d3477173d45c52763dfe6c42526a8d7e12dbd2dd4",
+        "source_bytes": 318628,
+        "bytes": 23846,
+        "width": 360,
+        "height": 235
+    },
+    {
+        "file": "food-images\/68f641a0a88d9ec77fc9adfac682b296b4934a7b9a5db4e2190bbc00106ab639-720.webp",
+        "origin": "Existing V2 upload\/v4.jpg",
+        "source_sha256": "974b45d244e1a3f6a63a9f4d3477173d45c52763dfe6c42526a8d7e12dbd2dd4",
+        "source_bytes": 318628,
+        "bytes": 57446,
+        "width": 629,
+        "height": 410
+    }
+]

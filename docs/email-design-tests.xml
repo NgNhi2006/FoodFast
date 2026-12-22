@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="D:\Website\FoodFastV2\phpunit.xml" tests="7" assertions="120" errors="0" failures="0" skipped="0" time="6.481684">
+    <testsuite name="Feature" tests="7" assertions="120" errors="0" failures="0" skipped="0" time="6.481684">
+      <testsuite name="Tests\Feature\RegistrationVerificationTest" file="D:\Website\FoodFastV2\tests\Feature\RegistrationVerificationTest.php" tests="7" assertions="120" errors="0" failures="0" skipped="0" time="6.481684">
+        <testcase name="test_email_is_required_and_no_account_exists_until_correct_code" file="D:\Website\FoodFastV2\tests\Feature\RegistrationVerificationTest.php" line="42" class="Tests\Feature\RegistrationVerificationTest" classname="Tests.Feature.RegistrationVerificationTest" assertions="25" time="1.681846"/>
+        <testcase name="test_wrong_codes_count_persistently_and_five_attempts_block_correct_code" file="D:\Website\FoodFastV2\tests\Feature\RegistrationVerificationTest.php" line="54" class="Tests\Feature\RegistrationVerificationTest" classname="Tests.Feature.RegistrationVerificationTest" assertions="27" time="1.275364"/>
+        <testcase name="test_expiry_resend_cooldown_and_old_code_invalidation" file="D:\Website\FoodFastV2\tests\Feature\RegistrationVerificationTest.php" line="63" class="Tests\Feature\RegistrationVerificationTest" classname="Tests.Feature.RegistrationVerificationTest" assertions="25" time="1.257019"/>
+        <testcase name="test_code_is_bound_to_browser_session_and_does_not_change_existing_accounts" file="D:\Website\FoodFastV2\tests\Feature\RegistrationVerificationTest.php" line="75" class="Tests\Feature\RegistrationVerificationTest" classname="Tests.Feature.RegistrationVerificationTest" assertions="11" time="0.396103"/>
+        <testcase name="test_mail_failure_does_not_create_an_account_or_pending_registration" file="D:\Website\FoodFastV2\tests\Feature\RegistrationVerificationTest.php" line="81" class="Tests\Feature\RegistrationVerificationTest" classname="Tests.Feature.RegistrationVerificationTest" assertions="7" time="0.404351"/>
+        <testcase name="test_failed_resend_preserves_previous_valid_code" file="D:\Website\FoodFastV2\tests\Feature\RegistrationVerificationTest.php" line="87" class="Tests\Feature\RegistrationVerificationTest" classname="Tests.Feature.RegistrationVerificationTest" assertions="14" time="0.729808"/>
+        <testcase name="test_username_claimed_while_pending_cannot_overwrite_account" file="D:\Website\FoodFastV2\tests\Feature\RegistrationVerificationTest.php" line="96" class="Tests\Feature\RegistrationVerificationTest" classname="Tests.Feature.RegistrationVerificationTest" assertions="11" time="0.737193"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

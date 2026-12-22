@@ -1,0 +1,69 @@
+{
+  "timestamp": "2026-12-21T15:16:47.346Z",
+  "database": "foodfast_v2_security_flow_test",
+  "smtp": "Real Gmail SMTP accepted; owner confirmed verification email received at tniw.dev@gmail.com",
+  "results": [
+    {
+      "name": "Last active admin lock blocked despite another inactive admin",
+      "passed": true
+    },
+    {
+      "name": "Last active admin deletion blocked",
+      "passed": true
+    },
+    {
+      "name": "Legacy PHP edit cannot lock last admin",
+      "passed": true
+    },
+    {
+      "name": "Locking customer revokes current browser session",
+      "passed": true
+    },
+    {
+      "name": "Locked customer login rejected",
+      "passed": true
+    },
+    {
+      "name": "Unlock requires fresh login and old session stays invalid",
+      "passed": true
+    },
+    {
+      "name": "Customer receives 403 on account management",
+      "passed": true
+    },
+    {
+      "name": "Registration sends real verification email to tniw.dev@gmail.com",
+      "passed": true
+    },
+    {
+      "name": "Unverified registration cannot log in",
+      "passed": true
+    },
+    {
+      "name": "Wrong registration code rejected",
+      "passed": true
+    },
+    {
+      "name": "Resend cooldown enforced",
+      "passed": true
+    },
+    {
+      "name": "Verification form fits mobile and desktop",
+      "passed": true
+    },
+    {
+      "name": "Delivered verification code completes registration",
+      "passed": true
+    },
+    {
+      "name": "Verified account can log in and retains customer permissions",
+      "passed": true
+    },
+    {
+      "name": "Completed verification cannot be reopened or reused",
+      "passed": true
+    }
+  ],
+  "consoleErrors": [],
+  "cleanup": "Dedicated flow/race databases, flow session directory, private mail/password artifacts and temporary env files removed; test server stopped"
+}

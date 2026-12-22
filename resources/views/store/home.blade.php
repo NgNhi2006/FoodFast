@@ -1,0 +1,26 @@
+@extends('layouts.store')
+@section('title','Bếp Ấm · Một thực đơn cho nhiều khẩu vị')
+@section('content')
+@php($featured=$products->whereIn('masp',['FF-MORNING-01','FF-MORNING-07','FF-MORNING-15','FF-MORNING-19'])->take(4))
+@if($featured->count()<4)@php($featured=$products->take(4))@endif
+@php($drink=$products->firstWhere('masp','FF-MORNING-19') ?? $products->firstWhere('masp','FF-MORNING-06') ?? $products->last())
+<section class="brand-hero" aria-labelledby="brand-hero-title">
+<div class="brand-hero-copy">
+<h1 id="brand-hero-title">Bếp Ấm.<br>Ngon theo cách<br>bạn chọn.</h1><p>Bánh mặn cho lúc đói, bánh ngọt cho một khoảng nghỉ, một ly đồ uống để dùng cùng. Ghé thực đơn và tìm món hợp gu bạn.</p><div class="brand-hero-actions"><a class="button button-dark" href="{{ route('catalog') }}">Khám phá thực đơn <x-icon name="arrow"/></a><a class="text-link" href="#foodfast-story">Làm quen với Bếp Ấm</a></div>
+</div>
+<figure class="brand-hero-photo" data-bakery-hero>
+<img src="{{ asset('brand/brand-hero.webp') }}" alt="Bàn bánh và cà phê trong ánh sáng ấm" width="1672" height="941" fetchpriority="high" decoding="async">
+<figcaption>Những món nhỏ, cho một khoảng nghỉ của bạn. <span>Ảnh minh họa</span></figcaption>
+</figure>
+</section>
+@vite('resources/js/bakery-hero.js')
+<section class="brand-intro container" id="foodfast-story" aria-labelledby="intro-title"><h2 id="intro-title">Một thực đơn.<br>Nhiều khẩu vị.</h2><div><p>Không phải lúc nào bạn cũng muốn cùng một món. Có hôm là bánh mì mặn, có hôm là một miếng bánh kem, có hôm chỉ cần một ly cà phê.</p><p>Bếp Ấm dành chỗ cho những lựa chọn ấy — để bạn khám phá từng loại món, xem rõ giá và chọn phần ăn theo ý mình.</p><a class="text-link" href="{{ route('about') }}">Tìm hiểu về Bếp Ấm <x-icon name="arrow"/></a></div></section>
+<section class="brand-categories container" aria-labelledby="categories-title"><div class="section-heading"><div><h2 id="categories-title">Hôm nay, bạn thích gì?</h2><p>Khám phá thực đơn theo từng loại món.</p></div><a class="text-link" href="{{ route('catalog') }}">Xem tất cả <x-icon name="arrow"/></a></div><div class="brand-category-grid">
+@foreach($categories as $category)@php($sample=$products->firstWhere('nhom_id',$category->id))@if($sample)<a class="brand-category" href="{{ route('catalog',['nhom_id'=>$category->id]) }}"><div class="brand-category-photo">@include('partials.food-picture',['filename'=>$sample->img1,'alt'=>''])</div><h3>{{ $category->tennhom }}</h3><span>{{ $products->where('nhom_id',$category->id)->count() }} món <x-icon name="arrow"/></span></a>@endif @endforeach
+</div></section>
+<section class="brand-featured" aria-labelledby="featured-title"><div class="container"><div class="section-heading"><div><h2 id="featured-title">Một vài món để bắt đầu</h2><p>Từ lớp bánh bơ đến một ly matcha — bạn chọn món nào?</p></div><a class="text-link" href="{{ route('catalog') }}">Khám phá thêm <x-icon name="arrow"/></a></div><div class="product-grid">@foreach($featured as $product)@include('partials.product')@endforeach</div></div></section>
+@if($drink)<section class="brand-pairing container" aria-labelledby="pairing-title"><div class="brand-pairing-photo">@include('partials.food-picture',['filename'=>$drink->img1,'alt'=>$drink->tensp])</div><div class="brand-pairing-copy"><h2 id="pairing-title">Một món bánh.<br>Thêm một ly bạn thích.</h2><p>Cà phê, latte, matcha hay trà đào: chọn thêm đồ uống để dùng cùng món ăn, hoặc dành riêng cho một khoảng nghỉ.</p><a class="button button-dark" href="{{ route('catalog',['nhom_id'=>91003]) }}">Xem đồ uống <x-icon name="arrow"/></a></div></section>@endif
+<section class="brand-order container" aria-labelledby="order-title"><h2 id="order-title">Từ lựa chọn đến giỏ hàng,<br>thật gọn.</h2><ol><li><a href="{{ route('catalog') }}"><h3>Chọn món hợp gu</h3><p>Lọc theo loại, xem ảnh và đọc thông tin từng món.</p></a></li><li><a href="{{ route('cart') }}"><h3>Kiểm tra giỏ hàng</h3><p>Đổi số lượng, bỏ món hoặc xem lại tổng tiền trước khi đặt.</p></a></li><li><a href="{{ route('orders') }}"><h3>Gửi đơn và theo dõi</h3><p>Điền thông tin nhận hàng. Đơn đã gửi nằm trong tài khoản của bạn.</p></a></li></ol></section>
+<section class="brand-faq container" aria-labelledby="faq-title"><div><h2 id="faq-title">Trước khi<br>bạn đặt món</h2><p>Một vài thông tin để chọn món dễ hơn.</p></div><div class="brand-faq-list"><details><summary>Tôi có cần tài khoản để đặt món?</summary><p>Có. Hãy đăng nhập trước khi thêm món vào giỏ và đặt hàng. Tài khoản mới cần xác nhận email bằng mã được gửi đến hộp thư của bạn.</p><a class="text-link" href="{{ route('register') }}">Tạo tài khoản</a></details><details><summary>Thanh toán bằng cách nào?</summary><p>Đơn hàng hiện dùng hình thức thanh toán khi nhận hàng. Tổng tiền được hiển thị trong giỏ trước khi bạn xác nhận đặt.</p></details><details><summary>Tôi xem hoặc hủy đơn ở đâu?</summary><p>Đăng nhập và vào Đơn hàng của tôi để xem các đơn thuộc tài khoản của bạn. Nút Hủy đơn hàng nằm trong từng đơn.</p><a class="text-link" href="{{ route('orders') }}">Đơn hàng của tôi</a></details></div></section>
+<section class="brand-contact"><div class="container"><h2>Vẫn đang phân vân?<br>Trao đổi với Bếp Ấm nhé.</h2><a class="button button-light" href="{{ route('contact') }}">Gửi lời nhắn <x-icon name="arrow"/></a></div></section>
+@endsection

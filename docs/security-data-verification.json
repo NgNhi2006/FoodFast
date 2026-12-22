@@ -1,0 +1,41 @@
+{
+    "business_data_preserved": true,
+    "tables": {
+        "bill": {
+            "count": 3,
+            "sha256": "305e927588994acaf65e3beedd980c10c47585046c6dd49b484f97f4b2f79602"
+        },
+        "cart": {
+            "count": 26,
+            "sha256": "7bfb4917ac13332430baa52c186d8a1d9996dba6b4e84a40d7d4670d344e8fe7"
+        },
+        "lienhe": {
+            "count": 1,
+            "sha256": "f7e0b15db545ed3873c9db891e3988adad01529854b470b79c6e2688a9bbec57"
+        },
+        "login": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sanpham": {
+            "count": 8,
+            "sha256": "9a955e53bc783b46fabbf8c6fd688ea4dd697d88b3fb626962cc5c1c2909c0ab"
+        },
+        "sanpham1": {
+            "count": 10,
+            "sha256": "71905cd66e8ce8f480a8fd1f43bc1a3c294d7289511480e14a77cb3fda537a8c"
+        },
+        "sanpham_nhom": {
+            "count": 7,
+            "sha256": "57e718decae29a718ee9157a4fecccd4a6349414a1519cd4a05d1da9d7898935"
+        },
+        "taikhoan": {
+            "count": 3,
+            "sha256": "6467c2d3fe1e0503c7f476de0a9d31edcf9fdda64ab9bfe370ca487af4b82f2b"
+        },
+        "order_accounts": {
+            "count": 1,
+            "sha256": "cd997e73807e3da865bda6cff5748e9a8439c0564223338a72bda311c8dbd9dc"
+        }
+    }
+}

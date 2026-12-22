@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "name": "registration confirmation and server-owned activation",
+      "passed": true
+    },
+    {
+      "name": "last admin delete and lock blocked in browser",
+      "passed": true
+    },
+    {
+      "name": "locking customer stops an already authenticated browser",
+      "passed": true
+    },
+    {
+      "name": "unlock does not restore old browser session",
+      "passed": true
+    },
+    {
+      "name": "password change revokes other browser",
+      "passed": true
+    },
+    {
+      "name": "two-factor enrollment challenge replay and recovery",
+      "passed": true
+    },
+    {
+      "name": "forgot password delivered via local SMTP and reset link works once",
+      "passed": true
+    },
+    {
+      "name": "audit server search works and customer denied",
+      "passed": true
+    }
+  ],
+  "consoleErrors": [],
+  "viewports": [
+    1440,
+    390
+  ],
+  "smtp": "local loopback sink; no real Gmail sent"
+}

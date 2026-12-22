@@ -1,0 +1,6 @@
+@extends('layouts.store')
+@section('title','Liên hệ · Bếp Ấm')
+@section('content')
+<section class="container page-section contact-layout"><div><a class="breadcrumb" href="{{ route('home') }}">Trang chủ / Liên hệ</a><h1>Bếp Ấm<br>lắng nghe bạn.</h1><p>Gửi câu hỏi hoặc góp ý cho cửa hàng qua biểu mẫu liên hệ.</p><img class="contact-photo" src="{{ \App\Support\FoodImage::url('a3.jpg') }}" alt="Món ăn trong thực đơn Bếp Ấm" width="540" height="360"></div>
+<div class="form-panel"><h2>Gửi lời nhắn</h2><form class="form-stack" method="post" action="{{ route('contact.send') }}">@csrf<label for="hoten">Họ và tên<input id="hoten" name="hoten" maxlength="200" value="{{ old('hoten') }}" required autocomplete="name"></label><label for="sdt">Số điện thoại<input id="sdt" name="sdt" type="tel" value="{{ old('sdt') }}" pattern="[0-9]{9,10}" maxlength="10" required autocomplete="tel"></label><label for="email">Email<input id="email" name="email" type="email" maxlength="100" value="{{ old('email') }}" required autocomplete="email"></label><label for="noidung">Nội dung<textarea id="noidung" name="noidung" rows="5" maxlength="255" required>{{ old('noidung') }}</textarea></label><button class="button button-dark full" type="submit">Gửi liên hệ <x-icon name="arrow"/></button></form></div></section>
+@endsection

@@ -1,0 +1,446 @@
+[
+  {
+    "asset": "public\\upload\\24h.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\24h.jpg",
+    "sha256": "2514b3f0799e0390c4a12bfe07512cb560996dc249c3f343e7beea7ec9696cc3",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a1.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\a1.jpg",
+    "sha256": "23075fa3cc583d8707e5cafeb302d835579abe69fdd4e0f5ac75d7bf8e9c47ca",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a10.avif",
+    "origin": "D:\\Website\\FootFast\\upload\\a10.avif",
+    "sha256": "b55daa3b80e4f5b71e8d74cbb2c83522eac23bcf8ac558253979485f156dd0b9",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a2.avif",
+    "origin": "D:\\Website\\FootFast\\upload\\a2.avif",
+    "sha256": "202dea474ae307dabc0099317f560d7306709760d37d507c9f25e37e4a9d1440",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a3.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\a3.jpg",
+    "sha256": "7a68a9a9a119c942cca0564ce419e673c931749749c8f4c7766291135a77828e",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a4.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\a4.jpg",
+    "sha256": "fabcb4afe15d380ba4b3b91ccd98d6761395d6e8e3aa34034b355697f36612e9",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a5.jfif",
+    "origin": "D:\\Website\\FootFast\\upload\\a5.jfif",
+    "sha256": "1fb64b597f92432b6d74b1a893d49865ed40e726d93b0482660e67c49a86e768",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a6.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\a6.jpg",
+    "sha256": "85a09ee7125de76af76bdd25176c6234d7c5aca8eb29e83334fb984ac21b5cd0",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a7.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\a7.jpg",
+    "sha256": "363e87015d6604bccbe7774a6524afa03ed3f422f3c35eeef613accfcdd669b3",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a8.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\a8.jpg",
+    "sha256": "0a255bd7a5271d22f4d5c17ffa38623713af2895cbcea9ca4ea7559b20af1aed",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\a9.jfif",
+    "origin": "D:\\Website\\FootFast\\upload\\a9.jfif",
+    "sha256": "f7fa94dc77b07b2db21be0b2d0cab8a871f9c88629b60237911cb3df23feaa3b",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\americanexpress.png",
+    "origin": "D:\\Website\\FootFast\\upload\\americanexpress.png",
+    "sha256": "ab3135021ecc53057632bc16bbd14155ea00a06318dc4aa1a44856ab7a23c7d9",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\d1.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\d1.jpg",
+    "sha256": "b81f1d42e5302700e4fb52088cdb2ef7c32154cf9340af3abbca7a89a08e42db",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\d2.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\d2.jpg",
+    "sha256": "e1b1702f1081210504e995948cec3fd51cc12d7e99e6609388ca5781d548f5cf",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\d3.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\d3.jpg",
+    "sha256": "2630fa1d862775dfc1ddf7643a623fcce80913954d052cea99746023baa0f057",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\d4.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\d4.jpg",
+    "sha256": "0d77c256030eb27f7c61e4bf13c8e7d515c6bb0fedb2e9d83204a8a0d9a012c6",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\d5.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\d5.jpg",
+    "sha256": "98b379e3aac3ccd5c2384f01e50fcc6bb44d35fd148af2db91ceba55b7e21515",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\d6.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\d6.jpg",
+    "sha256": "6a26e6733f6904d8dd1c5b47a2a8066bfe2fb7b5c7e845eed14af924672fc051",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\d7.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\d7.jpg",
+    "sha256": "a6013bb70ccd54ce562eeaf5204bd2ad36bd6d9499aa19af1b425301f17c5937",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\logo3.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\logo3.jpg",
+    "sha256": "51273dd6180ce8c9f28b78f6c99ef3e37cdee7355419be4c5a0afd5124b3efb1",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\logo__footer2.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\logo__footer2.jpg",
+    "sha256": "82949f91dd407da7a41d654056769bab154d45fdd1c86cec3d5a9861cfd27285",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n1.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n1.jpg",
+    "sha256": "cfcd6b7d4812117ef12547f980e24b057227e35e6868f27189b2880fe18421dd",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n2.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n2.jpg",
+    "sha256": "46016e9a908efb6e04211e1ac2fae3b2f50967bb6245dffc9b6dd654830d29fd",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n3.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n3.jpg",
+    "sha256": "9d45e728a82b7c4d2a5faa0d10274cbfa872e542c1b7886f205d3d02c8e3b9cf",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n4.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n4.jpg",
+    "sha256": "40d2ac65d571d4b59a073ca8fe9b57769563f6b9036e4b31876b651ba1c480fd",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n5.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n5.jpg",
+    "sha256": "7e297c1ee13172c0b3fd05254cb9f95e2afe1036fa31087d9befe1f482a15fd2",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n6.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n6.jpg",
+    "sha256": "c53c11ee46766dc899b408c7b6b7c343666ad1538f91afc76498436968779acd",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n7.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n7.jpg",
+    "sha256": "bc7745cc16710ff003d58825f5254dd7e8782553f6a9d3b269e175bdf31fc0c3",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n8.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n8.jpg",
+    "sha256": "4eb62e5073199f904f7a210f87930ec68944a6f1d111755411b267be84a15822",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\n9.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\n9.jpg",
+    "sha256": "4c15281920b1bcba1e5821082fed0fbe2ec311b7278c1e2138468bf5597f711a",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\sp1.png",
+    "origin": "D:\\Website\\FootFast\\upload\\sp1.png",
+    "sha256": "fec60849090a8c91d40bb1e4708dd4979559c4ca113e9757b24e24f09b2f7976",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\sp2.png",
+    "origin": "D:\\Website\\FootFast\\upload\\sp2.png",
+    "sha256": "82733cf66ee5ef6c8adea2c2c7d25fbe9a3efb29e52cc7c8be44816f90794f3a",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\sp3.png",
+    "origin": "D:\\Website\\FootFast\\upload\\sp3.png",
+    "sha256": "93039b9107aae5d5ff828b581718d7d02b3fee4653e8c0883d19d39e541d8a34",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\sp4.png",
+    "origin": "D:\\Website\\FootFast\\upload\\sp4.png",
+    "sha256": "7148bbf64b66a4ccfd5df83b6f32097f53595bc6aadd64e71d6b8c71c6e19f36",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\v1.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\v1.jpg",
+    "sha256": "414de63264002dbbfe612e5c91b19b0d34994bc833eea8946867a804ba1c47a5",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\v2.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\v2.jpg",
+    "sha256": "9d3948156cdae69a0ae517ff235630ba91d83cf77c6db0d6f228d43efa355030",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\v3.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\v3.jpg",
+    "sha256": "eae2c3f2737d1ff6a3a69e11bf4742a176d176b5ab8977b682fb9cbb89337392",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\v4.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\v4.jpg",
+    "sha256": "974b45d244e1a3f6a63a9f4d3477173d45c52763dfe6c42526a8d7e12dbd2dd4",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\v5.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\v5.jpg",
+    "sha256": "a38cd758442c46c894eb4e505fa0c5bb17b16ad1a1418d26e1290ab91ea847a0",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\v6.jfif",
+    "origin": "D:\\Website\\FootFast\\upload\\v6.jfif",
+    "sha256": "56bbdb332e25ea582ec04af999a2c43cb111620c59cf5f9ed0c5da363837269c",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\v7.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\v7.jpg",
+    "sha256": "e0f6a0b15e754d0ae1d83661fc0ff2242d11a98624a94b631f69e006260d9d41",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\v9.jpg",
+    "origin": "D:\\Website\\FootFast\\upload\\v9.jpg",
+    "sha256": "58dea19c7c8af5c17d159784692aceedf7a40d499e1445dced8a797bd73afcc9",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\upload\\visa.png",
+    "origin": "D:\\Website\\FootFast\\upload\\visa.png",
+    "sha256": "51eec8784af6c4f40d567133e826945f70919b2687312fea5ea4ae0a469e9cd8",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\a1.jpg",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\a1.jpg",
+    "sha256": "23075fa3cc583d8707e5cafeb302d835579abe69fdd4e0f5ac75d7bf8e9c47ca",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\about-img.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\about-img.png",
+    "sha256": "0084109431a58a3974a21981bba331a228b35e9fa86c82c8df8f10ffa84c4a42",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\bag-icon.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\bag-icon.png",
+    "sha256": "6098ec08f16b9d305d1de0195b691b5cc62a5d69154ad898896c081a434f9873",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\banner-bg.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\banner-bg.png",
+    "sha256": "016abb88f1b184202687e59429c094ab78b734a2f09b852f6f5040b56bc16ecf",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\banner-img.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\banner-img.png",
+    "sha256": "f79929b223cc8067a0dde208949b593eb1605e624756ae692326747041828d09",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\banner1.jpg",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\banner1.jpg",
+    "sha256": "02ab3a698d5528c32e4e613187b76997044e9dae8e810410008cc7592613feab",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\banner2.jpg",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\banner2.jpg",
+    "sha256": "dbacd8e69192eb00a94a488499c5a95de3c1a1048c4cc8b24dd917622e24b475",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\banner3.jpg",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\banner3.jpg",
+    "sha256": "0f1cf7bf0f0093f4f65712ef89196507ceefe79bbcdabb532675faeb1496fb86",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\call-icon.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\call-icon.png",
+    "sha256": "631814107aa112a555ef534a105e1efeecbd4fa0e275ce6c04dbc1140e9daaa1",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\client-img.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\client-img.png",
+    "sha256": "4136b11b36c9b0be68cfecb82db6722566e1e1065f43fc72a03d6d4159dfe173",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\donhang.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\donhang.png",
+    "sha256": "7036187b13e69df9e7a9beab14bb65186d5f9b7847ad9e127199a5bea40a090d",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\footer-logo.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\footer-logo.png",
+    "sha256": "8c710d621dcc19003b9cb846887f238777c6b9045b58d52ddbd6a521f7006fac",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-1.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-1.png",
+    "sha256": "ea8cda94b77585802585ede95927011cdc6fd189e63c2e83afddc9b397765ac6",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-10.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-10.png",
+    "sha256": "72094ccdac27f718ba7b254c874de924f571f290140ef504fc76676d29de4727",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-11.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-11.png",
+    "sha256": "48e45cfbbe0277121cc7520392339667fca47e75abd4ffd28d0ef6465383921e",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-12.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-12.png",
+    "sha256": "c72766c364a19c9aa16abecdf34873512374f0aa8bc4089750b52ec11186b0f9",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-2.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-2.png",
+    "sha256": "de57ff52c9a3e627040d98cf342d4f95bcefa1b9a8d9e626e1a989ebdadb27d4",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-3.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-3.png",
+    "sha256": "9d2c268b2824d10b3b04e651b14b54fe9e05b74e8481e1f604268c6e99859190",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-4.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-4.png",
+    "sha256": "712835f85ea6a3d9ebdcc8d3a795937ccde82a554f5c0fbb7e3f9ffdcf062153",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-5.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-5.png",
+    "sha256": "5789a3eeca4a9ad82ffae7e1e027b48b69af67bd0b42654a4341bca8ea5eb8e7",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-6.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-6.png",
+    "sha256": "ae5b6102ccf9c3810d627fa87977da8a912ccde3912370dc14656c82efb5b617",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-7.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-7.png",
+    "sha256": "44f8f843972ef27230cd9cc83243e16f3a9c57e5061bb47d018fdec6784998d6",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-8.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-8.png",
+    "sha256": "90f7de8e325d7a26565a4de52df4080747fedb82eff8629aa5846e9cefff8b07",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\img-9.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\img-9.png",
+    "sha256": "30cb6050472cae581ba2b8899575f97c487adf46629f4e6e87120c0a60c2501c",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\logo.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\logo.png",
+    "sha256": "13e3dd32518fdd3bbfdf9da19a71d652a753bf023d24f5d42c144ca96a527999",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\logo1.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\logo1.png",
+    "sha256": "73137e0fc8518c918878431a43e69b61aba1bf07db2bcf8fa613e506aecfff14",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\mail-icon.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\mail-icon.png",
+    "sha256": "bff836814182e8c7370f166f956727e5ac5571076311b25257d11ec94d791d6e",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\map-icon.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\map-icon.png",
+    "sha256": "54ea63b431ee156db285ed43335236f86aefa840e45f495dc8bedb4197be8704",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\search-icon.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\search-icon.png",
+    "sha256": "d8078ef5b10173139728aebe07658aae125ae6398028865f356a7438754fe907",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\toggle-icon.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\toggle-icon.png",
+    "sha256": "30a606ed96c471db792453288e121d742e33b696075dafb3386de9fc1be8a59a",
+    "identical_to_supplied": true
+  },
+  {
+    "asset": "public\\assetss\\images\\user-icon.png",
+    "origin": "D:\\Website\\FootFast\\assetss\\images\\user-icon.png",
+    "sha256": "b9d692c3d5d935c9981b62f541413017ae5b048d9b9f4f05311fd4919e163694",
+    "identical_to_supplied": true
+  }
+]

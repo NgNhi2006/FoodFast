@@ -1,0 +1,25 @@
+const {chromium}=require('C:/Users/Nguyen Nhi/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),base='http://127.0.0.1:8013',data=JSON.parse(fs.readFileSync(path.join(__dirname,'reset-live-private-account.json')));
+const results=[];let browser;
+const mark=name=>{results.push({name,passed:true});console.log('PASS '+name);};
+(async()=>{
+ browser=await chromium.launch({channel:'chrome',headless:true});
+ const context=await browser.newContext(),oldContext=await browser.newContext();
+ const p=await context.newPage(),oldPage=await oldContext.newPage();
+ const login=async(page,password)=>{await page.goto(base+'/dang-nhap');await page.locator('#username').fill(data.username);await page.locator('#password').fill(password);await page.locator('.auth-panel button[type=submit]').click();await page.waitForLoadState();};
+ await login(oldPage,data.oldPassword);assert.equal(oldPage.url(),base+'/');mark('Original password works before reset');
+ await p.goto(base+'/quen-mat-khau');await p.locator('#reset-username').fill(data.username);await p.locator('#reset-email').fill('tniw.dev@gmail.com');await p.getByRole('button',{name:'Gửi hướng dẫn',exact:true}).click();await p.waitForLoadState();
+ assert.ok(await p.getByText('Nếu thông tin trùng tài khoản đang hoạt động, hướng dẫn đặt lại mật khẩu sẽ được gửi đến email đã lưu.',{exact:true}).isVisible());
+ const captured=JSON.parse(fs.readFileSync(path.join(__dirname,'reset-live-private-link.json')));assert.equal(captured.smtpAccepted,true);mark('Forgot-password form sends real Gmail SMTP email to tniw.dev@gmail.com');
+ await p.screenshot({path:path.join(root,'docs/security-screenshots/forgot-real-smtp-desktop.png'),fullPage:true});
+ await p.setContent(captured.html);assert.equal(await p.getByRole('link',{name:'Đặt lại mật khẩu',exact:true}).getAttribute('href'),captured.url);
+ await p.getByRole('link',{name:'Đặt lại mật khẩu',exact:true}).click();await p.waitForURL('**/dat-lai-mat-khau?**');assert.ok(await p.locator('#reset-password').isVisible());mark('Actual HTML email reset button opens correct reset form');
+ await p.locator('#reset-password').fill(data.newPassword);await p.locator('#reset-confirm').fill(data.newPassword);await p.getByRole('button',{name:'Lưu mật khẩu mới',exact:true}).click();await p.waitForURL('**/dang-nhap');assert.ok(await p.getByText('Đã đặt lại mật khẩu và kết thúc các phiên cũ. Hãy đăng nhập lại.',{exact:true}).isVisible());mark('New password saved successfully');
+ await oldPage.goto(base+'/gio-hang');assert.ok(oldPage.url().endsWith('/dang-nhap'));mark('Existing login session revoked');
+ await login(p,data.oldPassword);assert.ok(p.url().endsWith('/dang-nhap'));assert.ok(await p.locator('[data-error-summary]').isVisible());mark('Old password rejected');
+ await login(p,data.newPassword);assert.equal(p.url(),base+'/');mark('New password logs in successfully');
+ await p.goto(captured.url);await p.locator('#reset-password').fill(data.oldPassword);await p.locator('#reset-confirm').fill(data.oldPassword);await p.getByRole('button',{name:'Lưu mật khẩu mới',exact:true}).click();await p.waitForLoadState();assert.ok(await p.getByText('Liên kết không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới.',{exact:false}).first().isVisible());mark('Used reset link rejected');
+ await p.setViewportSize({width:390,height:844});await p.goto(base+'/quen-mat-khau');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:path.join(root,'docs/security-screenshots/forgot-real-smtp-mobile.png'),fullPage:true});mark('Mobile forgot-password form fits viewport');
+ fs.writeFileSync(path.join(root,'docs/password-reset-live-results.json'),JSON.stringify({timestamp:new Date().toISOString(),database:'foodfast_v2_test',smtp:'Real Gmail SMTP accepted; inbox receipt requires user confirmation',results},null,2));
+})().catch(e=>{console.error('FAILED: '+e.message.replace(/token=[a-f0-9]+/g,'token=[REDACTED]'));process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();});

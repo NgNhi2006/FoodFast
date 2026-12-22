@@ -1,0 +1,46 @@
+[
+  {
+    "width": 1440,
+    "duplicatesRemoved": true,
+    "zoom": true,
+    "keyboardPan": true,
+    "reset": true,
+    "escape": true,
+    "focusReturn": true,
+    "noPageOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "duplicatesRemoved": true,
+    "zoom": true,
+    "keyboardPan": true,
+    "reset": true,
+    "escape": true,
+    "focusReturn": true,
+    "noPageOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "duplicatesRemoved": true,
+    "zoom": true,
+    "keyboardPan": true,
+    "reset": true,
+    "escape": true,
+    "focusReturn": true,
+    "noPageOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 320,
+    "duplicatesRemoved": true,
+    "zoom": true,
+    "keyboardPan": true,
+    "reset": true,
+    "escape": true,
+    "focusReturn": true,
+    "noPageOverflow": true,
+    "errors": []
+  }
+]

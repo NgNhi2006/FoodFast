@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "kind": "code",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "kind": "code",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "kind": "code",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "kind": "reset",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "kind": "reset",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "kind": "reset",
+      "width": 320,
+      "passed": true
+    }
+  ],
+  "scope": "Browser rendering of explicitly labeled examples; no Gmail or Outlook rendering guarantee"
+}

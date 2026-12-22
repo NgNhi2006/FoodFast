@@ -1,0 +1,72 @@
+[
+    {
+        "product": "FF-MORNING-01",
+        "generated": true,
+        "source": "turntable-01.png",
+        "source_sha256": "a6509aeae215e7d8fd6e39f231c3d00e1c63a96361958412e8d586aa23f602ae",
+        "atlas_width": 1254,
+        "atlas_height": 1254,
+        "frames": 16,
+        "distinct_frames": 16
+    },
+    {
+        "product": "FF-MORNING-02",
+        "generated": true,
+        "source": "turntable-02.png",
+        "source_sha256": "928fe800bba5f5585940b4062583445772d1b7799c5113a11b4cbe13e4c524b8",
+        "atlas_width": 1254,
+        "atlas_height": 1254,
+        "frames": 16,
+        "distinct_frames": 16
+    },
+    {
+        "product": "FF-MORNING-03",
+        "generated": true,
+        "source": "turntable-03.png",
+        "source_sha256": "61906a3a2e9b848dd11a231f64826ce4c0a198103111f2092121182a1f7656a7",
+        "atlas_width": 1254,
+        "atlas_height": 1254,
+        "frames": 16,
+        "distinct_frames": 16
+    },
+    {
+        "product": "FF-MORNING-04",
+        "generated": true,
+        "source": "turntable-04.png",
+        "source_sha256": "201314b74b92811a7c9e6123b75def80294d827ac8824fc598882aab4e1afa9b",
+        "atlas_width": 1254,
+        "atlas_height": 1254,
+        "frames": 16,
+        "distinct_frames": 16
+    },
+    {
+        "product": "FF-MORNING-05",
+        "generated": true,
+        "source": "turntable-05.png",
+        "source_sha256": "24a1d4730c0738702f1512bbcf3acb6d3f94ab66beb85d8e2c0f68d893f5bdcb",
+        "atlas_width": 1254,
+        "atlas_height": 1254,
+        "frames": 16,
+        "distinct_frames": 16
+    },
+    {
+        "product": "FF-MORNING-06",
+        "generated": true,
+        "source": "turntable-06.png",
+        "source_sha256": "00871202e64ae539ef68e8781da2adca58d2487df641111ae7a712ed3802df73",
+        "atlas_width": 1254,
+        "atlas_height": 1254,
+        "frames": 16,
+        "distinct_frames": 16
+    },
+    {
+        "product": "FF-MORNING-07",
+        "generated": true,
+        "source": "turntable-07.png",
+        "source_sha256": "4d14cf0973bcc77b6042c32efcf08965a48fcc478e430a3d231c54944f37c7d8",
+        "atlas_width": 1254,
+        "atlas_height": 1254,
+        "frames": 16,
+        "distinct_frames": 16
+    }
+]

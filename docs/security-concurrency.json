@@ -1,0 +1,30 @@
+{
+    "database": "foodfast_v2_race_test",
+    "runs": [
+        {
+            "workers": 2,
+            "exit_codes": [
+                0,
+                2
+            ],
+            "active_admins": 1
+        },
+        {
+            "workers": 2,
+            "exit_codes": [
+                0,
+                2
+            ],
+            "active_admins": 1
+        },
+        {
+            "workers": 2,
+            "exit_codes": [
+                0,
+                2
+            ],
+            "active_admins": 1
+        }
+    ],
+    "passed": true
+}

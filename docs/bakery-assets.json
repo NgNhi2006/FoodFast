@@ -1,0 +1,30 @@
+{
+    "menu-atlas-1": {
+        "width": 1536,
+        "height": 1024,
+        "bytes": 356264,
+        "sha256": "4ddc939e9a74f51244968eb7bd44d8584c1e3d3086982a05e424985d29bff2e7",
+        "origin": "Original AI-generated FoodFast illustration; exact prompt retained in private design-assets\/prompts.json"
+    },
+    "menu-atlas-2": {
+        "width": 1536,
+        "height": 1024,
+        "bytes": 311334,
+        "sha256": "27602a8f2819530f36cf9fd4e6657f663b798bb75221e20f5610ccbd091b734f",
+        "origin": "Original AI-generated FoodFast illustration; exact prompt retained in private design-assets\/prompts.json"
+    },
+    "menu-atlas-3": {
+        "width": 1536,
+        "height": 1024,
+        "bytes": 359842,
+        "sha256": "3bb095f9666f5c484527e2f8f50ab6ffb12599d1cfc29c5bd132ef74ee6b0ff2",
+        "origin": "Original AI-generated FoodFast illustration; exact prompt retained in private design-assets\/prompts.json"
+    },
+    "brand-hero": {
+        "width": 1672,
+        "height": 941,
+        "bytes": 375166,
+        "sha256": "f1f0ba2a7da8d4aee7aa564c4017a5b570a9960286a1c3dd32e18a52727c9d90",
+        "origin": "Original AI-generated FoodFast illustration; exact prompt retained in private design-assets\/prompts.json"
+    }
+}

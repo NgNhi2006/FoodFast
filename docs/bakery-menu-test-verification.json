@@ -1,0 +1,180 @@
+{
+    "database": "foodfast_v2_menu_test",
+    "previous_meals": 6,
+    "added_meals": 18,
+    "total_meals": 24,
+    "types": 6,
+    "protected_data_preserved": true,
+    "protected_tables": {
+        "bill": {
+            "count": 1,
+            "sha256": "556612b97c7581e95534e11f67deaa2a8e531c6af5f696862d8d52aa806283ea"
+        },
+        "cart": {
+            "count": 1,
+            "sha256": "361d4fa583461620d3f3a478d95de64142e9f3e392677e6ccb4160fcbff3be33"
+        },
+        "order_accounts": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "taikhoan": {
+            "count": 2,
+            "sha256": "094e498302809874187fb770f994939c7d5fa9eb5909a11e4b25fe859ff4704d"
+        },
+        "lienhe": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "login": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+    },
+    "prices": [
+        {
+            "masp": "FF-MORNING-01",
+            "tensp": "Croissant bơ",
+            "nhom_id": 91002,
+            "dongiamoi": 32
+        },
+        {
+            "masp": "FF-MORNING-02",
+            "tensp": "Bánh mì trứng",
+            "nhom_id": 91001,
+            "dongiamoi": 35
+        },
+        {
+            "masp": "FF-MORNING-03",
+            "tensp": "Bánh cuộn quế",
+            "nhom_id": 91004,
+            "dongiamoi": 38
+        },
+        {
+            "masp": "FF-MORNING-04",
+            "tensp": "Bánh ngàn lớp phô mai",
+            "nhom_id": 91001,
+            "dongiamoi": 45
+        },
+        {
+            "masp": "FF-MORNING-05",
+            "tensp": "Toast dâu",
+            "nhom_id": 91004,
+            "dongiamoi": 39
+        },
+        {
+            "masp": "FF-MORNING-06",
+            "tensp": "Cà phê sữa đá",
+            "nhom_id": 91003,
+            "dongiamoi": 29
+        },
+        {
+            "masp": "FF-MORNING-07",
+            "tensp": "Bánh mì gà nướng",
+            "nhom_id": 91001,
+            "dongiamoi": 45
+        },
+        {
+            "masp": "FF-MORNING-08",
+            "tensp": "Toast bơ trứng",
+            "nhom_id": 91001,
+            "dongiamoi": 49
+        },
+        {
+            "masp": "FF-MORNING-09",
+            "tensp": "Croissant hạnh nhân",
+            "nhom_id": 91002,
+            "dongiamoi": 42
+        },
+        {
+            "masp": "FF-MORNING-10",
+            "tensp": "Croissant chocolate",
+            "nhom_id": 91002,
+            "dongiamoi": 39
+        },
+        {
+            "masp": "FF-MORNING-11",
+            "tensp": "Pain au chocolat",
+            "nhom_id": 91002,
+            "dongiamoi": 38
+        },
+        {
+            "masp": "FF-MORNING-12",
+            "tensp": "Brownie chocolate",
+            "nhom_id": 91004,
+            "dongiamoi": 42
+        },
+        {
+            "masp": "FF-MORNING-13",
+            "tensp": "Cookie chocolate chip",
+            "nhom_id": 91004,
+            "dongiamoi": 28
+        },
+        {
+            "masp": "FF-MORNING-14",
+            "tensp": "Tiramisu",
+            "nhom_id": 91005,
+            "dongiamoi": 55
+        },
+        {
+            "masp": "FF-MORNING-15",
+            "tensp": "Cheesecake việt quất",
+            "nhom_id": 91005,
+            "dongiamoi": 58
+        },
+        {
+            "masp": "FF-MORNING-16",
+            "tensp": "Red velvet",
+            "nhom_id": 91005,
+            "dongiamoi": 55
+        },
+        {
+            "masp": "FF-MORNING-17",
+            "tensp": "Bánh kem dâu",
+            "nhom_id": 91005,
+            "dongiamoi": 59
+        },
+        {
+            "masp": "FF-MORNING-18",
+            "tensp": "Latte nóng",
+            "nhom_id": 91003,
+            "dongiamoi": 35
+        },
+        {
+            "masp": "FF-MORNING-19",
+            "tensp": "Matcha latte",
+            "nhom_id": 91003,
+            "dongiamoi": 42
+        },
+        {
+            "masp": "FF-MORNING-20",
+            "tensp": "Trà đào",
+            "nhom_id": 91003,
+            "dongiamoi": 35
+        },
+        {
+            "masp": "FF-MORNING-21",
+            "tensp": "Quiche rau củ",
+            "nhom_id": 91006,
+            "dongiamoi": 48
+        },
+        {
+            "masp": "FF-MORNING-22",
+            "tensp": "Salad gà nướng",
+            "nhom_id": 91006,
+            "dongiamoi": 65
+        },
+        {
+            "masp": "FF-MORNING-23",
+            "tensp": "Sữa chua granola",
+            "nhom_id": 91006,
+            "dongiamoi": 45
+        },
+        {
+            "masp": "FF-MORNING-24",
+            "tensp": "Focaccia cà chua",
+            "nhom_id": 91006,
+            "dongiamoi": 39
+        }
+    ]
+}

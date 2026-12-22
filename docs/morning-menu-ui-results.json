@@ -1,0 +1,66 @@
+{
+  "database": "foodfast_v2_menu_test",
+  "results": [
+    {
+      "name": "Six meals grouped into three real categories",
+      "passed": true
+    },
+    {
+      "name": "Header category dropdown works with keyboard Escape",
+      "passed": true
+    },
+    {
+      "name": "Search and category survive combination and reload",
+      "passed": true
+    },
+    {
+      "name": "Empty results retain filters and recovery action",
+      "passed": true
+    },
+    {
+      "name": "Four usable gallery frames work without fabricated image angles",
+      "passed": true
+    },
+    {
+      "name": "Cart uses preserved thousands-of-VND convention",
+      "passed": true
+    },
+    {
+      "name": "New menu checkout ownership and cancellation work",
+      "passed": true
+    },
+    {
+      "name": "Customer remains denied admin access",
+      "passed": true
+    },
+    {
+      "name": "Admin sees new meals and preserved historical order",
+      "passed": true
+    },
+    {
+      "name": "Storefront detail news login and admin render at desktop tablet mobile",
+      "passed": true
+    },
+    {
+      "name": "Native mobile category selector filters real data",
+      "passed": true
+    },
+    {
+      "name": "Form labels and reduced-motion preference preserved",
+      "passed": true
+    }
+  ],
+  "lcp": [
+    {
+      "width": 1440,
+      "lcpMs": 248,
+      "scope": "Single cold local browser sample; no network/CPU throttling"
+    },
+    {
+      "width": 390,
+      "lcpMs": 208,
+      "scope": "Single cold local browser sample; no network/CPU throttling"
+    }
+  ],
+  "consoleErrors": []
+}

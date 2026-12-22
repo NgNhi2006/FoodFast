@@ -1,0 +1,39 @@
+{
+  "results": [
+    "Login server errors associated; summary receives focus",
+    "Customer direct URL returns403",
+    "Contact server validation in Vietnamese with focus and field association",
+    "Admin focused textarea unobscured; actions static",
+    "Admin server field validation associated with summary",
+    "Mobile admin table scrolls horizontally; page remains within viewport",
+    "Skip link, keyboard menu activation, Escape focus return",
+    "Reduced motion removes authored animation"
+  ],
+  "contrast": [
+    {
+      "fg": "29211c",
+      "bg": "ffffff",
+      "ratio": 15.81
+    },
+    {
+      "fg": "665e57",
+      "bg": "ffffff",
+      "ratio": 6.36
+    },
+    {
+      "fg": "a63c0b",
+      "bg": "ffffff",
+      "ratio": 6.42
+    },
+    {
+      "fg": "a63c0b",
+      "bg": "fff0e4",
+      "ratio": 5.76
+    },
+    {
+      "fg": "665e57",
+      "bg": "f5f5f1",
+      "ratio": 5.82
+    }
+  ]
+}

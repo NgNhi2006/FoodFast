@@ -1,0 +1,15 @@
+{
+  "command": "php artisan test --compact",
+  "database": "foodfast_v2_test",
+  "passed": 29,
+  "assertions": 1128,
+  "route_cache_modes_verified": ["enabled", "disabled"],
+  "admin_access_matrix": {
+    "paths": 43,
+    "legacy_php_paths": 18,
+    "methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    "guest": "redirect to login",
+    "customer": "HTTP 403"
+  },
+  "covers": ["registration role injection", "account edit role injection", "live role revocation", "CSRF enforcement", "product CRUD and four uploads", "category CRUD", "account CRUD", "contact validation and deletion", "orders and item deletion", "cart and server price", "checkout price units", "mapped order ownership", "unmapped receiver name cannot confer ownership"]
+}

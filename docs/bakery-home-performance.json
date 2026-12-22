@@ -1,0 +1,23 @@
+{
+  "url": "http://127.0.0.1:8013/",
+  "limitation": "Single local lab samples, not real-user Internet performance",
+  "source": "Chrome DevTools performance trace; local, cold cache, CPU 1x, no network throttling",
+  "desktop": {
+    "cls": 0,
+    "loadDurationMs": 11,
+    "renderDelayMs": 161,
+    "width": 1440,
+    "loadDelayMs": 11,
+    "ttfbMs": 32,
+    "lcpMs": 215
+  },
+  "mobile": {
+    "cls": 0,
+    "loadDurationMs": 26,
+    "renderDelayMs": 143,
+    "width": 390,
+    "loadDelayMs": 20,
+    "ttfbMs": 61,
+    "lcpMs": 250
+  }
+}

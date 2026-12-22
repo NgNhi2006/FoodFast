@@ -1,0 +1,9 @@
+{
+    "existing_account_rows_preserved": true,
+    "existing_account_count": 3,
+    "pending_registrations_in_live_database": 0,
+    "existing_accounts_marked_verified": 0,
+    "admins": [
+        "admin"
+    ]
+}

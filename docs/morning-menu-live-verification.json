@@ -1,0 +1,35 @@
+{
+    "database": "foodfast_v2",
+    "replaced_product_count": 10,
+    "new_products": 6,
+    "new_categories": 3,
+    "orders_accounts_contacts_preserved": true,
+    "protected_tables": {
+        "bill": {
+            "count": 3,
+            "sha256": "40430b1ce6a68487a9b9453d47ae1c8da258924433a9076d1489fa3490e5a09a"
+        },
+        "cart": {
+            "count": 26,
+            "sha256": "e7c770c12f40f9cb61c34ed26c468d48eedb6c16b7573c65dbcc029e5ce06690"
+        },
+        "order_accounts": {
+            "count": 1,
+            "sha256": "cd997e73807e3da865bda6cff5748e9a8439c0564223338a72bda311c8dbd9dc"
+        },
+        "taikhoan": {
+            "count": 3,
+            "sha256": "783adb1bc5dd73b9491898335a7f17a4b154986ffa8a5ea19b41150273c0f379"
+        },
+        "lienhe": {
+            "count": 1,
+            "sha256": "ea3e6626e90060dc1e58d70f45aaab8cc1dd4a645ef0ead7bf71854d49bc794a"
+        },
+        "login": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+    },
+    "reference_asset_sha256": "4858b98f07a75718777139cf6172f979f06e7bf40173a471e6b1cb50a99a1c0b",
+    "old_images_retained": true
+}

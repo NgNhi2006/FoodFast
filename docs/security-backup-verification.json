@@ -1,0 +1,86 @@
+{
+    "target": "foodfast_v2_restore_test",
+    "tables": {
+        "account_reset_tokens": {
+            "rows": 0,
+            "match": true
+        },
+        "admin_audit_logs": {
+            "rows": 0,
+            "match": true
+        },
+        "bill": {
+            "rows": 3,
+            "match": true
+        },
+        "cache": {
+            "rows": 0,
+            "match": true
+        },
+        "cache_locks": {
+            "rows": 0,
+            "match": true
+        },
+        "cart": {
+            "rows": 26,
+            "match": true
+        },
+        "failed_jobs": {
+            "rows": 0,
+            "match": true
+        },
+        "job_batches": {
+            "rows": 0,
+            "match": true
+        },
+        "jobs": {
+            "rows": 0,
+            "match": true
+        },
+        "lienhe": {
+            "rows": 1,
+            "match": true
+        },
+        "login": {
+            "rows": 0,
+            "match": true
+        },
+        "migrations": {
+            "rows": 6,
+            "match": true
+        },
+        "order_accounts": {
+            "rows": 1,
+            "match": true
+        },
+        "password_reset_tokens": {
+            "rows": 0,
+            "match": true
+        },
+        "sanpham": {
+            "rows": 8,
+            "match": true
+        },
+        "sanpham1": {
+            "rows": 10,
+            "match": true
+        },
+        "sanpham_nhom": {
+            "rows": 7,
+            "match": true
+        },
+        "sessions": {
+            "rows": 0,
+            "match": true
+        },
+        "taikhoan": {
+            "rows": 3,
+            "match": true
+        },
+        "users": {
+            "rows": 0,
+            "match": true
+        }
+    },
+    "all_match": true
+}

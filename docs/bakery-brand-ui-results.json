@@ -1,0 +1,58 @@
+{
+  "database": "foodfast_v2_menu_test",
+  "results": [
+    {
+      "name": "New introduction-first homepage has eight sections, six categories and only four featured meals",
+      "passed": true
+    },
+    {
+      "name": "Homepage FAQ works with keyboard",
+      "passed": true
+    },
+    {
+      "name": "24 meals divided into six types of four meals",
+      "passed": true
+    },
+    {
+      "name": "Combined search/type, URL reload and empty state remain correct",
+      "passed": true
+    },
+    {
+      "name": "New dish illustration and all four crop controls work",
+      "passed": true
+    },
+    {
+      "name": "New meal prices, quantity updates and totals work in VND",
+      "passed": true
+    },
+    {
+      "name": "Checkout and owner cancellation work with expanded menu",
+      "passed": true
+    },
+    {
+      "name": "Customer cannot access admin after branding change",
+      "passed": true
+    },
+    {
+      "name": "Admin can edit new dishes and historical order is preserved",
+      "passed": true
+    },
+    {
+      "name": "Desktop, tablet and 390/320 mobile render without horizontal overflow or missing images",
+      "passed": true
+    },
+    {
+      "name": "Mobile type selector filters the expanded catalog",
+      "passed": true
+    },
+    {
+      "name": "Reduced motion and form labeling remain intact",
+      "passed": true
+    },
+    {
+      "name": "Illustration disclosure remains visible on phone hero, catalog, detail and cart",
+      "passed": true
+    }
+  ],
+  "consoleErrors": []
+}

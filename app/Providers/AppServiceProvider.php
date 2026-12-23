@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
             throw new \RuntimeException('FoodFast V2 requires its isolated foodfast_v2 database on 127.0.0.1:3307.');
         }
         $actual = \Illuminate\Support\Facades\DB::selectOne('SELECT @@datadir AS directory');
-        $normalize = fn ($path) => strtolower(rtrim(str_replace('\\', '/', $path), '/'));
+        $normalize = fn ($path) => strtolower(rtrim(str_replace('\\', '/', realpath($path) ?: $path), '/'));
         if ($normalize($actual->directory) !== $normalize(base_path('storage/app/mysql'))) {
             throw new \RuntimeException('FoodFast V2 database server must use this project storage/app/mysql directory.');
         }

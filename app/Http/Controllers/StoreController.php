@@ -47,12 +47,28 @@ class StoreController extends Controller
 
     public function sendContact(Request $request)
     {
-        $data = $request->validate([
-            'hoten' => 'required|string|max:200', 'sdt' => 'required|digits_between:9,10', 'email' => 'required|email|max:100',
+        $hasCombined = $request->has('contact_info');
+        $rules = [
+            'hoten' => 'required|string|max:200',
             'topic' => 'nullable|in:'.implode(',', array_keys(\App\Support\CustomerCare::TOPICS)),
-            'order_reference' => 'nullable|string|max:50', 'noidung' => 'required|string|max:2000',
-        ], [
+            'order_reference' => 'nullable|string|max:50',
+            'noidung' => 'required|string|max:2000',
+        ];
+        if ($hasCombined) {
+            $rules['contact_info'] = ['required', 'string', 'max:100', function ($attr, $value, $fail) {
+                $trimmed = trim((string) $value);
+                $digits = preg_replace('/[\s.\-]/', '', $trimmed);
+                if (! filter_var($trimmed, FILTER_VALIDATE_EMAIL) && ! preg_match('/^[0-9]{9,10}$/', $digits)) {
+                    $fail('Nhập số điện thoại (9–10 chữ số) hoặc email hợp lệ.');
+                }
+            }];
+        } else {
+            $rules['sdt'] = 'required|digits_between:9,10';
+            $rules['email'] = 'required|email|max:100';
+        }
+        $data = $request->validate($rules, [
             'hoten.required' => 'Bạn nhập họ và tên để tiệm tiện liên hệ nhé.',
+            'contact_info.required' => 'Bạn nhập số điện thoại hoặc email liên hệ.',
             'sdt.required' => 'Bạn cần nhập số điện thoại liên hệ.',
             'sdt.digits_between' => 'Số điện thoại cần có 9–10 chữ số.',
             'email.required' => 'Bạn cần nhập email liên hệ.',
@@ -60,8 +76,35 @@ class StoreController extends Controller
             'noidung.required' => 'Bạn mô tả điều cần Bếp Sớm hỗ trợ nhé.',
             'noidung.max' => 'Lời nhắn tối đa 2.000 ký tự.',
         ]);
-        $data['topic'] = $data['topic'] ?? 'khac';
-        DB::table('lienhe')->insert($data+['created_at'=>now(), 'status'=>'new']);
+
+        if ($hasCombined) {
+            $raw = trim((string) $data['contact_info']);
+            $isEmail = (bool) filter_var($raw, FILTER_VALIDATE_EMAIL);
+            $sdt = $isEmail ? 0 : (int) preg_replace('/\D/', '', $raw);
+            $email = $isEmail ? $raw : '';
+        } else {
+            $sdt = (int) $data['sdt'];
+            $email = $data['email'];
+        }
+
+        $topicLabel = \App\Support\CustomerCare::TOPICS[$data['topic'] ?? 'khac'] ?? 'Khác';
+        $prefix = '['.$topicLabel.(! empty($data['order_reference']) ? ' · Đơn '.$data['order_reference'] : '').'] ';
+        $message = mb_substr($prefix.trim($data['noidung']), 0, 255);
+        $billId = ! empty($data['order_reference']) && preg_match('/(\d+)\s*$/', trim($data['order_reference']), $m) ? (int) $m[1] : null;
+        if ($billId && ! DB::table('bill')->where('id', $billId)->exists()) {
+            $billId = null;
+        }
+
+        DB::table('lienhe')->insert([
+            'hoten' => $data['hoten'],
+            'sdt' => $sdt,
+            'email' => $email,
+            'noidung' => $message,
+            'bill_id' => $billId,
+            'customer_id' => $request->session()->get('user'),
+            'status' => 'new',
+            'created_at' => now(),
+        ]);
 
         return redirect()->route('contact')->with('success', 'Bếp Sớm đã nhận được lời nhắn. Bộ phận chăm sóc khách hàng sẽ liên hệ theo thông tin bạn cung cấp.');
     }

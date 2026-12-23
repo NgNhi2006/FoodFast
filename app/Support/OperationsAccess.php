@@ -83,10 +83,36 @@ class OperationsAccess
         return array_filter([
             'dashboard' => 'Tổng quan', 'orders' => 'Đơn hàng', 'kitchen' => 'Màn hình bếp',
             'products' => 'Sản phẩm', 'categories' => 'Danh mục', 'inventory' => 'Số lượng bán',
-            'customers' => 'Khách hàng', 'payments' => 'Thanh toán / đối soát', 'promotions' => 'Khuyến mại',
-            'content' => 'Nội dung website', 'media' => 'Thư viện ảnh', 'contacts' => 'Chăm sóc khách hàng',
-            'staff' => 'Nhân viên / phân quyền', 'reports' => 'Báo cáo', 'settings' => 'Cài đặt', 'audit' => 'Nhật ký hoạt động',
+            'customers' => 'Khách hàng', 'promotions' => 'Khuyến mãi', 'payments' => 'Thanh toán / đối soát',
+            'contacts' => 'Chăm sóc khách hàng', 'reports' => 'Báo cáo',
+            'content' => 'Nội dung website', 'media' => 'Thư viện ảnh', 'staff' => 'Nhân viên / phân quyền',
+            'settings' => 'Cài đặt', 'audit' => 'Nhật ký hoạt động',
         ], fn ($label, $section) => self::allows($account, $section), ARRAY_FILTER_USE_BOTH);
+    }
+
+    public static function groupedNavigation(?Account $account): array
+    {
+        $allowed = self::navigation($account);
+        $groups = [
+            'VẬN HÀNH' => ['dashboard', 'orders', 'kitchen'],
+            'THỰC ĐƠN' => ['products', 'categories', 'inventory'],
+            'KINH DOANH' => ['customers', 'promotions', 'payments', 'contacts', 'reports'],
+            'HỆ THỐNG' => ['content', 'media', 'staff', 'settings', 'audit'],
+        ];
+        $result = [];
+        foreach ($groups as $title => $keys) {
+            $ordered = [];
+            foreach ($keys as $key) {
+                if (isset($allowed[$key])) {
+                    $ordered[$key] = $allowed[$key];
+                }
+            }
+            if ($ordered) {
+                $result[$title] = $ordered;
+            }
+        }
+
+        return $result;
     }
 
     public static function matrix(?Account $account): array

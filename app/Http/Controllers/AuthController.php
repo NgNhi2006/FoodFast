@@ -39,7 +39,7 @@ class AuthController extends Controller
         if (Hash::needsRehash($account->matkhau)) {
             $account->update(['matkhau' => Hash::make($data['matkhau'])]);
         }
-        if (mb_strlen($data['matkhau'])<12 || mb_strlen($data['matkhau'])>128 || trim($data['matkhau'])==='') {
+        if (mb_strlen($data['matkhau'])<6 || mb_strlen($data['matkhau'])>64 || trim($data['matkhau'])==='') {
             $account->password_change_required=true;$account->save();
         }
         $request->session()->invalidate();

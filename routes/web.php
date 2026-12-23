@@ -47,6 +47,8 @@ Route::middleware(RequireAccount::class)->group(function () {
     Route::post('/gio-hang/{id}/xoa', [Cart::class, 'remove'])->name('cart.remove');
     Route::post('/dat-hang', [Cart::class, 'checkout'])->name('checkout');
     Route::get('/don-hang', [Cart::class, 'orders'])->name('orders');
+    Route::get('/don-hang/{id}/thanh-toan', [Cart::class, 'payment'])->whereNumber('id')->name('orders.payment');
+    Route::get('/don-hang/{id}/trang-thai-thanh-toan', [Cart::class, 'paymentStatus'])->whereNumber('id')->name('orders.payment-status');
     Route::post('/don-hang/{id}/huy', [Cart::class, 'cancel'])->name('orders.cancel');
 });
 Route::middleware(RequireAdmin::class)->group(function () {

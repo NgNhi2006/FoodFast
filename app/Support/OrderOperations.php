@@ -11,10 +11,67 @@ class OrderOperations
 
     public const PAYMENTS = ['unknown' => 'Chưa đối soát', 'unpaid' => 'Chưa thu', 'partial' => 'Thu một phần', 'paid' => 'Đã thu', 'refund_due' => 'Cần hoàn', 'refunded' => 'Đã hoàn'];
 
+    public const PAYMENT_TIMEOUT_MINUTES = 15;
+
+    public const PAYMENT_QR = [
+        'account_number' => '0862744098',
+        'account_name' => 'Bếp Sớm',
+        'image' => 'brand/payment-qr.svg',
+    ];
+
+    public const PAYMENT_METHODS = [
+        ['id' => 'cod', 'code' => 0, 'title' => 'Thanh toán khi nhận hàng (COD)', 'description' => 'Trả tiền khi bạn nhận được món.', 'icon' => 'box', 'show_qr' => false],
+        ['id' => 'momo', 'code' => 1, 'title' => 'Ví điện tử MoMo', 'description' => 'Quét mã QR hoặc thanh toán nhanh qua ứng dụng MoMo.', 'icon' => 'momo', 'show_qr' => true],
+        ['id' => 'bank', 'code' => 2, 'title' => 'Chuyển khoản ngân hàng', 'description' => 'Chuyển khoản nhanh 24/7 qua mã VietQR.', 'icon' => 'bank', 'show_qr' => true],
+        ['id' => 'card', 'code' => 3, 'title' => 'Thẻ Visa / Mastercard', 'description' => 'Thanh toán trực tuyến qua thẻ quốc tế.', 'icon' => 'credit', 'show_qr' => true],
+    ];
+
+    public static function paymentMethod(?string $id = null): array
+    {
+        foreach (self::PAYMENT_METHODS as $method) {
+            if ($method['id'] === $id) {
+                return $method;
+            }
+        }
+
+        return self::PAYMENT_METHODS[0];
+    }
+
+    public static function paymentMethodByCode(int $code): array
+    {
+        foreach (self::PAYMENT_METHODS as $method) {
+            if ($method['code'] === $code) {
+                return $method;
+            }
+        }
+
+        return self::PAYMENT_METHODS[0];
+    }
+
+    public static function paymentDeadline(object $order): ?\Carbon\Carbon
+    {
+        if (empty($order->created_at)) {
+            return null;
+        }
+
+        return \Carbon\Carbon::parse($order->created_at, 'UTC')->addMinutes(self::PAYMENT_TIMEOUT_MINUTES);
+    }
+
+    public static function orderCode(object $order): string
+    {
+        $id = str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
+        if (empty($order->created_at)) {
+            return 'DH-'.$id;
+        }
+        $date = \Carbon\Carbon::parse($order->created_at, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->format('dmy');
+
+        return 'DH'.$date.'-'.$id;
+    }
+
     public const NEXT = [
         'legacy' => ['pending', 'confirmed', 'completed', 'cancelled'],
-        'pending' => ['confirmed', 'rejected', 'cancelled'], 'confirmed' => ['preparing', 'cancelled'],
-        'preparing' => ['delivering', 'cancelled'], 'delivering' => ['completed', 'cancelled'],
+        'pending' => ['confirmed', 'rejected', 'cancelled'], 'confirmed' => ['preparing', 'completed', 'cancelled'],
+        'preparing' => ['delivering', 'completed', 'cancelled'], 'delivering' => ['completed', 'cancelled'],
         'completed' => [], 'cancelled' => [], 'rejected' => [],
     ];
 
@@ -90,9 +147,10 @@ class OrderOperations
             if ($subtotal + $fee > 2000000) {
                 self::fail('Giá trị đơn vượt giới hạn 2.000.000.000đ. Hãy chia thành các đơn nhỏ hơn.');
             }
+            $paymentMethod = self::paymentMethod($data['payment_method'] ?? 'cod');
             $id = DB::table('bill')->insertGetId([
                 'name' => $data['name'], 'address' => $data['address'], 'tel' => $data['tel'], 'email' => $data['email'],
-                'total' => $subtotal - $discount + $fee, 'pttt' => 0, 'status' => 'pending', 'payment_status' => 'unpaid',
+                'total' => $subtotal - $discount + $fee, 'pttt' => $paymentMethod['code'], 'status' => 'pending', 'payment_status' => 'unpaid',
                 'customer_note' => $data['customer_note'] ?? null, 'delivery_fee' => $fee, 'discount' => $discount,
                 'promotion_code' => $code ?: null, 'request_key' => $key, 'created_at' => now(), 'updated_at' => now(),
             ]);
@@ -107,7 +165,7 @@ class OrderOperations
             if ($customer) {
                 DB::table('order_accounts')->insert(['bill_id' => $id, 'tendangnhap' => $customer]);
             }
-            self::event($id, 'order_created', 'Đơn mới · thanh toán khi nhận hàng');
+            self::event($id, 'order_created', 'Đơn mới · '.$paymentMethod['title']);
 
             return $id;
         }, 3);

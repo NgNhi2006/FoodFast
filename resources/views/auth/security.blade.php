@@ -3,10 +3,10 @@
 @section('content')
 <section class="container page-section narrow"><div class="page-heading"><div><h1>Bảo mật tài khoản</h1><p>Tài khoản {{ $account->tendangnhap }}. Giữ mật khẩu và mã xác thực cho riêng bạn.</p></div></div>
 @if($account->password_change_required)<div class="notice error" role="alert">Mật khẩu hiện tại chưa đáp ứng yêu cầu mới. Hãy đổi mật khẩu trước khi tiếp tục sử dụng tài khoản.</div>@endif
-<div class="security-sections"><section class="form-panel"><h2>Đổi mật khẩu</h2><p>Mật khẩu mới có từ 12 đến 128 ký tự. Có thể dùng một cụm từ dài, dễ nhớ với riêng bạn.</p><form class="form-stack" method="post" action="{{ route('account.password') }}">@csrf
+<div class="security-sections"><section class="form-panel"><h2>Đổi mật khẩu</h2><p>Mật khẩu mới có từ 6 đến 64 ký tự. Có thể dùng một cụm từ dài, dễ nhớ với riêng bạn.</p><form class="form-stack" method="post" action="{{ route('account.password') }}">@csrf
 <label for="current-password">Mật khẩu hiện tại<input id="current-password" type="password" name="current_password" autocomplete="current-password" required maxlength="255"></label>
-<label for="new-password">Mật khẩu mới<input id="new-password" type="password" name="matkhau" autocomplete="new-password" required minlength="12" maxlength="128"></label>
-<label for="confirm-password">Nhập lại mật khẩu mới<input id="confirm-password" type="password" name="matkhau_confirmation" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+<label for="new-password">Mật khẩu mới<input id="new-password" type="password" name="matkhau" autocomplete="new-password" required minlength="6" maxlength="64"></label>
+<label for="confirm-password">Nhập lại mật khẩu mới<input id="confirm-password" type="password" name="matkhau_confirmation" autocomplete="new-password" required minlength="6" maxlength="64"></label>
 <button class="button button-dark" type="submit">Đổi mật khẩu</button></form></section>
 @unless($account->password_change_required)
 <section class="form-panel"><h2>Phiên đăng nhập</h2><p>Kết thúc các phiên trên thiết bị khác. Phiên đang dùng được giữ lại.</p><form class="form-stack" method="post" action="{{ route('account.sessions') }}">@csrf<label for="session-password">Mật khẩu hiện tại<input id="session-password" name="current_password" type="password" autocomplete="current-password" required></label><button class="button button-outline" type="submit">Đăng xuất các phiên khác</button></form></section>

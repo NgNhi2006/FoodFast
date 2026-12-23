@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/threeui.js', 'resources/js/bakery-hero.js', 'resources/js/product-model-viewer.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/threeui.js', 'resources/js/bakery-hero.js', 'resources/js/product-model-viewer.js', 'resources/js/dashboard-charts.js'],
             refresh: true,
         }),
         tailwindcss(),

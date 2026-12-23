@@ -30,8 +30,11 @@ class AdminController extends Controller
         if($search!=='')$query->where(function($q)use($fields,$search){foreach($fields as $field)$q->orWhere($field,'like','%'.$search.'%');});
         $key=match($section){'products'=>'masp','accounts'=>'tendangnhap','contacts'=>'sdt',default=>'id'};
         $rows=$query->orderBy($key,$section==='audit'?'desc':'asc')->paginate(25)->withQueryString();
+        $categoryProducts = $section === 'categories'
+            ? DB::table('sanpham1')->whereNull('deleted_at')->orderBy('tensp')->get(['masp', 'nhom_id', 'tensp', 'dongiamoi', 'img1', 'enable', 'stock', 'low_stock', 'unit'])->groupBy('nhom_id')
+            : collect();
 
-        return view('admin.index', compact('section', 'title', 'rows'));
+        return view('admin.index', compact('section', 'title', 'rows', 'categoryProducts'));
     }
 
     public function form(Request $request, string $section, ?string $id = null)

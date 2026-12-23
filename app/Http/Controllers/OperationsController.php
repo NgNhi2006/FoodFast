@@ -23,12 +23,13 @@ class OperationsController extends Controller
 
     public function dates(Request $r): array
     {
-        $d = $r->validate(['range' => 'nullable|in:today,yesterday,week,month,custom,all', 'from' => 'nullable|required_if:range,custom|date_format:Y-m-d', 'to' => 'nullable|required_if:range,custom|date_format:Y-m-d|after_or_equal:from']);
+        $d = $r->validate(['range' => 'nullable|in:today,yesterday,week,month,year,custom,all', 'from' => 'nullable|required_if:range,custom|date_format:Y-m-d', 'to' => 'nullable|required_if:range,custom|date_format:Y-m-d|after_or_equal:from']);
         $today = now('Asia/Ho_Chi_Minh')->startOfDay();
         $range = match ($d['range'] ?? 'today') {
             'all' => [null, null], 'yesterday' => [$today->copy()->subDay(), $today->copy()->subDay()->endOfDay()],
             'week' => [$today->copy()->subDays(6), $today->copy()->endOfDay()],
             'month' => [$today->copy()->startOfMonth(), $today->copy()->endOfDay()],
+            'year' => [$today->copy()->startOfYear(), $today->copy()->endOfDay()],
             'custom' => [Carbon::parse($d['from'] ?? $today, 'Asia/Ho_Chi_Minh')->startOfDay(), Carbon::parse($d['to'] ?? $today, 'Asia/Ho_Chi_Minh')->endOfDay()],
             default => [$today, $today->copy()->endOfDay()],
         };
@@ -91,8 +92,19 @@ class OperationsController extends Controller
             $unpaid = (clone $base)->whereNotIn('status', ['cancelled', 'rejected'])->selectRaw('COALESCE(SUM(GREATEST(total*1000 - COALESCE((SELECT SUM(amount) FROM order_payments WHERE bill_id=bill.id),0),0)),0) n')->value('n');
             $average = $completed->count() ? $sales / $completed->count() : 0;
             $daily = (clone $base)->whereNotNull('created_at')->selectRaw('DATE(DATE_ADD(created_at, INTERVAL 7 HOUR)) day, COUNT(*) orders, SUM(CASE WHEN status="completed" THEN total*1000 ELSE 0 END) sales')->groupByRaw('DATE(DATE_ADD(created_at, INTERVAL 7 HOUR))')->orderBy('day')->get();
+            $monthly = (clone $base)->whereNotNull('created_at')->selectRaw("DATE_FORMAT(DATE_ADD(created_at, INTERVAL 7 HOUR), '%Y-%m') month, COUNT(*) orders, SUM(CASE WHEN status=\"completed\" THEN total*1000 ELSE 0 END) sales")->groupByRaw("DATE_FORMAT(DATE_ADD(created_at, INTERVAL 7 HOUR), '%Y-%m')")->orderBy('month')->get();
+            $categoryBreakdown = DB::table('cart')
+                ->joinSub((clone $base)->where('status', 'completed')->select('id'), 'valid_orders', 'cart.idbill', '=', 'valid_orders.id')
+                ->leftJoin('sanpham1', 'cart.product_id', '=', 'sanpham1.masp')
+                ->leftJoin('sanpham_nhom', 'sanpham1.nhom_id', '=', 'sanpham_nhom.id')
+                ->selectRaw("COALESCE(sanpham_nhom.tennhom, 'Khác') label, SUM(cart.thanhtien) sales")
+                ->groupBy('sanpham_nhom.id', 'sanpham_nhom.tennhom')
+                ->orderByDesc('sales')
+                ->get();
+            $liveCounts = DB::table('bill')->whereIn('status', ['pending', 'preparing', 'delivering'])->select('status')->selectRaw('COUNT(*) n')->groupBy('status')->pluck('n', 'status');
+            $pendingTotal = (int) ($liveCounts['pending'] ?? 0);
             $top = DB::table('cart')->joinSub((clone $base)->where('status', 'completed')->select('id'), 'valid_orders', 'cart.idbill', '=', 'valid_orders.id')->select('tensp')->selectRaw('SUM(soluong) quantity, SUM(thanhtien) sales')->groupBy('tensp')->orderByDesc('quantity')->limit(8)->get();
-            $attention = DB::table('bill')->whereIn('status', ['pending', 'legacy'])->orderBy('id')->limit(8)->get();
+            $attention = DB::table('bill')->whereIn('status', ['pending', 'preparing', 'delivering', 'legacy'])->orderByRaw("FIELD(status,'pending','preparing','delivering','legacy')")->orderBy('id')->limit(8)->get();
             $low = DB::table('sanpham1')->whereNull('deleted_at')->where('enable', 1)->whereNotNull('stock')->whereColumn('stock', '<=', 'low_stock')->get();
             $legacy = DB::table('bill')->whereNull('created_at')->count();
             $support = DB::table('lienhe')->whereIn('status', ['new', 'working'])->count();
@@ -110,7 +122,35 @@ class OperationsController extends Controller
                 }
             }
             $newCustomers = $customerOrders->count() - $returning;
-            $data += compact('counts', 'sales', 'cash', 'unpaid', 'average', 'daily', 'top', 'attention', 'low', 'legacy', 'support', 'newCustomers', 'returning', 'from', 'to');
+            $data += compact('counts', 'sales', 'cash', 'unpaid', 'average', 'daily', 'monthly', 'categoryBreakdown', 'liveCounts', 'pendingTotal', 'top', 'attention', 'low', 'legacy', 'support', 'newCustomers', 'returning', 'from', 'to');
+            if ($section === 'dashboard' && $r->header('X-Dashboard-Partial') === '1') {
+                $activeRange = $r->query('range', 'today');
+                $rangeQuery = array_filter(['range' => $activeRange, 'from' => $r->query('from'), 'to' => $r->query('to')]);
+                return response()->json([
+                    'range' => $activeRange,
+                    'sales' => $sales,
+                    'cash' => $cash,
+                    'unpaid' => (int) $unpaid,
+                    'average' => (int) round($average),
+                    'newCustomers' => $newCustomers,
+                    'returning' => $returning,
+                    'pendingTotal' => $pendingTotal,
+                    'liveCounts' => [
+                        'pending' => (int) ($liveCounts['pending'] ?? 0),
+                        'preparing' => (int) ($liveCounts['preparing'] ?? 0),
+                        'delivering' => (int) ($liveCounts['delivering'] ?? 0),
+                    ],
+                    'links' => [
+                        'completed' => route('admin.index', array_merge(['orders', 'status' => 'completed'], $rangeQuery)),
+                        'receipts' => route('admin.index', array_merge(['payments'], $rangeQuery)).'#receipts',
+                        'payments' => route('admin.index', array_merge(['payments'], $rangeQuery)),
+                    ],
+                    'daily' => $daily->map(fn ($d) => ['label' => Carbon::parse($d->day)->format('d/m'), 'full' => $d->day, 'orders' => (int) $d->orders, 'sales' => (int) $d->sales])->values(),
+                    'monthly' => $monthly->map(fn ($m) => ['label' => Carbon::createFromFormat('Y-m', $m->month)->format('m/Y'), 'full' => $m->month, 'orders' => (int) $m->orders, 'sales' => (int) $m->sales])->values(),
+                    'categories' => $categoryBreakdown->map(fn ($c) => ['label' => $c->label, 'sales' => (int) $c->sales])->values(),
+                    'top' => $top->take(5)->map(fn ($p) => ['name' => $p->tensp, 'quantity' => (int) $p->quantity, 'sales' => (int) $p->sales])->values(),
+                ]);
+            }
             if ($section === 'reports') {
                 $type = $r->validate(['type' => ['nullable', Rule::in(array_keys(OperationsReport::TYPES))]])['type'] ?? 'orders';
                 [$columns,$reportRows] = OperationsReport::dataset($type, $base, [$from, $to]);
@@ -133,9 +173,18 @@ class OperationsController extends Controller
                 $data['receipts'] = $payments->orderByDesc('id')->limit(100)->get();
             }
         } elseif ($section === 'kitchen') {
-            $rows = DB::table('bill')->whereIn('status', ['confirmed', 'preparing'])->orderBy('created_at')->get(['id', 'status', 'created_at', 'customer_note', 'version']);
-            $items = DB::table('cart')->whereIn('idbill', $rows->pluck('id'))->get(['idbill', 'tensp', 'soluong']);
-            $data += compact('rows', 'items');
+            $rows = DB::table('bill')
+                ->whereIn('status', ['confirmed', 'preparing', 'delivering'])
+                ->orderByRaw("FIELD(status,'preparing','confirmed','delivering')")
+                ->orderBy('created_at')
+                ->get(['id', 'status', 'created_at', 'updated_at', 'customer_note', 'version']);
+            $items = DB::table('cart')->whereIn('idbill', $rows->pluck('id'))->get(['id', 'idbill', 'tensp', 'soluong']);
+            $kitchenCounts = [
+                'all' => $rows->count(),
+                'preparing' => $rows->whereIn('status', ['confirmed', 'preparing'])->count(),
+                'delivering' => $rows->where('status', 'delivering')->count(),
+            ];
+            $data += compact('rows', 'items', 'kitchenCounts');
         } elseif ($section === 'inventory') {
             $data['rows'] = DB::table('sanpham1')->whereNull('deleted_at')->where('tensp', 'like', '%'.$search.'%')->orderBy('tensp')->paginate(25)->withQueryString();
             $data['movements'] = DB::table('stock_movements')->orderByDesc('id')->limit(30)->get();
@@ -244,11 +293,39 @@ class OperationsController extends Controller
             if ($action === 'transition') {
                 $d = $r->validate(['status' => ['required', Rule::in(array_keys(Orders::STATUSES))], 'version' => 'required|integer|min:1', 'reason' => 'nullable|string|max:2000']);
                 if ($section === 'kitchen') {
-                    abort_unless(in_array($d['status'], ['preparing', 'delivering']), 403);
+                    abort_unless(in_array($d['status'], ['preparing', 'delivering', 'completed']), 403);
                     $state = DB::table('bill')->where('id', $id)->value('status');
-                    abort_unless(in_array($state, ['confirmed', 'preparing']), 403);
+                    abort_unless(in_array($state, ['confirmed', 'preparing', 'delivering']), 403);
                 }
-                Orders::transition((int) $id, $d['status'], $d['version'], $d['reason'] ?? null);
+                Orders::transition((int) $id, $d['status'], (int) $d['version'], $d['reason'] ?? null);
+                if ($section === 'kitchen' && $r->header('X-KDS-Ajax') === '1') {
+                    $rows = DB::table('bill')
+                        ->whereIn('status', ['confirmed', 'preparing', 'delivering'])
+                        ->orderByRaw("FIELD(status,'preparing','confirmed','delivering')")
+                        ->orderBy('created_at')
+                        ->get(['id', 'status', 'created_at', 'updated_at', 'customer_note', 'version']);
+                    $items = DB::table('cart')->whereIn('idbill', $rows->pluck('id'))->get(['id', 'idbill', 'tensp', 'soluong']);
+                    $targetBill = DB::table('bill')->where('id', (int) $id)->first(['id', 'created_at', 'version']);
+                    $code = $targetBill ? Orders::orderCode($targetBill) : '#'.$id;
+                    $message = $d['status'] === 'completed'
+                        ? "Đơn hàng {$code} đã hoàn thành"
+                        : "Đơn hàng {$code} đã chuyển sang ".(Orders::STATUSES[$d['status']] ?? $d['status']);
+
+                    return response()->json([
+                        'ok' => true,
+                        'id' => (int) $id,
+                        'order_code' => $code,
+                        'status' => $d['status'],
+                        'version' => $targetBill ? (int) $targetBill->version : (int) $d['version'] + 1,
+                        'message' => $message,
+                        'signature' => hash('sha256', json_encode([$rows, $items])),
+                        'counts' => [
+                            'all' => $rows->count(),
+                            'preparing' => $rows->whereIn('status', ['confirmed', 'preparing'])->count(),
+                            'delivering' => $rows->where('status', 'delivering')->count(),
+                        ],
+                    ]);
+                }
             } elseif ($action === 'items' && $section === 'orders') {
                 $d = $r->validate(['quantities' => 'required|array|max:200', 'quantities.*' => 'nullable|integer|min:0|max:999', 'version' => 'required|integer|min:1']);
                 Orders::editItems((int) $id, $d['quantities'], (int) $d['version']);
@@ -475,7 +552,7 @@ class OperationsController extends Controller
                 }
             }
         } elseif ($section === 'staff') {
-            $d = $r->validate(['username' => 'required|alpha_dash|max:50|unique:taikhoan,tendangnhap', 'name' => 'required|string|max:100', 'email' => 'nullable|email|max:100', 'password' => ['required', 'string', 'min:12', 'max:128', 'confirmed'], 'operational_role' => 'required|in:manager,sales,kitchen,content']);
+            $d = $r->validate(['username' => 'required|alpha_dash|max:50|unique:taikhoan,tendangnhap', 'name' => 'required|string|max:100', 'email' => 'nullable|email|max:100', 'password' => ['required', 'string', 'min:6', 'max:64', 'confirmed'], 'operational_role' => 'required|in:manager,sales,kitchen,content']);
             DB::table('taikhoan')->insert(['tendangnhap' => $d['username'], 'hoten' => $d['name'], 'email' => $d['email'], 'matkhau' => Hash::make($d['password']), 'role' => 'customer', 'operational_role' => $d['operational_role'], 'enable' => 1, 'session_version' => 1, 'password_change_required' => 1, 'created_at' => now()]);
         } else {
             abort(404);

@@ -56,8 +56,209 @@ if (kitchen) {
             if(next.dataset.signature!==kitchen.dataset.signature){
                 changed=true;message.textContent='Có đơn mới, đơn sửa hoặc thay đổi trạng thái. Bấm Làm mới để xem trước khi thao tác.';message.classList.add('ops-has-update');
                 if(enabled && audio){const oscillator=audio.createOscillator(),gain=audio.createGain();oscillator.connect(gain);gain.connect(audio.destination);oscillator.frequency.value=660;gain.gain.value=.08;oscillator.start();gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.35);oscillator.stop(audio.currentTime+.35);}
-            } else message.textContent=`${next.querySelectorAll('article').length} đơn trong bếp · kiểm tra ${new Date().toLocaleTimeString('vi-VN')}.`;
+            } else message.textContent=`${next.querySelectorAll('[data-kds-card][data-kds-group="preparing"]').length} đơn cần bếp xử lý · kiểm tra ${new Date().toLocaleTimeString('vi-VN')}.`;
         } catch {message.textContent='Chưa tải được cập nhật. Kiểm tra kết nối rồi bấm Làm mới; dữ liệu đang xem có thể đã cũ.';}
     };
     setInterval(poll,20000);
+
+    // Quick status filter tabs (remembered across refresh).
+    const tabs=[...document.querySelectorAll('[data-kds-filter]')];
+    const emptyEl=kitchen.querySelector('[data-kds-empty]');
+    const toast=document.querySelector('[data-kds-toast]');
+    const headerCount=document.querySelector('[data-kds-header-count]');
+    let currentFilter=sessionStorage.getItem('bep-som-kds-filter')||'all';
+    let toastTimer=null;
+    const showToast=(msg,isError=false)=>{
+        if(!toast)return;
+        toast.textContent=msg;
+        toast.classList.toggle('is-error',isError);
+        toast.hidden=false;
+        clearTimeout(toastTimer);
+        toastTimer=setTimeout(()=>{toast.hidden=true;},3600);
+    };
+    const applyFilter=filter=>{
+        currentFilter=filter;
+        let visible=0;
+        tabs.forEach(tab=>{
+            const active=tab.dataset.kdsFilter===filter;
+            tab.classList.toggle('is-active',active);
+            tab.setAttribute('aria-pressed',String(active));
+        });
+        kitchen.querySelectorAll('[data-kds-card]').forEach(card=>{
+            const show=filter==='all'||card.dataset.kdsGroup===filter;
+            card.hidden=!show;
+            if(show)visible++;
+        });
+        if(emptyEl)emptyEl.hidden=visible>0;
+        sessionStorage.setItem('bep-som-kds-filter',filter);
+    };
+    if(tabs.length){
+        tabs.forEach(tab=>tab.addEventListener('click',()=>applyFilter(tab.dataset.kdsFilter)));
+        if(!tabs.some(t=>t.dataset.kdsFilter===currentFilter))currentFilter='all';
+        applyFilter(currentFilter);
+    }
+
+    // Smooth AJAX transitions for kitchen orders (no full reload).
+    const updateCounts=counts=>{
+        if(!counts)return;
+        Object.entries(counts).forEach(([k,v])=>{
+            const badge=document.querySelector(`[data-kds-count="${k}"]`);
+            if(badge)badge.textContent=String(v);
+        });
+        if(headerCount && counts.preparing!==undefined)headerCount.textContent=`${counts.preparing} đơn`;
+        if(message && counts.preparing!==undefined)message.textContent=`${counts.preparing} đơn cần bếp xử lý · cập nhật ${new Date().toLocaleTimeString('vi-VN')}.`;
+    };
+    kitchen.addEventListener('submit',async event=>{
+        const form=event.target.closest('[data-kds-transition]');
+        if(!form)return;
+        event.preventDefault();
+        if(form.getAttribute('aria-busy')==='true')return;
+        const card=form.closest('[data-kds-card]');
+        const btn=form.querySelector('button[type=submit]');
+        const originalHtml=btn?btn.innerHTML:'';
+        const actionUrl=form.getAttribute('action')||location.href;
+        form.setAttribute('aria-busy','true');
+        if(btn){btn.disabled=true;btn.textContent='Đang xử lý…';}
+        try{
+            const body=new FormData(form);
+            const resp=await fetch(actionUrl,{
+                method:'POST',
+                body,
+                headers:{'X-KDS-Ajax':'1','Accept':'application/json','X-Requested-With':'XMLHttpRequest'},
+                credentials:'same-origin',
+            });
+            const data=await resp.json().catch(()=>null);
+            if(!resp.ok||resp.redirected||!data?.ok){
+                throw new Error(data?.message||'Không thể cập nhật trạng thái đơn. Vui lòng thử lại.');
+            }
+            if(data.signature)kitchen.dataset.signature=data.signature;
+            if(card){
+                if(data.status==='completed'){
+                    card.remove();
+                }else{
+                    card.classList.remove('is-confirmed','is-preparing','is-delivering');
+                    card.classList.add(`is-${data.status}`);
+                    const badge=card.querySelector('[data-kds-badge]');
+                    const badgeText=card.querySelector('[data-kds-badge-text]');
+                    if(badge)badge.className=`kds-badge state-${data.status}`;
+                    const group=data.status==='confirmed'||data.status==='preparing'?'preparing':data.status;
+                    card.dataset.kdsGroup=group;
+                    const labelMap={confirmed:'Đã xác nhận',preparing:'Đang chuẩn bị',delivering:'Chờ giao hàng'};
+                    if(badgeText)badgeText.textContent=labelMap[data.status]||data.status;
+                    if(data.status==='preparing'){
+                        form.querySelector('[name=version]').value=String(data.version);
+                        form.querySelector('[name=status]').value='completed';
+                        if(btn){
+                            btn.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Đã xong · Hoàn thành đơn</span>';
+                            btn.disabled=false;
+                        }
+                    }
+                }
+            }
+            updateCounts(data.counts);
+            applyFilter(currentFilter);
+            showToast(data.message||`Đơn hàng ${data.order_code} đã cập nhật`);
+        }catch(err){
+            if(btn){btn.innerHTML=originalHtml;btn.disabled=false;}
+            showToast(err?.message||'Không thể cập nhật trạng thái đơn. Vui lòng thử lại.',true);
+        }finally{
+            form.removeAttribute('aria-busy');
+        }
+    });
+
+    // Client-side dish completion checkboxes (persisted in localStorage per shift).
+    kitchen.querySelectorAll('[data-kds-check]').forEach(box=>{
+        const key=`bep-som-${box.dataset.kdsCheck}`;
+        try{if(localStorage.getItem(key)==='1')box.checked=true;}catch{}
+        box.addEventListener('change',()=>{
+            try{
+                if(box.checked)localStorage.setItem(key,'1');
+                else localStorage.removeItem(key);
+            }catch{}
+        });
+    });
 }
+
+// Categories: ignore clicks on interactive controls inside clickable rows + Enter/Space support.
+document.querySelectorAll('tr.cat-clickable-row').forEach(row=>{
+    row.addEventListener('click',event=>{
+        if(event.target.closest('a,button,form,input,select'))return;
+        const dialog=document.getElementById(row.dataset.odOpen);
+        if(dialog && typeof dialog.showModal==='function')dialog.showModal();
+    });
+    row.addEventListener('keydown',event=>{
+        if(event.target===row && (event.key==='Enter'||event.key===' ')){
+            event.preventDefault();
+            const dialog=document.getElementById(row.dataset.odOpen);
+            if(dialog && typeof dialog.showModal==='function')dialog.showModal();
+        }
+    });
+});
+
+// Inventory: single reusable adjust modal populated from clicked product card.
+const invDialog=document.getElementById('inv-adjust-dialog');
+if(invDialog){
+    const invForm=invDialog.querySelector('[data-inv-form]');
+    const invImg=invDialog.querySelector('[data-inv-img]');
+    const invName=invDialog.querySelector('[data-inv-name]');
+    const invCurrent=invDialog.querySelector('[data-inv-current]');
+    const invVersion=invDialog.querySelector('[data-inv-version]');
+    const invMode=invDialog.querySelector('[data-inv-mode]');
+    const invDelta=invDialog.querySelector('[data-inv-delta]');
+    const invLow=invDialog.querySelector('[data-inv-low]');
+    const invReason=invDialog.querySelector('[data-inv-reason]');
+    document.querySelectorAll('[data-inv-open]').forEach(card=>{
+        card.addEventListener('click',()=>{
+            invForm.setAttribute('action',card.dataset.action);
+            invImg.src=card.dataset.img;
+            invImg.alt=card.dataset.name;
+            invName.textContent=card.dataset.name;
+            const stock=card.dataset.stock;
+            invVersion.value=stock;
+            invCurrent.textContent=stock===''?'Hiện tại: Không giới hạn':`Hiện tại: Còn ${stock} ${card.dataset.unit}`;
+            invMode.value=stock===''?'unlimited':'adjust';
+            invDelta.value='0';
+            invLow.value=card.dataset.low||'5';
+            invReason.value='';
+            if(typeof invDialog.showModal==='function')invDialog.showModal();
+            invDelta.focus();
+        });
+    });
+}
+
+// Order Detail: modals, read-only/edit toggle, and compact dropdown dismissal.
+document.querySelectorAll('button[data-od-open]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        const dialog=document.getElementById(btn.dataset.odOpen);
+        if(dialog && typeof dialog.showModal==='function') dialog.showModal();
+    });
+});
+document.querySelectorAll('dialog.ops-od-dialog').forEach(dialog=>{
+    dialog.querySelectorAll('[data-od-close]').forEach(btn=>btn.addEventListener('click',()=>dialog.close()));
+    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+    if(dialog.hasAttribute('data-od-autoopen') && typeof dialog.showModal==='function') dialog.showModal();
+});
+const recipientCard=document.querySelector('[data-od-recipient]');
+if(recipientCard){
+    const editBtn=recipientCard.querySelector('[data-od-edit-toggle]');
+    const cancelBtn=recipientCard.querySelector('[data-od-edit-cancel]');
+    const viewEl=recipientCard.querySelector('[data-od-view]');
+    const formEl=recipientCard.querySelector('[data-od-form]');
+    const setEdit=editing=>{
+        if(viewEl)viewEl.hidden=editing;
+        if(formEl)formEl.hidden=!editing;
+        if(editBtn)editBtn.hidden=editing;
+    };
+    editBtn?.addEventListener('click',()=>{setEdit(true);formEl?.querySelector('input[name=name]')?.focus();});
+    cancelBtn?.addEventListener('click',()=>setEdit(false));
+}
+document.addEventListener('click',event=>{
+    document.querySelectorAll('details[data-od-dropdown][open]').forEach(menu=>{
+        if(!menu.contains(event.target))menu.open=false;
+    });
+});
+document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+        document.querySelectorAll('details[data-od-dropdown][open]').forEach(menu=>{menu.open=false;});
+    }
+});

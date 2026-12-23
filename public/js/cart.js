@@ -52,4 +52,48 @@
  });
  // Wait for pending quantities before allowing a real checkout submission.
  checkout.addEventListener('submit',event=>{if(pending||timers.size){event.preventDefault();forms.forEach(form=>{if(timers.has(form))save(form);});}},true);
+ // Collapsible payment method picker.
+ const picker=cart.querySelector('[data-payment-picker]');
+ if(picker){
+  const trigger=picker.querySelector('[data-payment-trigger]');
+  const panel=picker.querySelector('[data-payment-panel]');
+  const input=picker.querySelector('[data-payment-input]');
+  const selectedIcon=picker.querySelector('[data-payment-selected-icon]');
+  const selectedTitle=picker.querySelector('[data-payment-selected-title]');
+  const selectedDesc=picker.querySelector('[data-payment-selected-desc]');
+  const submitLabel=checkout.querySelector('[data-checkout-label]');
+  const options=[...picker.querySelectorAll('[data-payment-option]')];
+  const setOpen=open=>{
+   picker.classList.toggle('is-open',open);
+   trigger.setAttribute('aria-expanded',String(open));
+   panel.inert=!open;
+  };
+  setOpen(false);
+  trigger.addEventListener('click',()=>setOpen(!picker.classList.contains('is-open')));
+  options.forEach(option=>option.addEventListener('click',()=>{
+   const id=option.dataset.paymentOption;
+   input.value=id;
+   selectedTitle.textContent=option.dataset.title;
+   selectedDesc.textContent=option.dataset.description;
+   selectedIcon.innerHTML=option.querySelector('[data-option-icon]').innerHTML;
+   if(submitLabel){
+    submitLabel.textContent=option.dataset.showQr==='1'?'Đặt hàng & quét QR':'Đặt hàng';
+   }
+   options.forEach(btn=>{
+    const active=btn===option;
+    btn.classList.toggle('is-selected',active);
+    btn.setAttribute('aria-checked',String(active));
+   });
+   setOpen(false);
+   trigger.focus();
+  }));
+  picker.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&picker.classList.contains('is-open')){
+    event.preventDefault();setOpen(false);trigger.focus();
+   }
+  });
+  document.addEventListener('click',event=>{
+   if(picker.classList.contains('is-open')&&!picker.contains(event.target))setOpen(false);
+  });
+ }
 })();

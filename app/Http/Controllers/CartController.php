@@ -98,7 +98,16 @@ class CartController extends Controller
 
     public function checkout(Request $request)
     {
-        $data = $request->validate(['hoten' => 'required|string|max:200', 'diachi' => 'required|string|max:200', 'dienthoai' => 'required|string|max:50', 'email' => 'required|email|max:100','customer_note'=>'nullable|string|max:2000','promotion_code'=>'nullable|string|max:50']);
+        $methodIds = array_column(\App\Support\OrderOperations::PAYMENT_METHODS, 'id');
+        $data = $request->validate([
+            'hoten' => 'required|string|max:200',
+            'diachi' => 'required|string|max:200',
+            'dienthoai' => 'required|string|max:50',
+            'email' => 'required|email|max:100',
+            'customer_note' => 'nullable|string|max:2000',
+            'promotion_code' => 'nullable|string|max:50',
+            'payment_method' => ['nullable', 'string', \Illuminate\Validation\Rule::in($methodIds)],
+        ]);
         $cart = $request->session()->get('cart', []);
         if (! $cart) {
             return redirect()->route('cart')->with('error', 'Giỏ hàng đang trống. Hãy chọn món trước khi đặt hàng.');
@@ -106,10 +115,81 @@ class CartController extends Controller
         if(Product::sellable()->whereIn('masp',array_keys($cart))->count()!==count($cart)) return redirect()->route('cart')->with('error','Một số món trong giỏ không còn trong thực đơn. Hãy xóa các món đó rồi đặt lại.');
         $key=$request->session()->get('checkout_key');
         if(!$key) { $key=(string)\Illuminate\Support\Str::uuid(); $request->session()->put('checkout_key',$key); }
-        $id=\App\Support\OrderOperations::create(['name'=>$data['hoten'],'address'=>$data['diachi'],'tel'=>$data['dienthoai'],'email'=>$data['email'],'customer_note'=>$data['customer_note']??null,'promotion_code'=>$data['promotion_code']??null],array_column($cart,'quantity','id'),$key,$request->session()->get('user'));
+        $paymentMethod = \App\Support\OrderOperations::paymentMethod($data['payment_method'] ?? 'cod');
+        $id=\App\Support\OrderOperations::create([
+            'name' => $data['hoten'],
+            'address' => $data['diachi'],
+            'tel' => $data['dienthoai'],
+            'email' => $data['email'],
+            'customer_note' => $data['customer_note'] ?? null,
+            'promotion_code' => $data['promotion_code'] ?? null,
+            'payment_method' => $paymentMethod['id'],
+        ], array_column($cart, 'quantity', 'id'), $key, $request->session()->get('user'));
         $request->session()->forget('cart');
 
+        if ($paymentMethod['show_qr'] ?? false) {
+            return redirect()->route('orders.payment', $id);
+        }
+
         return redirect()->route('orders')->with('success', 'Đặt hàng thành công. Mã đơn hàng #'.$id.'.');
+    }
+
+    private function paymentSnapshot(object $order): array
+    {
+        $paidAmount = (int) DB::table('order_payments')->where('bill_id', $order->id)->sum('amount');
+        $totalAmount = (int) $order->total * 1000;
+        $deadline = \App\Support\OrderOperations::paymentDeadline($order);
+        $remainingSeconds = $deadline ? max(0, (int) now('UTC')->diffInSeconds($deadline, false)) : 0;
+        $isPaid = $order->payment_status === 'paid' || ($totalAmount > 0 && $paidAmount >= $totalAmount);
+        $isCancelled = in_array($order->status, ['cancelled', 'rejected'], true);
+        $isExpired = ! $isPaid && ! $isCancelled && $deadline !== null && $remainingSeconds <= 0;
+
+        return [
+            'paidAmount' => $paidAmount,
+            'totalAmount' => $totalAmount,
+            'amountDue' => max(0, $totalAmount - $paidAmount),
+            'deadline' => $deadline,
+            'remainingSeconds' => $remainingSeconds,
+            'isPaid' => $isPaid,
+            'isCancelled' => $isCancelled,
+            'isExpired' => $isExpired,
+            'method' => \App\Support\OrderOperations::paymentMethodByCode((int) $order->pttt),
+        ];
+    }
+
+    public function payment(Request $request, int $id)
+    {
+        $order = $this->owned($request)->where('id', $id)->first();
+        abort_unless($order, 404);
+        $snap = $this->paymentSnapshot($order);
+        if (! ($snap['method']['show_qr'] ?? false)) {
+            return redirect()->route('orders');
+        }
+        $items = DB::table('cart')->where('idbill', $order->id)->get();
+        $paymentQr = \App\Support\OrderOperations::PAYMENT_QR;
+
+        return response()->view('store.payment', array_merge(compact('order', 'items', 'paymentQr'), $snap))
+            ->header('Cache-Control', 'no-store');
+    }
+
+    public function paymentStatus(Request $request, int $id)
+    {
+        $order = $this->owned($request)->where('id', $id)->first();
+        abort_unless($order, 404);
+        $snap = $this->paymentSnapshot($order);
+
+        return response()->json([
+            'payment_status' => $order->payment_status,
+            'payment_label' => \App\Support\OrderOperations::PAYMENTS[$order->payment_status] ?? $order->payment_status,
+            'order_status' => $order->status,
+            'order_label' => \App\Support\OrderOperations::STATUSES[$order->status] ?? $order->status,
+            'paid_amount' => $snap['paidAmount'],
+            'amount_due' => $snap['amountDue'],
+            'remaining_seconds' => $snap['remainingSeconds'],
+            'is_paid' => $snap['isPaid'],
+            'is_cancelled' => $snap['isCancelled'],
+            'is_expired' => $snap['isExpired'],
+        ])->header('Cache-Control', 'no-store');
     }
 
     private function owned(Request $request)

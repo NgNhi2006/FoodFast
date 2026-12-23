@@ -60,7 +60,7 @@ document.addEventListener('click',event=>{
 });
 // Keep native form submissions and CSRF; show progress only after validation and confirmation.
 document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',event=>{
- if(event.defaultPrevented || !form.checkValidity())return;
+ if(event.defaultPrevented || !form.checkValidity() || form.hasAttribute('data-kds-transition'))return;
  if(form.getAttribute('aria-busy')==='true'){event.preventDefault();return;}
  form.setAttribute('aria-busy','true');
  const button=event.submitter || form.querySelector('button[type=submit]');

@@ -40,9 +40,38 @@
 <label class="basket-field-wide" for="email">Email<input id="email" type="email" name="email" value="{{ old('email',$account?->email) }}" autocomplete="email" placeholder="Email nhận thông tin đơn hàng" maxlength="100" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>@error('email')<span id="email-error" class="field-error">{{ $message }}</span>@enderror</label>
 </div>
 <label for="customer-note">Ghi chú cho bếp<textarea id="customer-note" name="customer_note" rows="2" maxlength="2000">{{ old('customer_note') }}</textarea></label><label for="promotion-code">Mã khuyến mại (nếu có)<input id="promotion-code" name="promotion_code" maxlength="50" value="{{ old('promotion_code') }}"></label><p>Mã ưu đãi được kiểm tra khi đặt. Giá món được cập nhật theo thực đơn tại lúc chốt đơn.</p>
-<div class="basket-payment"><x-icon name="box"/><div><strong>Thanh toán khi nhận hàng</strong><span>Trả tiền khi bạn nhận được món.</span></div><x-icon name="check"/></div>
+@php($paymentMethods = \App\Support\OrderOperations::PAYMENT_METHODS)
+@php($selectedPayment = \App\Support\OrderOperations::paymentMethod(old('payment_method', 'cod')))
+<div class="basket-payment-accordion" data-payment-picker>
+    <span class="basket-payment-label" id="payment-picker-label">Phương thức thanh toán</span>
+    <input type="hidden" name="payment_method" value="{{ $selectedPayment['id'] }}" data-payment-input>
+    <button type="button" class="basket-payment-trigger" aria-expanded="false" aria-controls="payment-methods-panel" aria-labelledby="payment-picker-label payment-selected-title" data-payment-trigger>
+        <span class="basket-payment-icon" data-payment-selected-icon aria-hidden="true"><x-icon :name="$selectedPayment['icon']"/></span>
+        <span class="basket-payment-copy">
+            <strong id="payment-selected-title" data-payment-selected-title>{{ $selectedPayment['title'] }}</strong>
+            <span data-payment-selected-desc>{{ $selectedPayment['description'] }}</span>
+        </span>
+        <span class="basket-payment-chevron" aria-hidden="true"><x-icon name="chevron-down"/></span>
+    </button>
+    <div id="payment-methods-panel" class="basket-payment-panel" data-payment-panel role="radiogroup" aria-labelledby="payment-picker-label">
+        <div class="basket-payment-panel-inner">
+            @foreach($paymentMethods as $method)
+                @php($isSelected = $method['id'] === $selectedPayment['id'])
+                <button type="button" @class(['basket-payment-option', 'is-selected' => $isSelected]) role="radio" aria-checked="{{ $isSelected ? 'true' : 'false' }}" data-payment-option="{{ $method['id'] }}" data-title="{{ $method['title'] }}" data-description="{{ $method['description'] }}" data-show-qr="{{ ($method['show_qr'] ?? false) ? '1' : '0' }}">
+                    <span class="basket-payment-icon" data-option-icon aria-hidden="true"><x-icon :name="$method['icon']"/></span>
+                    <span class="basket-payment-copy">
+                        <strong>{{ $method['title'] }}</strong>
+                        <span>{{ $method['description'] }}</span>
+                    </span>
+                    <span class="basket-payment-check" aria-hidden="true"><x-icon name="check"/></span>
+                </button>
+            @endforeach
+        </div>
+    </div>
+    @error('payment_method')<span class="field-error">{{ $message }}</span>@enderror
+</div>
 <div class="basket-summary"><div><span>Tiền món · <span data-cart-count>{{ $cartCount }}</span> phần</span><span data-cart-total>{{ number_format($cartTotal,0,',','.') }}đ</span></div><div><span>Phí giao</span><span>{{ number_format($deliveryFee,0,',','.') }}đ</span></div><div class="basket-grand-total"><strong>Tổng trước ưu đãi</strong><strong data-cart-grand data-delivery-fee="{{ $deliveryFee }}">{{ number_format($cartTotal+$deliveryFee,0,',','.') }}đ</strong></div></div>
-<button class="button button-dark basket-order" type="submit"><span>Đặt hàng</span><x-icon name="arrow"/></button>
+<button class="button button-dark basket-order" type="submit"><span data-checkout-label>{{ ($selectedPayment['show_qr'] ?? false) ? 'Đặt hàng & quét QR' : 'Đặt hàng' }}</span><x-icon name="arrow"/></button>
 </form>
 </aside>
 </div>

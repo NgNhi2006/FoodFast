@@ -1,0 +1,158 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "pages": 10,
+      "bodyAndHeadingFonts": true,
+      "overflow": false,
+      "headerOverlap": false,
+      "heroFits": true,
+      "photoViewer": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "pages": 10,
+      "bodyAndHeadingFonts": true,
+      "overflow": false,
+      "headerOverlap": false,
+      "heroFits": true,
+      "photoViewer": true,
+      "errors": []
+    },
+    {
+      "width": 1024,
+      "pages": 10,
+      "bodyAndHeadingFonts": true,
+      "overflow": false,
+      "headerOverlap": false,
+      "heroFits": true,
+      "photoViewer": true,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "pages": 10,
+      "bodyAndHeadingFonts": true,
+      "overflow": false,
+      "headerOverlap": false,
+      "heroFits": true,
+      "photoViewer": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "pages": 10,
+      "bodyAndHeadingFonts": true,
+      "overflow": false,
+      "headerOverlap": false,
+      "heroFits": true,
+      "photoViewer": true,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "pages": 10,
+      "bodyAndHeadingFonts": true,
+      "overflow": false,
+      "headerOverlap": false,
+      "heroFits": true,
+      "photoViewer": true,
+      "errors": []
+    }
+  ],
+  "glyphs": [
+    {
+      "family": "Be Vietnam Pro",
+      "weight": 400,
+      "style": "normal",
+      "completeVietnameseNFCandNFD": true,
+      "fonts": [
+        {
+          "familyName": "Be Vietnam Pro",
+          "postScriptName": "BeVietnamPro-Regular",
+          "isCustomFont": true,
+          "glyphCount": 399
+        }
+      ]
+    },
+    {
+      "family": "Be Vietnam Pro",
+      "weight": 500,
+      "style": "normal",
+      "completeVietnameseNFCandNFD": true,
+      "fonts": [
+        {
+          "familyName": "Be Vietnam Pro Medium",
+          "postScriptName": "BeVietnamPro-Medium",
+          "isCustomFont": true,
+          "glyphCount": 399
+        }
+      ]
+    },
+    {
+      "family": "Be Vietnam Pro",
+      "weight": 600,
+      "style": "normal",
+      "completeVietnameseNFCandNFD": true,
+      "fonts": [
+        {
+          "familyName": "Be Vietnam Pro SemiBold",
+          "postScriptName": "BeVietnamPro-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 399
+        }
+      ]
+    },
+    {
+      "family": "Be Vietnam Pro",
+      "weight": 700,
+      "style": "normal",
+      "completeVietnameseNFCandNFD": true,
+      "fonts": [
+        {
+          "familyName": "Be Vietnam Pro",
+          "postScriptName": "BeVietnamPro-Bold",
+          "isCustomFont": true,
+          "glyphCount": 399
+        }
+      ]
+    },
+    {
+      "family": "Noto Serif Display",
+      "weight": 500,
+      "style": "normal",
+      "completeVietnameseNFCandNFD": true,
+      "fonts": [
+        {
+          "familyName": "Noto Serif Display",
+          "postScriptName": "Noto-Serif-Display",
+          "isCustomFont": true,
+          "glyphCount": 399
+        }
+      ]
+    },
+    {
+      "family": "Noto Serif Display",
+      "weight": 500,
+      "style": "italic",
+      "completeVietnameseNFCandNFD": true,
+      "fonts": [
+        {
+          "familyName": "Noto Serif Display",
+          "postScriptName": "Noto-Serif-Display",
+          "isCustomFont": true,
+          "glyphCount": 399
+        }
+      ]
+    }
+  ],
+  "fontUrls": [
+    "http://127.0.0.1:8012/fonts/bep-som/be-vietnam-pro-regular.woff2",
+    "http://127.0.0.1:8012/fonts/bep-som/be-vietnam-pro-semibold.woff2",
+    "http://127.0.0.1:8012/fonts/bep-som/be-vietnam-pro-medium.woff2",
+    "http://127.0.0.1:8012/fonts/bep-som/be-vietnam-pro-bold.woff2",
+    "http://127.0.0.1:8012/fonts/bep-som/noto-serif-display-roman.woff2",
+    "http://127.0.0.1:8012/fonts/bep-som/noto-serif-display-italic.woff2"
+  ]
+}

@@ -64,9 +64,11 @@ document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',e
  if(form.getAttribute('aria-busy')==='true'){event.preventDefault();return;}
  form.setAttribute('aria-busy','true');
  const button=event.submitter || form.querySelector('button[type=submit]');
+ if(button?.name){const submitted=document.createElement('input');submitted.type='hidden';submitted.name=button.name;submitted.value=button.value;submitted.dataset.submitterValue='true';form.append(submitted);}
  if(button && !button.disabled){button.dataset.originalText=button.innerHTML;button.disabled=true;button.textContent=form.hasAttribute('data-checkout')?'Đang đặt hàng…':form.method==='get'?'Đang tìm…':'Đang xử lý…';}
 }));
 window.addEventListener('pageshow',()=>{
+ document.querySelectorAll('[data-submitter-value]').forEach(input=>input.remove());
  document.querySelectorAll('form[aria-busy]').forEach(form=>form.removeAttribute('aria-busy'));
  document.querySelectorAll('[data-original-text]').forEach(button=>{button.disabled=false;button.innerHTML=button.dataset.originalText;delete button.dataset.originalText;});
 });

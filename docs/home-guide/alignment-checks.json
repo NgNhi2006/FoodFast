@@ -1,0 +1,127 @@
+[
+  {
+    "width": 1920,
+    "alignment": [
+      {
+        "selector": ".home-guide",
+        "left": 300,
+        "width": 1320
+      },
+      {
+        "selector": ".home-guide .brand-order",
+        "left": 300,
+        "width": 1320
+      },
+      {
+        "selector": ".home-guide .brand-faq",
+        "left": 300,
+        "width": 1320
+      },
+      {
+        "selector": ".brand-contact-box",
+        "left": 300,
+        "width": 1320
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "alignment": [
+      {
+        "selector": ".home-guide",
+        "left": 60,
+        "width": 1320
+      },
+      {
+        "selector": ".home-guide .brand-order",
+        "left": 60,
+        "width": 1320
+      },
+      {
+        "selector": ".home-guide .brand-faq",
+        "left": 60,
+        "width": 1320
+      },
+      {
+        "selector": ".brand-contact-box",
+        "left": 60,
+        "width": 1320
+      }
+    ]
+  },
+  {
+    "width": 820,
+    "alignment": [
+      {
+        "selector": ".home-guide",
+        "left": 24,
+        "width": 772
+      },
+      {
+        "selector": ".home-guide .brand-order",
+        "left": 24,
+        "width": 772
+      },
+      {
+        "selector": ".home-guide .brand-faq",
+        "left": 24,
+        "width": 772
+      },
+      {
+        "selector": ".brand-contact-box",
+        "left": 24,
+        "width": 772
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "alignment": [
+      {
+        "selector": ".home-guide",
+        "left": 18,
+        "width": 354
+      },
+      {
+        "selector": ".home-guide .brand-order",
+        "left": 18,
+        "width": 354
+      },
+      {
+        "selector": ".home-guide .brand-faq",
+        "left": 18,
+        "width": 354
+      },
+      {
+        "selector": ".brand-contact-box",
+        "left": 18,
+        "width": 354
+      }
+    ]
+  },
+  {
+    "width": 320,
+    "alignment": [
+      {
+        "selector": ".home-guide",
+        "left": 18,
+        "width": 284
+      },
+      {
+        "selector": ".home-guide .brand-order",
+        "left": 18,
+        "width": 284
+      },
+      {
+        "selector": ".home-guide .brand-faq",
+        "left": 18,
+        "width": 284
+      },
+      {
+        "selector": ".brand-contact-box",
+        "left": 18,
+        "width": 284
+      }
+    ]
+  }
+]

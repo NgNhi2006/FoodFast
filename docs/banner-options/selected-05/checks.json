@@ -1,0 +1,95 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 52,
+      "photoSeparate": true,
+      "columns": "1440px"
+    },
+    {
+      "width": 1100,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 52,
+      "photoSeparate": true,
+      "columns": "1100px"
+    },
+    {
+      "width": 820,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 52,
+      "photoSeparate": true,
+      "columns": "820px"
+    },
+    {
+      "width": 800,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 50,
+      "photoSeparate": true,
+      "columns": "800px"
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 50,
+      "photoSeparate": true,
+      "columns": "768px"
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 50,
+      "photoSeparate": true,
+      "columns": "430px"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 50,
+      "photoSeparate": true,
+      "columns": "390px"
+    },
+    {
+      "width": 375,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 50,
+      "photoSeparate": true,
+      "columns": "375px"
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "clipped": false,
+      "title": "Gói chút hương bánh vào ngày mới, để những điều bình thường cũng hóa thân quen.",
+      "image": 1672,
+      "cta": 50,
+      "photoSeparate": true,
+      "columns": "320px"
+    }
+  ],
+  "errors": []
+}

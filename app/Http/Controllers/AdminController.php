@@ -14,10 +14,14 @@ class AdminController extends Controller
 {
     public function index(Request $request, string $section = 'products')
     {
+        if (in_array($section,OperationsController::SECTIONS)) return app(OperationsController::class)->index($request,$section);
         $map = ['products' => ['sanpham1', 'Sản phẩm'], 'categories' => ['sanpham_nhom', 'Nhóm sản phẩm'], 'accounts' => ['taikhoan', 'Tài khoản'], 'contacts' => ['lienhe', 'Liên hệ'], 'orders' => ['bill', 'Thông tin đơn hàng'], 'items' => ['cart', 'Món đã đặt'], 'audit'=>['admin_audit_logs','Nhật ký quản trị']];
         abort_unless(isset($map[$section]), 404);
         [$table,$title] = $map[$section];
         $query = DB::table($table);
+        if ($section==='products') {
+            $request->boolean('trash') ? $query->whereNotNull('deleted_at') : $query->whereNull('deleted_at');
+        }
         if ($section === 'items') {
             $query->whereIn('idbill', DB::table('bill')->select('id'));
         }
@@ -38,7 +42,7 @@ class AdminController extends Controller
         };
         $record = $id !== null ? $model::findOrFail($id) : new $model;
 
-        return view('admin.form', ['section' => $section, 'record' => $record, 'editing' => $id !== null, 'groups' => Category::all()]);
+        return view('admin.form', ['section' => $section, 'record' => $record, 'editing' => $id !== null, 'groups' => Category::all(), 'media'=>DB::table('shop_media')->orderByDesc('id')->get()]);
     }
 
     public function save(Request $request, string $section, ?string $id = null)
@@ -59,9 +63,21 @@ class AdminController extends Controller
                 $rules[$key] = 'nullable|image|mimes:jpg,jpeg,png,webp,avif,gif|max:8192';
             }
             if ($id === null) {
-                $rules['img1'] = 'required|image|mimes:jpg,jpeg,png,webp,avif,gif|max:8192';
+                $rules['img1'] = 'required_without:library_img1|nullable|image|mimes:jpg,jpeg,png,webp,avif,gif|max:8192';
             }
             $data = $request->validate($rules);
+            $extra=$request->validate(['unit'=>'nullable|string|max:30','sort_order'=>'nullable|integer|min:0|max:1000000','featured'=>'nullable|boolean']);
+            foreach(['img1','img2','img3','img4'] as $image) {
+                $chosen=$request->validate(['library_'.$image=>'nullable|string|exists:shop_media,filename']);
+                if(!empty($chosen['library_'.$image])) $data[$image]=$chosen['library_'.$image];
+            }
+            if($request->has('unit')) $data['unit']=$extra['unit']?:'phần';
+            if($request->has('sort_order')) $data['sort_order']=$extra['sort_order']??0;
+            if($request->has('product_options')) $data['featured']=$request->boolean('featured');
+            if($request->has('product_options')) {
+                $hours=$request->validate(['sell_from'=>'nullable|date_format:H:i|required_with:sell_until','sell_until'=>'nullable|date_format:H:i|required_with:sell_from|different:sell_from']);
+                $data=array_merge($data,$hours);
+            }
             $record = $id !== null ? Product::findOrFail($id) : new Product;
             if ($id !== null) {
                 $data['masp'] = $id;
@@ -69,7 +85,7 @@ class AdminController extends Controller
             $newFiles = [];
             try {
                 foreach (['img1', 'img2', 'img3', 'img4'] as $key) {
-                    unset($data[$key]);
+                    if(array_key_exists($key,$data) && !is_string($data[$key])) unset($data[$key]);
                     if ($request->hasFile($key)) {
                         $file = $request->file($key);
                         $name = (string) Str::uuid().'.'.$file->extension();
@@ -92,6 +108,10 @@ class AdminController extends Controller
                 $data['id'] = $id;
             }
             $record = $id !== null ? Category::findOrFail($id) : new Category;
+            if($request->has('category_options')) {
+                $extra=$request->validate(['sort_order'=>'nullable|integer|min:0|max:1000000']);
+                $data['visible']=$request->boolean('visible');$data['sort_order']=$extra['sort_order']??0;
+            }
             $record->fill($data)->save();
         } else {
             $data = $request->validate(['tendangnhap' => 'required|string|max:50'.($id === null ? '|unique:taikhoan,tendangnhap' : ''), 'matkhau' => \App\Support\PasswordPolicy::rules($id === null), 'hoten' => 'nullable|string|max:100', 'email' => 'nullable|email|max:100']);
@@ -120,6 +140,23 @@ class AdminController extends Controller
 
     public function delete(Request $request, string $section, string $id)
     {
+        if (in_array($section,['orders','items'])) {
+            return back()->with('error','Đơn và món đã đặt được giữ để đối soát. Mở chi tiết đơn và dùng Hủy đơn kèm lý do.');
+        }
+        if ($section==='contacts') {
+            abort_unless(DB::table('lienhe')->where('id',$id)->exists(),404);
+            DB::table('lienhe')->where('id',$id)->update(['status'=>'trash']);
+            \App\Support\Audit::record('trashed','contacts',$id);
+            return back()->with('success','Đã chuyển liên hệ vào thùng rác. Có thể khôi phục trong trang Liên hệ / hỗ trợ.');
+        }
+        if ($section==='products') {
+            DB::transaction(function()use($id){
+                abort_unless(DB::table('sanpham1')->where('masp',$id)->exists(),404);
+                DB::table('sanpham1')->where('masp',$id)->update(['deleted_at'=>request()->boolean('restore')?null:now()]);
+                \App\Support\Audit::record(request()->boolean('restore')?'restored':'trashed','products',$id);
+            });
+            return back()->with('success',request()->boolean('restore')?'Đã khôi phục món.':'Đã đưa món vào thùng rác. Đơn cũ vẫn được giữ.');
+        }
         $map = ['products' => ['sanpham1', 'masp'], 'categories' => ['sanpham_nhom', 'id'], 'accounts' => ['taikhoan', 'tendangnhap'], 'contacts' => ['lienhe', 'sdt'], 'orders' => ['bill', 'id'], 'items' => ['cart', 'id']];
         abort_unless(isset($map[$section]), 404);
         if ($section === 'accounts') {
@@ -129,7 +166,10 @@ class AdminController extends Controller
         [$table,$key] = $map[$section];
         DB::transaction(function () use ($section, $id, $table, $key) {
             if ($section==='categories' && Product::where('nhom_id',$id)->exists()) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['id'=>'Nhóm đang có sản phẩm. Hãy chuyển sản phẩm sang nhóm khác trước khi xóa.']);
+                if(!request()->filled('move_to')) throw \Illuminate\Validation\ValidationException::withMessages(['id'=>'Danh mục đang có món. Chọn danh mục nhận các món trước khi xóa.']);
+                $move=request()->validate(['move_to'=>'required|integer|exists:sanpham_nhom,id|different:source_category']);
+                if((string)$move['move_to']===(string)$id) throw \Illuminate\Validation\ValidationException::withMessages(['move_to'=>'Chọn danh mục khác để chuyển các món trước khi xóa.']);
+                Product::where('nhom_id',$id)->update(['nhom_id'=>$move['move_to']]);
             }
             // Keep the legacy separate deletion actions for bill records and line items.
             if ($section === 'orders') {

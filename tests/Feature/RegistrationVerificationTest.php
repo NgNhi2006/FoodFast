@@ -21,7 +21,7 @@ class RegistrationVerificationTest extends TestCase
         parent::setUp();$this->assertSame('foodfast_v2_test',DB::connection()->getDatabaseName());
         config(['mail.default'=>'array']);
         Event::listen(MessageSent::class,function($event) {
-            if ($event->message->getSubject()==='Mã xác nhận đăng ký Bếp Ấm') {
+            if ($event->message->getSubject()==='Mã xác nhận đăng ký Bếp Sớm') {
                 $this->assertSame('verify@example.test',$event->message->getTo()[0]->getAddress());
                 preg_match('/\b([0-9]{6})\b/',$event->message->getTextBody(),$matches);
                 $this->codes[]=$matches[1];
@@ -36,7 +36,7 @@ class RegistrationVerificationTest extends TestCase
     private function data(): array {return ['tendangnhap'=>self::NAME,'matkhau'=>self::PASSWORD,'matkhau_confirmation'=>self::PASSWORD,'email'=>'verify@example.test','role'=>'admin','enable'=>1,'email_verified_at'=>now()];}
     private function begin(): object
     {
-        $this->post('/dang-ky',$this->data())->assertRedirect(route('register.verify'));
+        $this->post('/dang-ky',$this->data())->assertRedirect(route('register'));
         return DB::table('registration_verifications')->where('id',session('registration_pending'))->first();
     }
     public function test_email_is_required_and_no_account_exists_until_correct_code(): void
@@ -100,5 +100,45 @@ class RegistrationVerificationTest extends TestCase
         $before=Account::findOrFail(self::NAME)->getRawOriginal();
         $this->post('/dang-ky/xac-nhan-email',['code'=>$this->codes[0]])->assertSessionHasErrors('code');
         $this->assertSame($before,Account::findOrFail(self::NAME)->getRawOriginal());
+    }
+
+    public function test_inline_json_registration_resumes_on_the_same_page_and_never_returns_secrets(): void
+    {
+        $response=$this->postJson('/dang-ky',$this->data())->assertOk()->assertJsonPath('sent',true)
+            ->assertJsonPath('maskedEmail','ve***@example.test')->assertJsonPath('retryAfter',60);
+        $this->assertStringNotContainsString($this->codes[0],$response->getContent());
+        $this->assertStringNotContainsString(self::PASSWORD,$response->getContent());
+        $response->assertJsonMissingPath('password_hash')->assertJsonMissingPath('code_hash');
+        $this->assertDatabaseMissing('taikhoan',['tendangnhap'=>self::NAME]);
+        $page=$this->get('/dang-ky')->assertOk()->assertViewHas('showVerification',true)->assertSee('data-verify-form',false)->assertDontSee(self::PASSWORD);
+        $this->assertStringContainsString('no-store',$page->headers->get('Cache-Control'));
+        $this->get('/dang-ky?edit=1')->assertOk()->assertViewHas('showVerification',false);
+        $this->get('/dang-ky/xac-nhan-email')->assertRedirect(route('register'));
+        $this->get('/login.php')->assertOk()->assertSee('css/account.css')->assertSee('account-footer',false);
+        $this->get('/dangki.php')->assertOk()->assertSee('js/registration.js')->assertViewHas('showVerification',true);
+        $this->postJson('/dang-ky/xac-nhan-email',['code'=>'000000'])->assertUnprocessable()->assertJsonValidationErrors('code');
+        $this->postJson('/dang-ky/xac-nhan-email',['code'=>$this->codes[0]])->assertOk()->assertJsonPath('verified',true)
+            ->assertJsonPath('loginUrl',route('login'))->assertJsonStructure(['csrfToken'])->assertSessionMissing('registration_pending')->assertSessionMissing('user');
+        $this->assertSame('customer',Account::findOrFail(self::NAME)->role);
+    }
+
+    public function test_inline_resend_obeys_cooldown_and_invalidates_the_previous_code(): void
+    {
+        $this->postJson('/dang-ky',$this->data())->assertOk();$old=$this->codes[0];
+        $this->postJson('/dang-ky/gui-lai-ma')->assertUnprocessable()->assertJsonPath('retryAfter',60);
+        $this->assertCount(1,$this->codes);$this->travel(61)->seconds();
+        $this->postJson('/dang-ky/gui-lai-ma')->assertOk()->assertJsonPath('sent',true)->assertJsonPath('retryAfter',60);
+        $this->assertCount(2,$this->codes);
+        $this->postJson('/dang-ky/xac-nhan-email',['code'=>$old])->assertUnprocessable();
+        $this->postJson('/dang-ky/xac-nhan-email',['code'=>$this->codes[1]])->assertOk()->assertJsonPath('verified',true);
+    }
+
+    public function test_inline_delivery_failure_does_not_create_an_account_or_pending_state(): void
+    {
+        \Illuminate\Support\Facades\Mail::shouldReceive('send')->once()->andThrow(new \RuntimeException('Test delivery failure'));
+        $this->postJson('/dang-ky',$this->data())->assertStatus(503)->assertJsonPath('errors.email.0','Chưa gửi được email xác nhận. Vui lòng kiểm tra địa chỉ và thử lại sau.')
+            ->assertSessionMissing('registration_pending');
+        $this->assertDatabaseMissing('taikhoan',['tendangnhap'=>self::NAME]);
+        $this->assertDatabaseMissing('registration_verifications',['username'=>self::NAME]);
     }
 }

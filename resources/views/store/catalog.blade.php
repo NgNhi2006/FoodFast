@@ -1,8 +1,8 @@
 @extends('layouts.store')
-@section('title','Thực đơn · Bếp Ấm')
+@section('title','Thực đơn · Bếp Sớm')
 @section('content')
 <div class="container page-section">
-<div class="page-heading"><div><a class="breadcrumb" href="{{ route('home') }}">Trang chủ / Thực đơn</a><h1>Thực đơn Bếp Ấm</h1><p class="catalog-intro">Chọn theo loại món, tìm phần ăn hợp ý bạn.</p></div>
+<div class="page-heading"><div><a class="breadcrumb" href="{{ route('home') }}">Trang chủ / Thực đơn</a><h1>Thực đơn Bếp Sớm</h1><p class="catalog-intro">Chọn theo loại món, tìm phần ăn hợp ý bạn.</p></div>
 <form class="search-form" method="get" action="{{ route('catalog') }}"><label class="sr-only" for="search">Tìm tên món</label><input id="search" type="search" name="timkiem" placeholder="Bạn muốn ăn món gì?" value="{{ $search }}">@if($selectedCategory)<input type="hidden" name="nhom_id" value="{{ $selectedCategory }}">@endif<button class="icon-button" aria-label="Tìm kiếm"><x-icon name="search"/></button></form></div>
 @if($products->contains(fn($meal)=>\App\Support\FoodImage::frame($meal->img1)))@include('partials.food-illustration-note')@endif
 <div class="catalog-layout">

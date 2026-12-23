@@ -22,5 +22,5 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['matkhau','matkhau_confirmation','current_password','code','recovery_code','token']);
+        $exceptions->dontFlash(['matkhau','matkhau_confirmation','password','password_confirmation','current_password','code','recovery_code','token']);
     })->create();

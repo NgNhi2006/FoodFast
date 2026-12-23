@@ -49,7 +49,7 @@ class RoleAccessTest extends TestCase
     {
         foreach (['/dang-ky','/dangki.php'] as $index=>$url) {
             $name = '__role_test_'.$index;
-            $this->post($url, ['tendangnhap'=>$name,'email'=>$name.'@example.test','matkhau'=>'Test-password!', 'matkhau_confirmation'=>'Test-password!','role'=>'admin','is_admin'=>1,'enable'=>1])->assertRedirect(route('register.verify'));
+            $this->post($url, ['tendangnhap'=>$name,'email'=>$name.'@example.test','matkhau'=>'Test-password!', 'matkhau_confirmation'=>'Test-password!','role'=>'admin','is_admin'=>1,'enable'=>1])->assertRedirect(route('register'));
             $this->completeRegistration();
             $this->assertSame('customer', Account::findOrFail($name)->role);
             $this->withSession(['user'=>$name,'auth_version'=>1])->post('/quan-tri/accounts/'.$name.'/sua', ['role'=>'admin'])->assertForbidden();

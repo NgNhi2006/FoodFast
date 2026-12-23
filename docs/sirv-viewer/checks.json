@@ -1,0 +1,24 @@
+[
+  {
+    "width": 1440,
+    "default360": true,
+    "pointerOrTouchRotation": true,
+    "crispSingleFrame": true,
+    "zoom": true,
+    "escape": true,
+    "focusReturn": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "default360": true,
+    "pointerOrTouchRotation": true,
+    "crispSingleFrame": true,
+    "zoom": true,
+    "escape": true,
+    "focusReturn": true,
+    "overflow": false,
+    "errors": []
+  }
+]

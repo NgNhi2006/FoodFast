@@ -1,0 +1,499 @@
+{
+  "checks": [
+    {
+      "section": "dashboard",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "orders",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "kitchen",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "products",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "categories",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "inventory",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "customers",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "payments",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "promotions",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "content",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "media",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "contacts",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "staff",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "reports",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "settings",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "audit",
+      "width": 1440,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "dashboard",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "orders",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "kitchen",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "products",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "categories",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "inventory",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "customers",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "payments",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "promotions",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "content",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "media",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "contacts",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "staff",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "reports",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "settings",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "audit",
+      "width": 1024,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "dashboard",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "orders",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "kitchen",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "products",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "categories",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "inventory",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "customers",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "payments",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "promotions",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "content",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "media",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "contacts",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "staff",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "reports",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "settings",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "audit",
+      "width": 768,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "dashboard",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "orders",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "kitchen",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "products",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "categories",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "inventory",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "customers",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "payments",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "promotions",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "content",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "media",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "contacts",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "staff",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "reports",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "settings",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "audit",
+      "width": 390,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "dashboard",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "orders",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "kitchen",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "products",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "categories",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "inventory",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "customers",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "payments",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "promotions",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "content",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "media",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "contacts",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "staff",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "reports",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "settings",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    },
+    {
+      "section": "audit",
+      "width": 320,
+      "status": 200,
+      "overflow": false
+    }
+  ],
+  "flows": {
+    "filters": true,
+    "empty": true,
+    "forms": true,
+    "create": true,
+    "idempotency": true,
+    "transition": true,
+    "receipt": true,
+    "invalidTransition": true,
+    "kitchenSound": true,
+    "keyboard": true,
+    "reducedMotion": true
+  },
+  "testOrder": "233",
+  "errors": []
+}

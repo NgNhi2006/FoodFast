@@ -20,7 +20,7 @@ class Account extends Model
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === 'admin' || in_array($this->operational_role, ['owner','manager','sales','kitchen','content']);
     }
 
     public function isEnabled(): bool

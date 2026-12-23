@@ -1,0 +1,9 @@
+const {chromium}=require('C:/Users/Nguyen Nhi/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('fs'),assert=require('assert/strict');
+(async()=>{const b=await chromium.launch({channel:'chrome',headless:true}),checks=[],errors=[];fs.mkdirSync('docs/banner-options/selected-06',{recursive:true});
+for(const width of [1440,1100,820,800,768,430,390,375,320]){
+const p=await b.newPage({viewport:{width,height:1000}});p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8012/');await p.evaluate(()=>document.fonts.ready);await p.locator('.brand-hero-photo img').evaluate(i=>i.decode());
+const result=await p.locator('.brand-hero-six').evaluate(el=>({width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,clipped:[...el.querySelectorAll('h1 span,h1 em,p,a')].some(e=>e.scrollWidth>e.clientWidth+1),title:el.querySelector('h1').textContent.replace(/\s+/g,' ').trim(),image:el.querySelector('img').naturalWidth,cta:el.querySelector('.button').getBoundingClientRect().height,columns:getComputedStyle(el).gridTemplateColumns}));
+assert.equal(result.overflow,false);assert.equal(result.clipped,false,`Clipped ${width}`);assert.equal(result.title,'Ăn một miếng. Nhớ một tiệm.');assert.ok(result.image>0);assert.ok(result.cta>=44);assert.equal(await p.locator('.brand-hero-actions .button').getAttribute('href'),'http://127.0.0.1:8012/thuc-don');checks.push(result);
+if([1440,820,390,320].includes(width))await p.screenshot({path:`docs/banner-options/selected-06/home-${width}.png`});await p.close();}
+assert.deepEqual(errors,[]);fs.writeFileSync('docs/banner-options/selected-06/checks.json',JSON.stringify({checks,errors},null,2));await b.close();console.log('Passed home banner 06: 9 widths, no clipped text or horizontal overflow, image and catalog action valid.');})().catch(e=>{console.error(e);process.exit(1)});

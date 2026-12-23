@@ -16,16 +16,21 @@ class RegistrationVerificationController extends Controller
         if (in_array(config('mail.default'), ['log','array']) && !app()->environment('testing')) {
             throw new \RuntimeException('Real mail delivery is required');
         }
-        Mail::send(['html'=>'emails.registration-code','text'=>'emails.registration-code-text'], ['code'=>$code], fn($mail) => $mail->to($email)->subject('Mã xác nhận đăng ký Bếp Ấm'));
+        Mail::send(['html'=>'emails.registration-code','text'=>'emails.registration-code-text'], ['code'=>$code], fn($mail) => $mail->to($email)->subject('Mã xác nhận đăng ký Bếp Sớm'));
+    }
+
+    public static function pendingState(Request $request): ?array
+    {
+        $pending=DB::table('registration_verifications')->where('id',(string)$request->session()->get('registration_pending'))->first();
+        if (!$pending) return null;
+        [$local,$domain]=explode('@',$pending->email,2);
+        return ['maskedEmail'=>mb_substr($local,0,2).'***@'.$domain,'username'=>$pending->username,'name'=>$pending->name,'email'=>$pending->email,
+            'retryAfter'=>max(0,\Carbon\Carbon::parse($pending->sent_at)->addSeconds(60)->getTimestamp()-now()->getTimestamp())];
     }
 
     public function show(Request $request)
     {
-        $pending=DB::table('registration_verifications')->where('id',(string)$request->session()->get('registration_pending'))->first();
-        if (!$pending) return redirect()->route('register')->with('error','Phiên xác nhận đã kết thúc. Vui lòng đăng ký lại.');
-        [$local,$domain]=explode('@',$pending->email,2);
-        return response()->view('auth.verify-email',['maskedEmail'=>mb_substr($local,0,2).'***@'.$domain])
-            ->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
+        return redirect()->route('register');
     }
 
     public function verify(Request $request)
@@ -55,6 +60,7 @@ class RegistrationVerificationController extends Controller
         if ($error) throw ValidationException::withMessages(['code'=>$error]);
         $request->session()->forget('registration_pending');
         $request->session()->regenerate();
+        if ($request->expectsJson()) return response()->json(['verified'=>true,'loginUrl'=>route('login'),'csrfToken'=>csrf_token()])->header('Cache-Control','no-store');
         return redirect()->route('login')->with('success','Đã xác nhận email và tạo tài khoản. Hãy đăng nhập để đặt món.');
     }
 
@@ -71,7 +77,12 @@ class RegistrationVerificationController extends Controller
                 return null;
             });
         } catch (\Throwable $e) {
+            if ($request->expectsJson()) return response()->json(['message'=>'Chưa gửi được mã. Vui lòng thử lại sau; mã trước vẫn giữ thời hạn cũ.'],503);
             return back()->with('error','Chưa gửi được mã. Vui lòng thử lại sau; mã trước vẫn giữ thời hạn cũ.');
+        }
+        if ($request->expectsJson()) {
+            if ($error) return response()->json(['message'=>$error,'retryAfter'=>self::pendingState($request)['retryAfter']??0],422);
+            return response()->json(['sent'=>true,'retryAfter'=>60,'message'=>'Đã gửi mã mới. Hãy dùng mã trong email mới nhất.'])->header('Cache-Control','no-store');
         }
         if ($error) return back()->withErrors(['code'=>$error]);
         return back()->with('success','Đã gửi mã mới. Hãy dùng mã trong email mới nhất.');

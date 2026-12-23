@@ -29,7 +29,7 @@ class PasswordResetController extends Controller
             DB::table('account_reset_tokens')->updateOrInsert(['username'=>$account->tendangnhap],['token_hash'=>$hash,'created_at'=>now()]);
             $url=route('password.reset',['tendangnhap'=>$account->tendangnhap,'token'=>$token]);
             try {
-                Mail::send(['html'=>'emails.password-reset','text'=>'emails.password-reset-text'],['url'=>$url],function($mail)use($account){$mail->to($account->email)->subject('Đặt lại mật khẩu Bếp Ấm');});
+                Mail::send(['html'=>'emails.password-reset','text'=>'emails.password-reset-text'],['url'=>$url],function($mail)use($account){$mail->to($account->email)->subject('Đặt lại mật khẩu Bếp Sớm');});
             } catch (\Throwable $e) {
                 DB::table('account_reset_tokens')->where('username',$account->tendangnhap)->where('token_hash',$hash)->delete();
                 // Do not log SMTP credentials, message bodies or reset URLs.

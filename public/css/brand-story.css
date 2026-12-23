@@ -14,3 +14,10 @@
 .brand-hero-photo>.bakery-photo-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .brand-hero-photo>.bakery-photo-canvas[hidden]{display:none}
 .brand-hero-photo figcaption{z-index:1;pointer-events:none}
+
+/* Owner-approved proposal 03: stacked cocoa wordmark and terracotta sunrise. */
+.site-header{height:96px}
+.brand-lockup .brand-logo,.site-header .brand-lockup .brand-logo{display:block;width:92px;height:auto;max-width:none;object-fit:contain}
+.footer-brand.brand-lockup .brand-logo{width:132px;filter:brightness(0) invert(1)}
+.admin-sidebar .brand-lockup .brand-logo{width:106px}
+@media(max-width:700px){.site-header{height:86px}.brand-lockup .brand-logo,.site-header .brand-lockup .brand-logo{width:76px}.footer-brand.brand-lockup .brand-logo{width:118px}.admin-sidebar .brand-lockup .brand-logo{width:86px}}

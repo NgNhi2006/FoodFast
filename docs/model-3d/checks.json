@@ -1,0 +1,37 @@
+{
+  "glbBytes": 10421596,
+  "report": [
+    {
+      "width": 1440,
+      "actualGLB": true,
+      "noTurntableImages": true,
+      "rotation": true,
+      "verticalRotation": true,
+      "zoom": true,
+      "closeReopen": true,
+      "stats": {
+        "calls": 14,
+        "triangles": 82098,
+        "meshCount": 1,
+        "frameImages": 0
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "actualGLB": true,
+      "noTurntableImages": true,
+      "rotation": true,
+      "verticalRotation": true,
+      "zoom": true,
+      "closeReopen": true,
+      "stats": {
+        "calls": 14,
+        "triangles": 82098,
+        "meshCount": 1,
+        "frameImages": 0
+      },
+      "errors": []
+    }
+  ]
+}

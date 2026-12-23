@@ -1,5 +1,5 @@
 @extends('layouts.store')
-@section('title',($reset?'Đặt lại mật khẩu':'Quên mật khẩu').' · Bếp Ấm')
+@section('title',($reset?'Đặt lại mật khẩu':'Quên mật khẩu').' · Bếp Sớm')
 @section('content')
 <section class="container page-section narrow"><div class="form-panel"><h1>{{ $reset?'Đặt lại mật khẩu':'Quên mật khẩu' }}</h1><p>{{ $reset?'Dùng mật khẩu mới từ 12 đến 128 ký tự.':'Nhập tên đăng nhập và email đã lưu trong tài khoản để nhận liên kết có hiệu lực 30 phút.' }}</p>
 <form class="form-stack" method="post" action="{{ route($reset?'password.update':'password.email') }}">@csrf

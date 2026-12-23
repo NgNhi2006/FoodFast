@@ -1,0 +1,46 @@
+[
+  {
+    "width": 1440,
+    "navigation": true,
+    "thumbnails": true,
+    "rapidInput": true,
+    "zoomAndPan": true,
+    "swipe": false,
+    "blurredWebsite": true,
+    "focusTrap": true,
+    "escapeAndReopen": true,
+    "noModelRequests": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "navigation": true,
+    "thumbnails": true,
+    "rapidInput": true,
+    "zoomAndPan": true,
+    "swipe": true,
+    "blurredWebsite": true,
+    "focusTrap": true,
+    "escapeAndReopen": true,
+    "noModelRequests": true,
+    "errors": []
+  },
+  {
+    "width": 320,
+    "navigation": true,
+    "thumbnails": true,
+    "rapidInput": true,
+    "zoomAndPan": true,
+    "swipe": true,
+    "blurredWebsite": true,
+    "focusTrap": true,
+    "escapeAndReopen": true,
+    "noModelRequests": true,
+    "errors": []
+  },
+  {
+    "reducedMotion": true,
+    "imageErrorRecovery": true,
+    "otherProduct": true
+  }
+]

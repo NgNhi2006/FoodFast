@@ -1,0 +1,92 @@
+[
+  {
+    "width": 1440,
+    "question": 1,
+    "steps": 4
+  },
+  {
+    "width": 1440,
+    "question": 2,
+    "steps": 5
+  },
+  {
+    "width": 1440,
+    "question": 3,
+    "steps": 3
+  },
+  {
+    "width": 1440,
+    "question": 4,
+    "steps": 3
+  },
+  {
+    "width": 1440,
+    "question": 5,
+    "steps": 3
+  },
+  {
+    "width": 1440,
+    "question": 6,
+    "steps": 4
+  },
+  {
+    "width": 390,
+    "question": 1,
+    "steps": 4
+  },
+  {
+    "width": 390,
+    "question": 2,
+    "steps": 5
+  },
+  {
+    "width": 390,
+    "question": 3,
+    "steps": 3
+  },
+  {
+    "width": 390,
+    "question": 4,
+    "steps": 3
+  },
+  {
+    "width": 390,
+    "question": 5,
+    "steps": 3
+  },
+  {
+    "width": 390,
+    "question": 6,
+    "steps": 4
+  },
+  {
+    "width": 320,
+    "question": 1,
+    "steps": 4
+  },
+  {
+    "width": 320,
+    "question": 2,
+    "steps": 5
+  },
+  {
+    "width": 320,
+    "question": 3,
+    "steps": 3
+  },
+  {
+    "width": 320,
+    "question": 4,
+    "steps": 3
+  },
+  {
+    "width": 320,
+    "question": 5,
+    "steps": 3
+  },
+  {
+    "width": 320,
+    "question": 6,
+    "steps": 4
+  }
+]

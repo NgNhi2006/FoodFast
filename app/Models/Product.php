@@ -18,6 +18,11 @@ class Product extends Model
 
     protected $guarded = [];
 
+    public function scopeSellable($query)
+    {
+        return $query->where('enable',1)->whereNull('deleted_at')->whereIn('nhom_id', \App\Models\Category::where('visible',true)->select('id'));
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class, 'nhom_id');

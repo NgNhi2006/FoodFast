@@ -1,0 +1,86 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 52,
+      "columns": "828px 612px"
+    },
+    {
+      "width": 1100,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 52,
+      "columns": "632.5px 467.5px"
+    },
+    {
+      "width": 820,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 52,
+      "columns": "471.5px 348.5px"
+    },
+    {
+      "width": 800,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 50,
+      "columns": "800px"
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 50,
+      "columns": "768px"
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 50,
+      "columns": "430px"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 50,
+      "columns": "390px"
+    },
+    {
+      "width": 375,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 50,
+      "columns": "375px"
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "clipped": false,
+      "title": "Ăn một miếng. Nhớ một tiệm.",
+      "image": 1672,
+      "cta": 50,
+      "columns": "320px"
+    }
+  ],
+  "errors": []
+}

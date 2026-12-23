@@ -1,0 +1,68 @@
+[
+  {
+    "file": "be-vietnam-pro-regular.woff2",
+    "family": "Be Vietnam Pro",
+    "style": "normal",
+    "weight": "400",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "sourceFile": "BeVietnamPro-Regular.ttf",
+    "sourceSHA256": "cd1ef6e9d7db28ad5cdb88a65ccbe693870e60d340b791f349d248342b4fe4c3",
+    "bytes": 35572,
+    "vietnameseNFCandNFD": true
+  },
+  {
+    "file": "be-vietnam-pro-medium.woff2",
+    "family": "Be Vietnam Pro",
+    "style": "normal",
+    "weight": "500",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "sourceFile": "BeVietnamPro-Medium.ttf",
+    "sourceSHA256": "b60832bfa0fcd015158112c64d7e3fdad3b0c6287d1823f85a3103636e845268",
+    "bytes": 37632,
+    "vietnameseNFCandNFD": true
+  },
+  {
+    "file": "be-vietnam-pro-semibold.woff2",
+    "family": "Be Vietnam Pro",
+    "style": "normal",
+    "weight": "600",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "sourceFile": "BeVietnamPro-SemiBold.ttf",
+    "sourceSHA256": "bd8e27eb02720b9d91e59e4f10a90878643219f25ce6a8d9a4f06a8a88d3bb71",
+    "bytes": 37792,
+    "vietnameseNFCandNFD": true
+  },
+  {
+    "file": "be-vietnam-pro-bold.woff2",
+    "family": "Be Vietnam Pro",
+    "style": "normal",
+    "weight": "700",
+    "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+    "sourceFile": "BeVietnamPro-Bold.ttf",
+    "sourceSHA256": "7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847",
+    "bytes": 38696,
+    "vietnameseNFCandNFD": true
+  },
+  {
+    "file": "noto-serif-display-roman.woff2",
+    "family": "Noto Serif Display",
+    "style": "normal",
+    "weight": "400 700",
+    "source": "https://github.com/google/fonts/tree/main/ofl/notoserifdisplay",
+    "sourceFile": "NotoSerifDisplay[wdth,wght].ttf",
+    "sourceSHA256": "4b661adcf6a5d38bf5befdc4d976e8a7238a4aeb57e62c1c1a67775380a09df9",
+    "bytes": 155772,
+    "vietnameseNFCandNFD": true
+  },
+  {
+    "file": "noto-serif-display-italic.woff2",
+    "family": "Noto Serif Display",
+    "style": "italic",
+    "weight": "400 700",
+    "source": "https://github.com/google/fonts/tree/main/ofl/notoserifdisplay",
+    "sourceFile": "NotoSerifDisplay-Italic[wdth,wght].ttf",
+    "sourceSHA256": "daad4d314708839a5c343f26e75467edf6c05a3a726502c98974dd3e240e6516",
+    "bytes": 178856,
+    "vietnameseNFCandNFD": true
+  }
+]

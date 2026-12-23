@@ -5,7 +5,7 @@ class BrandHomepageTest extends TestCase
 {
  public function test_home_introduces_foodfast_with_new_identity_and_limited_product_selection():void
  {
-  $this->get('/')->assertOk()->assertSee('brand/mark.svg',false)->assertSee('brand/brand-hero.webp',false)->assertSee('id="foodfast-story"',false)->assertSee('Hôm nay, bạn thích gì?')->assertSee('Trước khi')->assertDontSee('class="food-opening"',false);
+  $this->get('/')->assertOk()->assertSee('brand/bep-som-logo.svg',false)->assertSee('brand/brand-hero.webp',false)->assertSee('id="foodfast-story"',false)->assertSee('Hôm nay, bạn thích gì?')->assertSee('Hỏi đáp về đặt hàng')->assertDontSee('class="food-opening"',false);
  }
  public function test_extended_food_images_resolve_correct_sheet_and_frame():void
  {

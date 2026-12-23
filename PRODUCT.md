@@ -1,4 +1,9 @@
 # FoodFast V2
+## Current shop identity
+The owner approved logo proposal 03 and confirmed the shop name **Bếp Sớm**. Use the stacked cocoa serif wordmark with its terracotta sunrise underline across the storefront, administration and account emails. FoodFast V2 remains the technical project/database identifier; historical account and order data stay intact.
+
+The owner requested a complete web font refresh using a serif-heading/sans-body reference. Use Noto Serif Display for titles and Be Vietnam Pro for content/controls across storefront and administration. The home slogan is “Đánh thức vị giác.”; the approved logo artwork stays unchanged.
+
 <!-- impeccable:product-schema: 1 -->
 ## Platform
 web, Vietnamese, desktop and mobile.

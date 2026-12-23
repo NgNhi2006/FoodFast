@@ -16,7 +16,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#ffffff;border-radius:12px;">
 <tr><td class="email-pad" style="padding:27px 36px 24px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="color:#a63c0b;font-size:27px;line-height:34px;font-weight:700;font-style:italic;letter-spacing:-1px;">Bếp Ấm<span style="color:#29211c;">.</span></td>
+<td><img src="{{ isset($message) ? $message->embed(public_path('brand/bep-som-logo.png')) : asset('brand/bep-som-logo.png') }}" width="96" height="88" alt="Bếp Sớm" style="display:block;border:0;width:96px;height:auto;"></td>
 <td align="right" style="color:#665e57;font-size:12px;line-height:18px;">Tài khoản<br>của bạn</td>
 </tr></table>
 </td></tr>
@@ -26,7 +26,7 @@
 </td></tr>
 <tr><td class="email-pad" style="padding:0 36px 28px;">
 <div style="height:1px;line-height:1px;background-color:#e8e6e1;">&nbsp;</div>
-<p style="margin:18px 0 0;color:#665e57;font-size:12px;line-height:20px;">Email tự động từ Bếp Ấm. Vui lòng không trả lời thư này.</p>
+<p style="margin:18px 0 0;color:#665e57;font-size:12px;line-height:20px;">Email tự động từ Bếp Sớm. Vui lòng không trả lời thư này.</p>
 @if($demo ?? false)<p style="margin:10px 0 0;color:#665e57;font-size:12px;line-height:20px;"><strong>Bản xem mẫu.</strong> Mã và đường dẫn minh họa không dùng để xác nhận tài khoản hay đổi mật khẩu.</p>@endif
 </td></tr>
 </table>

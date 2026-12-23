@@ -27,7 +27,7 @@ class AccountSecurityTest extends TestCase
     {
         foreach(['123','           ','12345678901',str_repeat('x',129)] as $password) $this->post('/dang-ky',['tendangnhap'=>'secnew','matkhau'=>$password,'matkhau_confirmation'=>$password])->assertSessionHasErrors('matkhau');
         $this->post('/dang-ky',['tendangnhap'=>'secnew','matkhau'=>self::PASSWORD,'matkhau_confirmation'=>'different'])->assertSessionHasErrors('matkhau');
-        $this->post('/dangki.php',['tendangnhap'=>'secnew','email'=>'secnew@example.test','matkhau'=>str_repeat('ế',50),'matkhau_confirmation'=>str_repeat('ế',50),'role'=>'admin','enable'=>0])->assertRedirect(route('register.verify'));
+        $this->post('/dangki.php',['tendangnhap'=>'secnew','email'=>'secnew@example.test','matkhau'=>str_repeat('ế',50),'matkhau_confirmation'=>str_repeat('ế',50),'role'=>'admin','enable'=>0])->assertRedirect(route('register'));
         $this->assertDatabaseMissing('taikhoan',['tendangnhap'=>'secnew']);$this->completeRegistration();
         $account=Account::findOrFail('secnew');$this->assertSame('customer',$account->role);$this->assertTrue($account->isEnabled());$this->assertTrue(password_verify(str_repeat('ế',50),$account->matkhau));$this->assertFalse(password_verify(str_repeat('ế',49).'a',$account->matkhau));
     }

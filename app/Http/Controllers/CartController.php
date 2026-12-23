@@ -23,16 +23,35 @@ class CartController extends Controller
     {
         $data = $request->validate(['masp' => 'nullable|string|max:100', 'soluong' => 'required|integer|min:1|max:999', 'tensp' => 'nullable|string|max:200']);
         $product = isset($data['masp']) ? Product::findOrFail($data['masp']) : Product::where('tensp', $data['tensp'] ?? '')->firstOrFail();
+        if (!$product->enable || $product->deleted_at || !\App\Models\Category::whereKey($product->nhom_id)->where('visible',true)->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['soluong'=>'Món này hiện ngừng bán. Hãy chọn món khác.']);
+        }
+        if(!\App\Support\ShopSettings::productAvailable($product)) throw \Illuminate\Validation\ValidationException::withMessages(['soluong'=>'Món chưa bán trong khung giờ hiện tại.']);
         $cart = $request->session()->get('cart', []);
         $key = (string) $product->masp;
         $quantity = ($cart[$key]['quantity'] ?? 0) + (int) $data['soluong'];
+        if ($product->stock !== null && $quantity > $product->stock) throw \Illuminate\Validation\ValidationException::withMessages(['soluong'=>'Món chỉ còn '.$product->stock.' phần.']);
         if ($quantity > 999) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Mỗi món tối đa 999 phần trong giỏ hàng.'], 422);
+            }
             return back()->with('error', 'Mỗi món tối đa 999 phần trong giỏ hàng.');
         }
         $cart[$key] = ['id' => $key, 'name' => $product->tensp, 'image' => $product->img1, 'price' => (int) $product->dongiamoi, 'quantity' => $quantity];
         $request->session()->put('cart', $cart);
+        $request->session()->put('checkout_key',(string)\Illuminate\Support\Str::uuid());
 
-        return redirect()->route('cart')->with('success', 'Đã thêm món vào giỏ hàng.');
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Đã thêm vào giỏ hàng',
+                'name' => $product->tensp,
+                'added' => (int) $data['soluong'],
+                'quantity' => $quantity,
+                'count' => array_sum(array_column($cart, 'quantity')),
+            ]);
+        }
+
+        return back(fallback: route('catalog'))->with('success', 'Đã thêm món vào giỏ hàng.');
     }
 
     public function update(Request $request, string $id)
@@ -40,9 +59,23 @@ class CartController extends Controller
         $data = $request->validate(['soluong' => 'required|integer|min:1|max:999']);
         $cart = $request->session()->get('cart', []);
         if (isset($cart[$id])) {
+            $product = Product::sellable()->find($id);
+            if (!$product || ($product->stock !== null && $data['soluong']>$product->stock)) throw \Illuminate\Validation\ValidationException::withMessages(['soluong'=>'Món ngừng bán hoặc không đủ số lượng. Hãy chọn lại.']);
             $cart[$id]['quantity'] = (int) $data['soluong'];
         }
         $request->session()->put('cart', $cart);
+
+        if ($request->expectsJson()) {
+            if (! isset($cart[$id])) {
+                return response()->json(['message' => 'Món này không còn trong giỏ hàng. Hãy tải lại trang.'], 409);
+            }
+            return response()->json([
+                'quantity' => $cart[$id]['quantity'],
+                'subtotal' => (int) $cart[$id]['price'] * (int) $cart[$id]['quantity'] * 1000,
+                'total' => $this->total($cart) * 1000,
+                'count' => array_sum(array_column($cart, 'quantity')),
+            ]);
+        }
 
         return back()->with('success', 'Đã cập nhật số lượng.');
     }
@@ -65,23 +98,15 @@ class CartController extends Controller
 
     public function checkout(Request $request)
     {
-        $data = $request->validate(['hoten' => 'required|string|max:200', 'diachi' => 'required|string|max:200', 'dienthoai' => 'required|string|max:50', 'email' => 'required|email|max:100']);
+        $data = $request->validate(['hoten' => 'required|string|max:200', 'diachi' => 'required|string|max:200', 'dienthoai' => 'required|string|max:50', 'email' => 'required|email|max:100','customer_note'=>'nullable|string|max:2000','promotion_code'=>'nullable|string|max:50']);
         $cart = $request->session()->get('cart', []);
         if (! $cart) {
             return redirect()->route('cart')->with('error', 'Giỏ hàng đang trống. Hãy chọn món trước khi đặt hàng.');
         }
-        $available=Product::whereIn('masp',array_keys($cart))->pluck('masp')->map(fn($id)=>(string)$id)->all();
-        if(count($available)!==count($cart))return redirect()->route('cart')->with('error','Một số món trong giỏ không còn trong thực đơn. Hãy xóa các món đó rồi đặt lại.');
-        $id = DB::transaction(function () use ($data, $cart, $request) {
-            // Legacy bill.total and cart.dongia are thousands of VND; cart.thanhtien is VND.
-            $id = DB::table('bill')->insertGetId(['name' => $data['hoten'], 'address' => $data['diachi'], 'tel' => $data['dienthoai'], 'email' => $data['email'], 'total' => $this->total($cart), 'pttt' => 0]);
-            foreach ($cart as $item) {
-                DB::table('cart')->insert(['tensp' => $item['name'], 'img' => $item['image'], 'dongia' => $item['price'], 'soluong' => $item['quantity'], 'thanhtien' => $item['price'] * $item['quantity'] * 1000, 'idbill' => $id]);
-            }
-            DB::table('order_accounts')->insert(['bill_id' => $id, 'tendangnhap' => $request->session()->get('user')]);
-
-            return $id;
-        });
+        if(Product::sellable()->whereIn('masp',array_keys($cart))->count()!==count($cart)) return redirect()->route('cart')->with('error','Một số món trong giỏ không còn trong thực đơn. Hãy xóa các món đó rồi đặt lại.');
+        $key=$request->session()->get('checkout_key');
+        if(!$key) { $key=(string)\Illuminate\Support\Str::uuid(); $request->session()->put('checkout_key',$key); }
+        $id=\App\Support\OrderOperations::create(['name'=>$data['hoten'],'address'=>$data['diachi'],'tel'=>$data['dienthoai'],'email'=>$data['email'],'customer_note'=>$data['customer_note']??null,'promotion_code'=>$data['promotion_code']??null],array_column($cart,'quantity','id'),$key,$request->session()->get('user'));
         $request->session()->forget('cart');
 
         return redirect()->route('orders')->with('success', 'Đặt hàng thành công. Mã đơn hàng #'.$id.'.');
@@ -108,11 +133,7 @@ class CartController extends Controller
         $id = $id ?? $request->input('order_id');
         $order = $this->owned($request)->where('id', $id)->first();
         abort_unless($order, 404);
-        DB::transaction(function () use ($id) {
-            DB::table('cart')->where('idbill', $id)->delete();
-            DB::table('order_accounts')->where('bill_id', $id)->delete();
-            DB::table('bill')->where('id', $id)->delete();
-        });
+        \App\Support\OrderOperations::transition((int)$id,'cancelled',(int)$order->version,'Khách hàng yêu cầu hủy',true);
 
         return redirect()->route('orders')->with('success','Đã hủy đơn hàng #'.$id.'.');
     }

@@ -1,7 +1,9 @@
 @extends('layouts.store')
-@section('title','Tin tức và món ăn · Bếp Ấm')
+@section('title','Tin tức và món ăn · Bếp Sớm')
 @section('content')
-<section class="container page-section"><div class="page-heading"><div><a class="breadcrumb" href="{{ route('home') }}">Trang chủ / Tin tức</a><h1>Câu chuyện từ thực đơn.</h1><p>Khám phá thêm thông tin về những món ăn tại Bếp Ấm.</p></div></div><div class="news-grid">
+@if($articles->isNotEmpty())<section class="container page-section"><h1>Tin từ Bếp Sớm</h1>@foreach($articles as $article)<article class="news-item"><h2><a href="{{ route('news.article',$article->id) }}">{{ $article->title }}</a></h2><p>{{ \Illuminate\Support\Str::limit($article->body,220) }}</p><a class="text-link" href="{{ route('news.article',$article->id) }}">Đọc bài viết</a></article>@endforeach @if($articles->hasPages())<nav class="pagination" aria-label="Phân trang tin tức">@if($articles->previousPageUrl())<a href="{{ $articles->previousPageUrl() }}">Trang trước</a>@endif @if($articles->nextPageUrl())<a href="{{ $articles->nextPageUrl() }}">Trang sau</a>@endif</nav>@endif</section>@endif
+@if(($shopContent['news_published']??false) && !empty($shopContent['news_title']))<article class="container page-section"><h1>{{ $shopContent['news_title'] }}</h1><p style="white-space:pre-line">{{ $shopContent['news_body']??'' }}</p></article>@endif
+<section class="container page-section"><div class="page-heading"><div><a class="breadcrumb" href="{{ route('home') }}">Trang chủ / Tin tức</a><h1>Câu chuyện từ thực đơn.</h1><p>Khám phá thêm thông tin về những món ăn tại Bếp Sớm.</p></div></div><div class="news-grid">
 @foreach($products as $product)<article class="news-item"><a href="{{ route('product',$product->masp) }}">@include('partials.food-picture',['filename'=>$product->img1,'alt'=>$product->tensp])</a><div><h2><a href="{{ route('product',$product->masp) }}">{{ $product->tensp }}</a></h2><p>{{ \Illuminate\Support\Str::limit($product->mota,180) }}</p><a class="text-link" href="{{ route('product',$product->masp) }}">Xem chi tiết <x-icon name="arrow"/></a></div></article>@endforeach
 </div></section>
 @endsection

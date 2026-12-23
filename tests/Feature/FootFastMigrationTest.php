@@ -81,7 +81,7 @@ class FootFastMigrationTest extends TestCase
     {
         $this->post('/dang-nhap', ['tendangnhap' => 'bac11', 'matkhau' => 'wrong-password'])->assertSessionHasErrors('tendangnhap')->assertSessionMissing('user');
         $this->post('/dang-ky', ['tendangnhap' => 'bac11', 'matkhau' => 'abc'])->assertSessionHasErrors('tendangnhap');
-        $this->post('/dang-ky', ['tendangnhap' => 'test-register', 'matkhau' => 'test-password', 'matkhau_confirmation'=>'test-password', 'hoten' => 'Khách kiểm thử', 'email' => 'test@example.test', 'enable' => 1])->assertRedirect(route('register.verify'));
+        $this->post('/dang-ky', ['tendangnhap' => 'test-register', 'matkhau' => 'test-password', 'matkhau_confirmation'=>'test-password', 'hoten' => 'Khách kiểm thử', 'email' => 'test@example.test', 'enable' => 1])->assertRedirect(route('register'));
         $this->completeRegistration();
         $this->assertTrue(Hash::check('test-password', Account::findOrFail('test-register')->matkhau));
         $this->post('/dang-nhap', ['tendangnhap' => 'test-register', 'matkhau' => 'test-password'])->assertSessionHas('user', 'test-register');
@@ -89,7 +89,7 @@ class FootFastMigrationTest extends TestCase
 
     public function test_cart_merges_quantities_and_uses_server_price(): void
     {
-        $this->signedIn()->post('/gio-hang', ['masp' => '245', 'soluong' => 2, 'dongiamoi' => 1])->assertRedirect(route('cart'))->assertSessionHas('cart.245.price', 41)->assertSessionHas('cart.245.quantity', 2);
+        $this->signedIn()->from(route('catalog'))->post('/gio-hang', ['masp' => '245', 'soluong' => 2, 'dongiamoi' => 1])->assertRedirect(route('catalog'))->assertSessionHas('cart.245.price', 41)->assertSessionHas('cart.245.quantity', 2);
         $this->post('/gio-hang', ['masp' => '245', 'soluong' => 3])->assertSessionHas('cart.245.quantity', 5);
         $this->get('/gio-hang')->assertOk()->assertSee('205.000');
         $this->post('/gio-hang/245/so-luong', ['soluong' => 4])->assertSessionHas('cart.245.quantity', 4);
@@ -98,7 +98,7 @@ class FootFastMigrationTest extends TestCase
 
     public function test_legacy_cart_post_resolves_existing_product(): void
     {
-        $this->signedIn()->post('/cart.php', ['tensp' => 'Hamberger phô mai', 'soluong' => 1, 'dongiamoi' => '1 000 VNĐ', 'addcart' => 'Buy Now'])->assertRedirect(route('cart'))->assertSessionHas('cart.245.price', 41);
+        $this->signedIn()->from(route('catalog'))->post('/cart.php', ['tensp' => 'Hamberger phô mai', 'soluong' => 1, 'dongiamoi' => '1 000 VNĐ', 'addcart' => 'Buy Now'])->assertRedirect(route('catalog'))->assertSessionHas('cart.245.price', 41);
         $this->post('/gio-hang/xoa-tat-ca')->assertSessionMissing('cart');
     }
 
@@ -122,9 +122,9 @@ class FootFastMigrationTest extends TestCase
         $this->post('/dat-hang', ['hoten' => 'Duplicate', 'diachi' => 'Address', 'dienthoai' => '0901234567', 'email' => 'order@example.test'])->assertRedirect(route('cart'));
         $this->assertSame($before + 1, DB::table('bill')->count());
         $this->post('/don-hang/'.$order->id.'/huy')->assertRedirect(route('orders'));
-        $this->assertDatabaseMissing('bill', ['id' => $order->id]);
-        $this->assertDatabaseMissing('cart', ['idbill' => $order->id]);
-        $this->assertDatabaseMissing('order_accounts', ['bill_id' => $order->id]);
+        $this->assertDatabaseHas('bill', ['id' => $order->id,'status'=>'cancelled']);
+        $this->assertDatabaseHas('cart', ['idbill' => $order->id]);
+        $this->assertDatabaseHas('order_accounts', ['bill_id' => $order->id]);
     }
 
     public function test_another_customer_cannot_cancel_or_view_a_mapped_order(): void
@@ -151,8 +151,9 @@ class FootFastMigrationTest extends TestCase
         $this->post('/lien-he', ['hoten' => 'Khách thử', 'sdt' => '0901234567', 'email' => 'contact@example.test', 'noidung' => 'Nội dung thử nghiệm'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('lienhe', ['email' => 'contact@example.test']);
         $this->post('/lien-he', ['hoten' => 'Test', 'sdt' => 'abc', 'email' => 'bad', 'noidung' => ''])->assertSessionHasErrors(['sdt', 'email', 'noidung']);
-        $this->adminIn()->post('/quan-tri/contacts/901234567/xoa')->assertRedirect(route('admin.index', 'contacts'));
-        $this->assertDatabaseMissing('lienhe', ['email' => 'contact@example.test']);
+        $contactId=DB::table('lienhe')->where('email','contact@example.test')->value('id');
+        $this->adminIn()->post('/quan-tri/contacts/'.$contactId.'/xoa')->assertRedirect();
+        $this->assertDatabaseHas('lienhe', ['email' => 'contact@example.test','status'=>'trash']);
     }
 
     public function test_all_management_lists_and_forms_render(): void
@@ -206,7 +207,7 @@ class FootFastMigrationTest extends TestCase
                 $this->assertFileExists(public_path('upload/'.$product->$key));
             }
             $this->post('/quan-tri/products/TEST-MEAL/xoa')->assertRedirect();
-            $this->assertDatabaseMissing('sanpham1', ['masp' => 'TEST-MEAL']);
+            $this->assertNotNull($product->fresh()->deleted_at);
         } finally {
             if (isset($product)) {
                 foreach (['img1', 'img2', 'img3', 'img4'] as $key) {
@@ -228,16 +229,16 @@ class FootFastMigrationTest extends TestCase
         $this->assertDatabaseMissing('taikhoan', ['tendangnhap' => 'test-admin-crud']);
     }
 
-    public function test_management_deletions_remain_separate_as_in_the_legacy_app(): void
+    public function test_management_preserves_order_and_item_history(): void
     {
         $this->adminIn();
         $id = DB::table('bill')->insertGetId(['name' => 'test', 'address' => 'test', 'tel' => 'test', 'email' => 'test@example.test', 'total' => 41, 'pttt' => 0]);
         $item = DB::table('cart')->insertGetId(['tensp' => 'test', 'img' => 'a1.jpg', 'dongia' => 41, 'soluong' => 1, 'thanhtien' => 41000, 'idbill' => $id]);
         $this->post('/quan-tri/items/'.$item.'/xoa')->assertRedirect();
-        $this->assertDatabaseMissing('cart', ['id' => $item]);
+        $this->assertDatabaseHas('cart', ['id' => $item]);
         $this->assertDatabaseHas('bill', ['id' => $id]);
         $this->post('/quan-tri/orders/'.$id.'/xoa')->assertRedirect();
-        $this->assertDatabaseMissing('bill', ['id' => $id]);
+        $this->assertDatabaseHas('bill', ['id' => $id]);
     }
 
     public function test_delete_links_do_not_mutate_on_get(): void

@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "clipped": false,
+      "touch": true,
+      "keyboard": "passed",
+      "accordion": "passed",
+      "routes": "passed"
+    },
+    {
+      "width": 820,
+      "overflow": false,
+      "clipped": false,
+      "touch": true,
+      "keyboard": "passed",
+      "accordion": "passed",
+      "routes": "passed"
+    },
+    {
+      "width": 700,
+      "overflow": false,
+      "clipped": false,
+      "touch": true,
+      "keyboard": "passed",
+      "accordion": "passed",
+      "routes": "passed"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "clipped": false,
+      "touch": true,
+      "keyboard": "passed",
+      "accordion": "passed",
+      "routes": "passed"
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "clipped": false,
+      "touch": true,
+      "keyboard": "passed",
+      "accordion": "passed",
+      "routes": "passed"
+    }
+  ],
+  "errors": []
+}

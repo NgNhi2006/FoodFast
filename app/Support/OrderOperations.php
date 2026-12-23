@@ -1,0 +1,265 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class OrderOperations
+{
+    public const STATUSES = ['legacy' => 'Chưa phân loại', 'pending' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị', 'delivering' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã hủy', 'rejected' => 'Từ chối'];
+
+    public const PAYMENTS = ['unknown' => 'Chưa đối soát', 'unpaid' => 'Chưa thu', 'partial' => 'Thu một phần', 'paid' => 'Đã thu', 'refund_due' => 'Cần hoàn', 'refunded' => 'Đã hoàn'];
+
+    public const NEXT = [
+        'legacy' => ['pending', 'confirmed', 'completed', 'cancelled'],
+        'pending' => ['confirmed', 'rejected', 'cancelled'], 'confirmed' => ['preparing', 'cancelled'],
+        'preparing' => ['delivering', 'cancelled'], 'delivering' => ['completed', 'cancelled'],
+        'completed' => [], 'cancelled' => [], 'rejected' => [],
+    ];
+
+    public static function event(int $id, string $action, ?string $detail = null): void
+    {
+        DB::table('order_events')->insert(['bill_id' => $id, 'actor' => session('user'), 'action' => $action, 'detail' => $detail, 'created_at' => now()]);
+        Audit::record($action, 'orders', (string) $id);
+    }
+
+    public static function create(array $data, array $quantities, string $key, ?string $customer = null): int
+    {
+        return DB::transaction(function () use ($data, $quantities, $key, $customer) {
+            // Serialize submissions by this authenticated actor, then check the unique request key.
+            DB::table('taikhoan')->where('tendangnhap', session('user'))->lockForUpdate()->first();
+            $existing = DB::table('bill')->where('request_key', $key)->first();
+            if ($existing) {
+                return $existing->id;
+            }
+            $lines = [];
+            $subtotal = 0;
+            ksort($quantities);
+            foreach ($quantities as $productId => $quantity) {
+                if (! $quantity) {
+                    continue;
+                }
+                $p = DB::table('sanpham1')->where('masp', $productId)->lockForUpdate()->first();
+                if (! $p || ! $p->enable || $p->deleted_at || ! DB::table('sanpham_nhom')->where('id', $p->nhom_id)->where('visible', true)->exists()) {
+                    self::fail('Một món không còn bán. Hãy cập nhật lại thực đơn.');
+                }
+                if (! ShopSettings::productAvailable($p)) {
+                    self::fail($p->tensp.' không bán trong khung giờ hiện tại.');
+                }
+                if ($quantity < 1 || $quantity > 999) {
+                    self::fail('Số lượng mỗi món phải từ 1 đến 999.');
+                }
+                if ($p->stock !== null && $p->stock < $quantity) {
+                    self::fail($p->tensp.' chỉ còn '.$p->stock.' '.$p->unit.'.');
+                }
+                $subtotal += $p->dongiamoi * $quantity;
+                $lines[] = [$p, $quantity];
+            }
+            if (! $lines) {
+                self::fail('Chọn ít nhất một món để tạo đơn.');
+            }
+            $settings = ShopSettings::assertOrdering($subtotal);
+            $discount = 0;
+            $code = strtoupper(trim($data['promotion_code'] ?? ''));
+            if ($code !== '') {
+                $promo = DB::table('shop_promotions')->where('code', $code)->lockForUpdate()->first();
+                if (! $promo || ! $promo->active || now()->lt($promo->starts_at) || now()->gt($promo->ends_at) || $promo->used >= $promo->usage_limit || $subtotal < $promo->minimum) {
+                    self::fail('Mã ưu đãi không hợp lệ, đã hết lượt hoặc chưa đủ giá trị đơn tối thiểu.');
+                }
+                $customers = json_decode($promo->customer_ids ?? '[]', true);
+                if ($customers && ! in_array($customer, $customers, true)) {
+                    self::fail('Mã này không áp dụng cho tài khoản khách đã chọn.');
+                }
+                $productIds = json_decode($promo->product_ids ?? '[]', true);
+                $categories = json_decode($promo->category_ids ?? '[]', true);
+                $eligible = 0;
+                foreach ($lines as [$product,$quantity]) {
+                    if ((! $productIds && ! $categories) || in_array((string) $product->masp, $productIds, true) || in_array((int) $product->nhom_id, $categories, true)) {
+                        $eligible += $product->dongiamoi * $quantity;
+                    }
+                }
+                if (! $eligible) {
+                    self::fail('Trong đơn chưa có món thuộc phạm vi mã ưu đãi.');
+                }
+                $discount = $promo->type === 'percent' ? (int) floor($eligible * $promo->value / 100) : $promo->value;
+                $discount = min($eligible, $discount, $promo->maximum ?? $eligible);
+                DB::table('shop_promotions')->where('code', $code)->increment('used');
+            }
+            $fee = (int) ($settings['delivery_fee'] ?? 0);
+            if ($subtotal + $fee > 2000000) {
+                self::fail('Giá trị đơn vượt giới hạn 2.000.000.000đ. Hãy chia thành các đơn nhỏ hơn.');
+            }
+            $id = DB::table('bill')->insertGetId([
+                'name' => $data['name'], 'address' => $data['address'], 'tel' => $data['tel'], 'email' => $data['email'],
+                'total' => $subtotal - $discount + $fee, 'pttt' => 0, 'status' => 'pending', 'payment_status' => 'unpaid',
+                'customer_note' => $data['customer_note'] ?? null, 'delivery_fee' => $fee, 'discount' => $discount,
+                'promotion_code' => $code ?: null, 'request_key' => $key, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            foreach ($lines as [$p, $quantity]) {
+                DB::table('cart')->insert(['idbill' => $id, 'product_id' => $p->masp, 'tensp' => mb_substr($p->tensp, 0, 100),
+                    'img' => $p->img1, 'dongia' => $p->dongiamoi, 'soluong' => $quantity, 'thanhtien' => $p->dongiamoi * $quantity * 1000, 'stock_reserved' => $p->stock !== null]);
+                if ($p->stock !== null) {
+                    DB::table('sanpham1')->where('masp', $p->masp)->decrement('stock', $quantity);
+                    self::stock($p->masp, -$quantity, $p->stock - $quantity, 'Đặt đơn #'.$id);
+                }
+            }
+            if ($customer) {
+                DB::table('order_accounts')->insert(['bill_id' => $id, 'tendangnhap' => $customer]);
+            }
+            self::event($id, 'order_created', 'Đơn mới · thanh toán khi nhận hàng');
+
+            return $id;
+        }, 3);
+    }
+
+    public static function transition(int $id, string $next, int $version, ?string $reason = null, bool $customer = false): void
+    {
+        DB::transaction(function () use ($id, $next, $version, $reason, $customer) {
+            $o = DB::table('bill')->where('id', $id)->lockForUpdate()->first();
+            abort_unless($o, 404);
+            if ($o->status === $next) {
+                return;
+            }
+            if ($version !== (int) $o->version) {
+                self::fail('Đơn đã được người khác cập nhật. Tải lại để xem trạng thái mới.');
+            }
+            if ($customer && ! in_array($o->status, ['pending'])) {
+                self::fail('Đơn đã được tiếp nhận. Vui lòng liên hệ cửa hàng để yêu cầu hủy.');
+            }
+            if (! in_array($next, self::NEXT[$o->status] ?? [])) {
+                self::fail('Không thể chuyển từ '.(self::STATUSES[$o->status] ?? $o->status).' sang '.(self::STATUSES[$next] ?? $next).'.');
+            }
+            if (in_array($next, ['cancelled', 'rejected']) && ! trim($reason ?? '')) {
+                self::fail('Nhập lý do hủy hoặc từ chối đơn.');
+            }
+            if (in_array($next, ['cancelled', 'rejected'])) {
+                foreach (DB::table('cart')->where('idbill', $id)->where('stock_reserved', true)->orderBy('product_id')->lockForUpdate()->get() as $line) {
+                    $p = DB::table('sanpham1')->where('masp', $line->product_id)->lockForUpdate()->first();
+                    if ($p && $p->stock !== null && in_array($o->status, ['pending', 'confirmed'])) {
+                        DB::table('sanpham1')->where('masp', $p->masp)->increment('stock', $line->soluong);
+                        self::stock($p->masp, $line->soluong, $p->stock + $line->soluong, 'Hoàn do hủy đơn #'.$id);
+                    } elseif ($p && $p->stock !== null) {
+                        self::stock($p->masp, 0, $p->stock, 'Hủy đơn #'.$id.' sau khi bếp bắt đầu: không tự hoàn món đã chuẩn bị');
+                    }
+                    DB::table('cart')->where('id', $line->id)->update(['stock_reserved' => false]);
+                }
+            }
+            DB::table('bill')->where('id', $id)->update(['status' => $next, 'version' => $o->version + 1, 'updated_at' => now(), 'cancel_reason' => in_array($next, ['cancelled', 'rejected']) ? $reason : $o->cancel_reason]);
+            self::syncPayment($id);
+            self::event($id, 'status_changed', self::STATUSES[$o->status].' → '.self::STATUSES[$next].($reason ? ' · '.$reason : ''));
+        }, 3);
+    }
+
+    public static function payment(int $id, int $amount, string $key, ?string $reference, ?string $note): void
+    {
+        DB::transaction(function () use ($id, $amount, $key, $reference, $note) {
+            $o = DB::table('bill')->where('id', $id)->lockForUpdate()->first();
+            abort_unless($o, 404);
+            if (DB::table('order_payments')->where('request_key', $key)->exists()) {
+                return;
+            }
+            $balance = (int) DB::table('order_payments')->where('bill_id', $id)->sum('amount');
+            $cancelled = in_array($o->status, ['cancelled', 'rejected']);
+            if (! $amount || $balance + $amount < 0 || $balance + $amount > $o->total * 1000 || ($cancelled && $amount > 0)) {
+                self::fail('Số tiền vượt giá trị còn phải thu/hoàn của đơn.');
+            }
+            if ($amount < 0 && ! trim($note ?? '')) {
+                self::fail('Nhập lý do hoàn tiền.');
+            }
+            DB::table('order_payments')->insert(['bill_id' => $id, 'amount' => $amount, 'actor' => session('user'), 'reference' => $reference, 'note' => $note, 'request_key' => $key, 'created_at' => now()]);
+            self::syncPayment($id);
+            self::event($id, 'payment_recorded', number_format($amount, 0, ',', '.').'đ · '.($reference ?? '').' · '.($note ?? ''));
+        }, 3);
+    }
+
+    public static function editItems(int $id, array $quantities, int $version): void
+    {
+        DB::transaction(function () use ($id, $quantities, $version) {
+            $o = DB::table('bill')->where('id', $id)->lockForUpdate()->first();
+            abort_unless($o, 404);
+            if ($o->status !== 'pending' || $o->version !== $version) {
+                self::fail('Chỉ sửa món của đơn chờ xác nhận, trên phiên bản mới nhất. Tải lại đơn để kiểm tra.');
+            }
+            if ($o->promotion_code) {
+                self::fail('Đơn có ưu đãi đã chốt. Hãy hủy và tạo lại đơn để tính đúng điều kiện mã.');
+            }
+            $old = DB::table('cart')->where('idbill', $id)->get()->keyBy('product_id');
+            if ($old->has('')) {
+                self::fail('Đơn cũ thiếu mã món, không thể sửa món tự động.');
+            }
+            $ids = array_unique(array_merge(array_keys($quantities), $old->keys()->all()));
+            sort($ids);
+            $new = [];
+            $total = 0;
+            foreach ($ids as $pid) {
+                $quantity = (int) ($quantities[$pid] ?? 0);
+                $line = $old->get($pid);
+                $p = DB::table('sanpham1')->where('masp', $pid)->lockForUpdate()->first();
+                if (! $p || $p->deleted_at || ! $p->enable) {
+                    if ($quantity) {
+                        self::fail('Món đã ngừng bán, hãy bỏ món hoặc chọn món khác.');
+                    }
+                }
+                $reserved = $line && $line->stock_reserved ? (int) $line->soluong : 0;
+                if ($p && $p->stock !== null) {
+                    $balance = $p->stock + $reserved - $quantity;
+                    if ($balance < 0) {
+                        self::fail('Không đủ số lượng '.$p->tensp.'.');
+                    }
+                    DB::table('sanpham1')->where('masp', $pid)->update(['stock' => $balance]);
+                    if ($reserved !== $quantity) {
+                        self::stock($pid, $reserved - $quantity, $balance, 'Sửa món đơn #'.$id);
+                    }
+                }
+                if (! $quantity) {
+                    continue;
+                }
+                if (! $line && ! ShopSettings::productAvailable($p)) {
+                    self::fail('Món thêm không bán trong khung giờ hiện tại.');
+                }
+                if (! DB::table('sanpham_nhom')->where('id', $p->nhom_id)->where('visible', true)->exists()) {
+                    self::fail('Món thuộc danh mục đang ẩn.');
+                }
+                $price = $line?->dongia ?? $p->dongiamoi;
+                $new[] = ['idbill' => $id, 'product_id' => $pid, 'tensp' => $line?->tensp ?? mb_substr($p->tensp, 0, 100), 'img' => $line?->img ?? $p->img1, 'dongia' => $price, 'soluong' => $quantity, 'thanhtien' => $price * $quantity * 1000, 'stock_reserved' => $p->stock !== null];
+                $total += $price * $quantity;
+            }
+            if (! $new) {
+                self::fail('Đơn phải có ít nhất một món.');
+            }
+            $total += $o->delivery_fee;
+            if ($total > 2000000) {
+                self::fail('Giá trị đơn vượt giới hạn 2.000.000.000đ.');
+            }
+            if (DB::table('order_payments')->where('bill_id', $id)->sum('amount') > $total * 1000) {
+                self::fail('Giá trị mới thấp hơn tiền đã thu. Hoàn phần chênh lệch trước khi sửa.');
+            }
+            DB::table('cart')->where('idbill', $id)->delete();
+            DB::table('cart')->insert($new);
+            DB::table('bill')->where('id', $id)->update(['total' => $total, 'version' => $version + 1, 'updated_at' => now()]);
+            self::syncPayment($id);
+            self::event($id, 'items_updated', 'Đã sửa món; giữ đơn giá đã chốt cho món cũ, món thêm dùng giá hiện tại.');
+        }, 3);
+    }
+
+    public static function syncPayment(int $id): void
+    {
+        $o = DB::table('bill')->where('id', $id)->first();
+        $entries = DB::table('order_payments')->where('bill_id', $id);
+        $balance = (int) (clone $entries)->sum('amount');
+        $cancelled = in_array($o->status, ['cancelled', 'rejected']);
+        $status = $cancelled ? ($balance > 0 ? 'refund_due' : ($entries->exists() ? 'refunded' : 'unpaid')) : ($balance >= $o->total * 1000 ? 'paid' : ($balance > 0 ? 'partial' : ($o->payment_status === 'unknown' ? 'unknown' : 'unpaid')));
+        DB::table('bill')->where('id', $id)->update(['payment_status' => $status]);
+    }
+
+    public static function stock(string $id, int $delta, ?int $balance, string $reason): void
+    {
+        DB::table('stock_movements')->insert(['product_id' => $id, 'delta' => $delta, 'balance' => $balance, 'actor' => session('user'), 'reason' => $reason, 'created_at' => now()]);
+    }
+
+    public static function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['order' => $message]);
+    }
+}

@@ -1,0 +1,26 @@
+/* Bếp Sớm typography: expressive bakery headings, clear Vietnamese interface copy. */
+:root{--font-body:'Be Vietnam Pro','Segoe UI',sans-serif;--font-display:'Noto Serif Display',Georgia,serif;--font:var(--font-body)}
+body{font-family:var(--font-body);font-size:16px;line-height:1.7;font-optical-sizing:auto}
+button,input,textarea,select{font-family:var(--font-body)}
+body h1,body h2,body h3{font-family:var(--font-display);font-weight:500;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+p{letter-spacing:0;text-wrap:pretty}
+.button,.text-link,.main-nav a,.menu-categories>summary{font-weight:600;letter-spacing:0}
+.prices,.cart-subtotal,.basket-subtotal,.basket-summary,.quantity-control input,.basket-stepper input,.data-table .numeric{font-variant-numeric:tabular-nums}
+.brand-hero{min-height:620px}.brand-hero-photo{min-height:620px}
+.brand-hero-copy{padding-block:64px}
+.brand-hero-copy h1{font-family:var(--font-display);font-size:clamp(60px,5.7vw,92px);font-weight:500;line-height:1.17;letter-spacing:-.035em;margin-bottom:30px;max-width:100%;text-wrap:nowrap}
+.brand-hero-copy h1>span{display:block}.brand-hero-copy h1>em{display:block;font-style:italic;font-weight:500;font-size:1.14em;line-height:1.1;letter-spacing:-.035em;color:var(--orange-dark);margin-top:2px;padding-bottom:.08em}
+.brand-hero-copy>p{font-size:16px;line-height:1.85;max-width:37ch;margin-bottom:30px}
+.brand-hero-actions{gap:12px}.brand-hero-actions .button{font-size:15px;min-height:52px;padding-inline:24px}.brand-hero-actions .text-link{font-size:13px}
+.brand-intro h2,.brand-pairing h2,.brand-order>h2,.brand-faq h2,.brand-contact h2{font-weight:500;line-height:1.18;letter-spacing:-.025em}
+.section-heading h2{font-size:clamp(30px,3vw,42px);font-weight:500}.page-heading h1,.cart-heading h1{font-family:var(--font-display);font-weight:500;line-height:1.2}
+.product-name,.brand-featured .product-name,.catalog-content .product-name{font-family:var(--font-display);font-size:22px;line-height:1.3;font-weight:500;letter-spacing:-.015em}
+.brand-category h3{font-size:23px;font-weight:500}.brand-order h3{font-size:26px;font-weight:500}.detail-copy h1{font-weight:500;line-height:1.2}
+.account-heading h1{font-size:38px;font-weight:500;line-height:1.22}.account-story h2{font-size:38px;line-height:1.18;font-weight:500}.account-code-heading h2,.account-success h2,.basket-checkout h2{font-family:var(--font-display);font-weight:500;line-height:1.25}
+.basket-description>a{font-family:var(--font-display);font-size:22px;font-weight:500;line-height:1.3}.cart-section-heading h2{font-size:26px}
+.site-footer h2,.admin-body h2,.admin-body h3,.image-viewer-heading h2{font-family:var(--font-body);font-weight:600;letter-spacing:0}
+.site-footer h2{font-size:15px}.admin-heading h1{font-family:var(--font-display);font-weight:500;font-size:38px}.admin-body{font-size:14px;line-height:1.6}.admin-body .data-table{font-size:13px}
+.brand-lockup .brand-wordmark{font-family:var(--font-display)}
+@media(max-width:1100px){.brand-hero-copy h1{font-size:clamp(48px,5.8vw,64px)}.brand-hero-copy{padding:48px 32px}.brand-hero,.brand-hero-photo{min-height:570px}.brand-hero-copy>p{font-size:15px;line-height:1.8}.brand-hero-actions .button{padding-inline:18px;font-size:14px}.account-heading h1{font-size:34px}}
+@media(max-width:700px){.brand-hero{min-height:0}.brand-hero-copy{padding:42px 24px 34px}.brand-hero-copy h1{font-size:clamp(49px,8.6vw,65px);margin-bottom:20px;line-height:1.15}.brand-hero-copy h1>em{font-size:1.18em}.brand-hero-copy>p{font-size:15px;line-height:1.85;max-width:36ch;margin-bottom:24px}.brand-hero-photo{min-height:300px}.brand-hero-actions .button{font-size:14px;min-height:50px;padding-inline:20px}.product-name,.brand-featured .product-name,.catalog-content .product-name{font-size:20px;line-height:1.3;min-height:52px}.brand-category h3{font-size:22px}.brand-order h3{font-size:24px}.section-heading h2{font-size:31px}.account-heading h1{font-size:34px}.account-success h2{font-size:28px}.account-code-heading h2{font-size:25px}.basket-description>a{font-size:20px}.cart-section-heading h2{font-size:25px}.cart-heading h1{font-size:36px}.cart-back{font-size:13px}.basket-grand-total strong:last-child{font-size:25px}.site-footer h2{font-size:14px}}
+@media(max-width:360px){.brand-hero-copy{padding-inline:22px}.brand-hero-copy h1{font-size:48px}.brand-hero-copy h1>em{font-size:1.16em}.brand-hero-copy>p{font-size:14px}.brand-hero-actions .button{font-size:13px}.product-name,.brand-featured .product-name,.catalog-content .product-name{font-size:19px}.account-heading h1{font-size:32px}.basket-description>a{font-size:19px}.cart-heading h1{font-size:33px}.cart-section-heading{flex-wrap:wrap}.cart-section-heading h2{font-size:24px}.basket-summary .basket-grand-total{flex-wrap:wrap}.basket-grand-total strong:last-child{margin-left:auto}}

@@ -1,1 +1,1 @@
-<span class="brand-symbol" aria-hidden="true"><img src="{{ asset('brand/mark.svg') }}" alt="" width="44" height="44"></span><span class="brand-wordmark">Bếp Ấm<span class="brand-dot">.</span></span>
+<img class="brand-logo" src="{{ asset('brand/bep-som-logo.svg') }}" alt="Bếp Sớm" width="1181" height="973">

@@ -15,6 +15,7 @@ Route::get('/mon/{id}', [Store::class, 'detail'])->name('product');
 Route::get('/lien-he', [Store::class, 'contact'])->name('contact');
 Route::post('/lien-he', [Store::class, 'sendContact'])->middleware('throttle:10,1')->name('contact.send');
 Route::get('/tin-tuc', [Store::class, 'news'])->name('news');
+Route::get('/tin-tuc/{id}', [Store::class, 'article'])->whereNumber('id')->name('news.article');
 Route::get('/gioi-thieu', [Store::class, 'about'])->name('about');
 Route::get('/dang-nhap', [Auth::class, 'login'])->name('login');
 Route::post('/dang-nhap', [Auth::class, 'authenticate'])->middleware('throttle:account-login')->name('login.submit');
@@ -47,7 +48,20 @@ Route::middleware(RequireAccount::class)->group(function () {
     Route::post('/don-hang/{id}/huy', [Cart::class, 'cancel'])->name('orders.cancel');
 });
 Route::middleware(RequireAdmin::class)->group(function () {
-    Route::get('/quan-tri', fn () => redirect()->route('admin.index', 'products'))->name('admin');
+    Route::get('/quan-tri', function () {
+        $nav = \App\Support\OperationsAccess::navigation(\App\Models\Account::find(session('user')));
+        return redirect()->route('admin.index',array_key_first($nav));
+    })->name('admin');
+    Route::get('/quan-tri/orders/new', [\App\Http\Controllers\OperationsController::class,'create'])->name('ops.create');
+    Route::post('/quan-tri/orders/new', [\App\Http\Controllers\OperationsController::class,'store'])->name('ops.store');
+    Route::get('/quan-tri/orders/{id}/view', [\App\Http\Controllers\OperationsController::class,'show'])->whereNumber('id')->name('ops.order');
+    Route::get('/quan-tri/customers/{id}/view', [\App\Http\Controllers\OperationsController::class,'customer'])->name('ops.customer');
+    Route::get('/quan-tri/content/preview', [\App\Http\Controllers\OperationsController::class,'preview'])->name('ops.preview');
+    Route::get('/quan-tri/content/posts/{id}/preview', [\App\Http\Controllers\OperationsController::class,'postPreview'])->whereNumber('id')->name('ops.post-preview');
+    Route::get('/quan-tri/promotions/{id}/edit', [\App\Http\Controllers\OperationsController::class,'promotion'])->name('ops.promotion');
+    Route::get('/quan-tri/reports/export', [\App\Http\Controllers\OperationsController::class,'export'])->name('ops.export');
+    Route::post('/quan-tri/{section}/save', [\App\Http\Controllers\OperationsController::class,'save'])->name('ops.save');
+    Route::post('/quan-tri/{section}/{id}/action', [\App\Http\Controllers\OperationsController::class,'action'])->name('ops.action');
     Route::get('/quan-tri/{section}', [Admin::class, 'index'])->name('admin.index');
     Route::get('/quan-tri/{section}/them', [Admin::class, 'form'])->name('admin.create');
     Route::post('/quan-tri/{section}/them', [Admin::class, 'save'])->name('admin.store');

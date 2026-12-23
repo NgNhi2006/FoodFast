@@ -1,0 +1,57 @@
+[
+  {
+    "width": 1440,
+    "photos": true,
+    "rapidQuantitySave": true,
+    "serialUpdates": true,
+    "totals": true,
+    "failureAndRetry": true,
+    "checkoutValidation": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1024,
+    "photos": true,
+    "rapidQuantitySave": true,
+    "serialUpdates": true,
+    "totals": true,
+    "failureAndRetry": true,
+    "checkoutValidation": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "photos": true,
+    "rapidQuantitySave": true,
+    "serialUpdates": true,
+    "totals": true,
+    "failureAndRetry": true,
+    "checkoutValidation": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "photos": true,
+    "rapidQuantitySave": true,
+    "serialUpdates": true,
+    "totals": true,
+    "failureAndRetry": true,
+    "checkoutValidation": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 320,
+    "photos": true,
+    "rapidQuantitySave": true,
+    "serialUpdates": true,
+    "totals": true,
+    "failureAndRetry": true,
+    "checkoutValidation": true,
+    "overflow": false,
+    "errors": []
+  }
+]

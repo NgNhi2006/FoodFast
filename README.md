@@ -1,4 +1,8 @@
-# FoodFast V2
+# Bếp Sớm
+
+Quản trị vận hành: [http://127.0.0.1:8012/quan-tri](http://127.0.0.1:8012/quan-tri). Xem [hướng dẫn ca bán, đơn, thu tiền, nội dung và phân quyền](docs/ADMIN-OPERATIONS.md).
+
+Bakery storefront with owner-approved logo proposal 03. FoodFast V2 remains the technical project name.
 
 Laravel 13 migration of the existing FootFast shop, with a redesigned Vietnamese storefront and management interface. Existing business tables, product fields and photographs are preserved.
 

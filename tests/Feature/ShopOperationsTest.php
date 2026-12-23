@@ -1,0 +1,295 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Controllers\OperationsController;
+use App\Models\Account;
+use App\Support\OperationsReport;
+use App\Support\OrderOperations as Orders;
+use App\Support\ShopSettings;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class ShopOperationsTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->assertSame('foodfast_v2_test', DB::connection()->getDatabaseName());
+        DB::table('taikhoan')->where('tendangnhap', 'bac11')->update(['role' => 'admin', 'operational_role' => null, 'enable' => 1, 'session_version' => 1, 'password_change_required' => 0]);
+        $this->withSession(['user' => 'bac11', 'auth_version' => 1]);
+        ShopSettings::put('operations', []);
+        $this->product('OPS-TEST', 5);
+    }
+
+    private function product(string $id, ?int $stock): void
+    {
+        DB::table('sanpham_nhom')->where('id', 3242)->update(['visible' => 1]);
+        DB::table('sanpham1')->insert(['masp' => $id, 'nhom_id' => 3242, 'tensp' => 'Món kiểm thử vận hành', 'dongiacu' => 40, 'dongiamoi' => 40, 'img1' => 'a1.jpg', 'enable' => 1, 'stock' => $stock]);
+    }
+
+    private function data(): array
+    {
+        return ['name' => 'Khách test', 'address' => 'Địa chỉ test', 'tel' => '0900000000', 'email' => 'ops@example.test'];
+    }
+
+    private function order(int $quantity = 2, ?string $key = null): int
+    {
+        return Orders::create($this->data(), ['OPS-TEST' => $quantity], $key ?? (string) Str::uuid(), 'bac11');
+    }
+
+    public function test_all_operational_screens_render_without_fake_data(): void
+    {
+        foreach (OperationsController::SECTIONS as $s) {
+            $this->get('/quan-tri/'.$s)->assertOk();
+        }
+        $id = $this->order();
+        $this->get('/quan-tri/orders/'.$id.'/view')->assertOk()->assertSee('Khách test');
+        $this->get('/quan-tri/orders/'.$id.'/view?print=kitchen')->assertOk()->assertDontSee('ops@example.test')->assertDontSee('Địa chỉ test');
+        $this->get('/quan-tri/orders/new')->assertOk();
+        $this->get('/quan-tri/content/preview')->assertOk()->assertSee('Đang xem trước');
+    }
+
+    public function test_duplicate_submission_is_one_order_and_reserves_stock_once(): void
+    {
+        $key = (string) Str::uuid();
+        $id = $this->order(2, $key);
+        $this->assertSame($id, $this->order(2, $key));
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 3]);
+        $this->assertSame(1, DB::table('order_events')->where('bill_id', $id)->count());
+        $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'transition', 'status' => 'completed', 'version' => 1])->assertSessionHasErrors('order');
+        $this->assertDatabaseHas('bill', ['id' => $id, 'status' => 'pending']);
+    }
+
+    public function test_cancellation_preserves_snapshots_and_restores_stock_only_once(): void
+    {
+        $id = $this->order();
+        Orders::transition($id, 'cancelled', 1, 'Khách đổi ý');
+        Orders::transition($id, 'cancelled', 1, 'Gửi lại');
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 5]);
+        $this->assertDatabaseHas('cart', ['idbill' => $id, 'dongia' => 40, 'soluong' => 2]);
+        $this->assertDatabaseHas('order_accounts', ['bill_id' => $id]);
+        $this->post('/quan-tri/orders/'.$id.'/xoa')->assertSessionHas('error');
+        $this->assertDatabaseHas('bill', ['id' => $id, 'status' => 'cancelled']);
+    }
+
+    public function test_sold_out_order_rolls_back_and_keeps_cart(): void
+    {
+        $before = DB::table('bill')->count();
+        $this->withSession(['cart' => ['OPS-TEST' => ['id' => 'OPS-TEST', 'name' => 'Món', 'image' => 'a1.jpg', 'price' => 1, 'quantity' => 6]]]);
+        $this->post('/dat-hang', ['hoten' => 'Test', 'diachi' => 'Test', 'dienthoai' => '123', 'email' => 'ops@example.test'])->assertSessionHasErrors('order')->assertSessionHas('cart');
+        $this->assertSame($before, DB::table('bill')->count());
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 5]);
+    }
+
+    public function test_cash_is_independent_from_completion_and_refunds_are_bounded(): void
+    {
+        $id = $this->order();
+        foreach (['confirmed', 'preparing', 'delivering', 'completed'] as $i => $s) {
+            Orders::transition($id, $s, $i + 1);
+        }
+        $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'unpaid']);
+        $key = (string) Str::uuid();
+        Orders::payment($id, 80000, $key, 'CASH-1', null);
+        Orders::payment($id, 80000, $key, 'CASH-1', null);
+        $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'paid']);
+        $this->assertSame(1, DB::table('order_payments')->where('bill_id', $id)->count());
+        $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'payment', 'amount' => 1, 'request_key' => (string) Str::uuid()])->assertSessionHasErrors('order');
+        $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'payment', 'amount' => -80001, 'request_key' => (string) Str::uuid(), 'note' => 'Hoàn quá mức'])->assertSessionHasErrors('order');
+        $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'details', 'version' => 5] + $this->data())->assertSessionHasErrors('order');
+    }
+
+    public function test_customer_cannot_cancel_after_acceptance_and_stale_version_fails(): void
+    {
+        $id = $this->order();
+        Orders::transition($id, 'confirmed', 1);
+        $this->post('/don-hang/'.$id.'/huy')->assertSessionHasErrors('order');
+        $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'transition', 'status' => 'preparing', 'version' => 1])->assertSessionHasErrors('order');
+        $this->assertDatabaseHas('bill', ['id' => $id, 'status' => 'confirmed']);
+    }
+
+    public function test_kitchen_cannot_read_customer_data_money_or_mutate_outside_kitchen(): void
+    {
+        $id = $this->order();
+        Orders::transition($id, 'confirmed', 1);
+        DB::table('taikhoan')->where('tendangnhap', 'bac11')->update(['role' => 'customer', 'operational_role' => 'kitchen']);
+        $this->get('/quan-tri/kitchen')->assertOk()->assertSee('Món kiểm thử')->assertDontSee('Khách test')->assertDontSee('ops@example.test')->assertDontSee('Địa chỉ test')->assertDontSee('80.000');
+        foreach (['/quan-tri/orders', '/quan-tri/orders/'.$id.'/view', '/quan-tri/payments', '/quan-tri/reports/export', '/quan-tri/staff'] as $path) {
+            $this->get($path)->assertForbidden();
+        }
+        $this->post('/quan-tri/kitchen/'.$id.'/action', ['action' => 'payment', 'amount' => 100, 'request_key' => (string) Str::uuid()])->assertForbidden();
+        $this->post('/quan-tri/kitchen/'.$id.'/action', ['action' => 'transition', 'status' => 'preparing', 'version' => 2])->assertSessionHasNoErrors();
+    }
+
+    public function test_settings_and_promotion_are_enforced_at_checkout(): void
+    {
+        ShopSettings::put('operations', ['paused' => true]);
+        $this->post('/quan-tri/orders/new', $this->data() + ['request_key' => (string) Str::uuid(), 'quantities' => ['OPS-TEST' => 1]])->assertSessionHasErrors('order');
+        ShopSettings::put('operations', ['delivery_fee' => 10, 'minimum' => 40]);
+        DB::table('shop_promotions')->insert(['code' => 'OPS10', 'type' => 'percent', 'value' => 10, 'minimum' => 40, 'starts_at' => now()->subDay(), 'ends_at' => now()->addDay(), 'usage_limit' => 1]);
+        $id = Orders::create($this->data() + ['promotion_code' => 'OPS10'], ['OPS-TEST' => 2], (string) Str::uuid());
+        $this->assertDatabaseHas('bill', ['id' => $id, 'total' => 82, 'discount' => 8, 'delivery_fee' => 10]);
+        $this->post('/quan-tri/orders/new', $this->data() + ['request_key' => (string) Str::uuid(), 'quantities' => ['OPS-TEST' => 1], 'promotion_code' => 'OPS10'])->assertSessionHasErrors('order');
+    }
+
+    public function test_report_totals_and_csv_match_original_records(): void
+    {
+        $id = $this->order();
+        foreach (['confirmed', 'preparing', 'delivering', 'completed'] as $i => $s) {
+            Orders::transition($id, $s, $i + 1);
+        }
+        Orders::payment($id, 30000, (string) Str::uuid(), null, null);
+        $this->get('/quan-tri/dashboard?range=today')->assertOk()->assertViewHas('sales', 80000)->assertViewHas('cash', 30000)->assertViewHas('unpaid', fn ($v) => $v >= 50000);
+        $response = $this->get('/quan-tri/reports/export?range=today');
+        $response->assertOk();
+        $this->assertStringContainsString('80000,30000', $response->streamedContent());
+        $this->assertStringNotContainsString('ops@example.test', $response->streamedContent());
+    }
+
+    public function test_content_draft_is_not_public_until_publish_and_is_escaped(): void
+    {
+        $this->post('/quan-tri/content/save', ['action' => 'draft', 'hero_title' => 'Tiêu đề nháp kiểm thử'])->assertSessionHasNoErrors();
+        $this->get('/')->assertDontSee('Tiêu đề nháp kiểm thử');
+        $this->get('/quan-tri/content/preview')->assertSee('Tiêu đề nháp kiểm thử');
+        $this->post('/quan-tri/content/save', ['action' => 'publish', 'hero_title' => '<script>bad()</script>'])->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('&lt;script&gt;bad()&lt;/script&gt;', false)->assertDontSee('<script>bad()</script>', false);
+        $this->assertSame(1, DB::table('content_revisions')->count());
+    }
+
+    public function test_editing_items_keeps_old_price_and_updates_stock_atomically(): void
+    {
+        $id = $this->order();
+        DB::table('sanpham1')->where('masp', 'OPS-TEST')->update(['dongiamoi' => 90]);
+        $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'items', 'version' => 1, 'quantities' => ['OPS-TEST' => 3]])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('bill', ['id' => $id, 'total' => 120, 'version' => 2]);
+        $this->assertDatabaseHas('cart', ['idbill' => $id, 'dongia' => 40, 'soluong' => 3]);
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 2]);
+        $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'items', 'version' => 2, 'quantities' => ['OPS-TEST' => 8]])->assertSessionHasErrors('order');
+        $this->assertDatabaseHas('cart', ['idbill' => $id, 'soluong' => 3]);
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 2]);
+    }
+
+    public function test_prepared_cancellation_does_not_return_cooked_food_to_sellable_stock(): void
+    {
+        $id = $this->order();
+        Orders::transition($id, 'confirmed', 1);
+        Orders::transition($id, 'preparing', 2);
+        Orders::transition($id, 'cancelled', 3, 'Khách không nhận');
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 3]);
+        $this->assertDatabaseHas('cart', ['idbill' => $id, 'stock_reserved' => false]);
+    }
+
+    public function test_custom_read_only_permissions_block_writes_and_legacy_entry_points(): void
+    {
+        DB::table('taikhoan')->where('tendangnhap', 'bac11')->update(['role' => 'customer', 'operational_role' => 'content', 'operation_permissions' => json_encode(['products' => ['view'], 'categories' => ['view']])]);
+        $this->get('/quan-tri/products')->assertOk();
+        $this->post('/quan-tri/products/OPS-TEST/xoa')->assertForbidden();
+        $this->post('/formsanpham.php', [])->assertForbidden();
+        $this->post('/quan-tri/products/OPS-TEST/action', ['action' => 'duplicate'])->assertForbidden();
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'deleted_at' => null]);
+    }
+
+    public function test_scoped_promotion_and_selling_hours_are_enforced_server_side(): void
+    {
+        DB::table('shop_promotions')->insert(['code' => 'OTHER', 'type' => 'fixed', 'value' => 10, 'minimum' => 0, 'starts_at' => now()->subDay(), 'ends_at' => now()->addDay(), 'usage_limit' => 5, 'product_ids' => json_encode(['different-product'])]);
+        $this->post('/quan-tri/orders/new', $this->data() + ['request_key' => (string) Str::uuid(), 'quantities' => ['OPS-TEST' => 1], 'promotion_code' => 'OTHER'])->assertSessionHasErrors('order');
+        $this->travelTo(Carbon::parse('2026-12-23 04:00:00', 'Asia/Ho_Chi_Minh'));
+        DB::table('sanpham1')->where('masp', 'OPS-TEST')->update(['sell_from' => '07:00', 'sell_until' => '11:00']);
+        $this->post('/gio-hang', ['masp' => 'OPS-TEST', 'soluong' => 1])->assertSessionHasErrors('soluong');
+        $this->post('/quan-tri/orders/new', $this->data() + ['request_key' => (string) Str::uuid(), 'quantities' => ['OPS-TEST' => 1]])->assertSessionHasErrors('order');
+        $this->travelBack();
+    }
+
+    public function test_articles_have_drafts_publication_withdrawal_and_history(): void
+    {
+        $this->post('/quan-tri/content/save', ['action' => 'post_save', 'title' => 'Bài thử', 'body' => 'Nội dung thử', 'status' => 'draft'])->assertSessionHasNoErrors();
+        $id = DB::table('shop_posts')->max('id');
+        $this->get('/tin-tuc/'.$id)->assertNotFound();
+        $this->get('/quan-tri/content/posts/'.$id.'/preview')->assertOk()->assertSee('Nội dung thử');
+        $post = DB::table('shop_posts')->where('id', $id)->first();
+        $v = hash('sha256', $post->title."\0".$post->body."\0".$post->status);
+        $this->post('/quan-tri/content/save', ['action' => 'post_save', 'post_id' => $id, 'post_version' => $v, 'title' => 'Bài thử xuất bản', 'body' => 'Nội dung thử', 'status' => 'published'])->assertSessionHasNoErrors();
+        $this->get('/tin-tuc/'.$id)->assertOk();
+        $this->get('/tin-tuc')->assertSee('Bài thử xuất bản');
+        $post = DB::table('shop_posts')->where('id', $id)->first();
+        $v = hash('sha256', $post->title."\0".$post->body."\0".$post->status);
+        $this->post('/quan-tri/content/save', ['action' => 'post_save', 'post_id' => $id, 'post_version' => $v, 'title' => 'Bài thử xuất bản', 'body' => 'Nội dung thử', 'status' => 'withdrawn'])->assertSessionHasNoErrors();
+        $this->get('/tin-tuc/'.$id)->assertNotFound();
+        $this->assertSame(2, DB::table('shop_post_revisions')->where('post_id', $id)->count());
+    }
+
+    public function test_all_report_types_export_and_support_can_be_linked_and_restored(): void
+    {
+        foreach (array_keys(OperationsReport::TYPES) as $type) {
+            $this->get('/quan-tri/reports?range=all&type='.$type)->assertOk();
+            $this->get('/quan-tri/reports/export?range=all&type='.$type)->assertOk();
+        }
+        $id = $this->order();
+        $contact = DB::table('lienhe')->insertGetId(['hoten' => 'Test', 'sdt' => 900000000, 'email' => 'support@example.test', 'noidung' => 'Giúp tôi']);
+        $this->post('/quan-tri/contacts/'.$contact.'/action', ['action' => 'update', 'status' => 'trash', 'bill_id' => $id, 'customer_id' => 'bac11'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('lienhe', ['id' => $contact, 'status' => 'trash', 'bill_id' => $id]);
+        $this->post('/quan-tri/contacts/'.$contact.'/action', ['action' => 'update', 'status' => 'new'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('lienhe', ['id' => $contact, 'status' => 'new']);
+    }
+
+    public function test_catalog_bulk_duplicate_trash_restore_and_category_transfer_keep_order_history(): void
+    {
+        $id = $this->order();
+        $this->product('OPS-OTHER', null);
+        $this->post('/quan-tri/products/save', ['operation' => 'hide', 'ids' => ['OPS-TEST']])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'enable' => 0]);
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-OTHER', 'enable' => 1]);
+        $this->post('/quan-tri/products/OPS-TEST/action', ['action' => 'duplicate'])->assertSessionHasNoErrors();
+        $copy = DB::table('sanpham1')->where('masp', 'like', 'COPY-%')->first();
+        $this->assertNotNull($copy);
+        $this->assertSame(0, (int) $copy->enable);
+        $this->post('/quan-tri/products/OPS-TEST/xoa')->assertSessionHasNoErrors();
+        $this->assertNotNull(DB::table('sanpham1')->where('masp', 'OPS-TEST')->value('deleted_at'));
+        $this->post('/quan-tri/products/OPS-TEST/xoa', ['restore' => 1])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'deleted_at' => null]);
+        DB::table('sanpham_nhom')->insert(['id' => 998811, 'tennhom' => 'Nhóm chuyển thử']);
+        $this->post('/quan-tri/categories/3242/xoa', ['move_to' => 998811])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'nhom_id' => 998811]);
+        $this->assertDatabaseHas('cart', ['idbill' => $id, 'dongia' => 40, 'tensp' => 'Món kiểm thử vận hành']);
+    }
+
+    public function test_media_is_optimized_reusable_and_protected_while_in_use(): void
+    {
+        $filename = null;
+        try {
+            $image = UploadedFile::fake()->image('photo.png', 300, 200);
+            $this->post('/quan-tri/media/save', ['images' => [$image]])->assertSessionHasNoErrors();
+            $media = DB::table('shop_media')->orderByDesc('id')->first();
+            $filename = $media->filename;
+            $this->assertFileExists(public_path('upload/'.$filename));
+            $this->assertSame('webp', pathinfo($filename, PATHINFO_EXTENSION));
+            $data = ['masp' => 'OPS-LIBRARY', 'nhom_id' => 3242, 'tensp' => 'Ảnh thư viện', 'dongiacu' => 40, 'dongiamoi' => 40, 'enable' => 1, 'library_img1' => $filename];
+            $this->post('/quan-tri/products/them', $data)->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-LIBRARY', 'img1' => $filename]);
+            $this->post('/quan-tri/media/'.$media->id.'/action', ['action' => 'delete'])->assertSessionHasErrors('order');
+            $this->assertDatabaseHas('shop_media', ['id' => $media->id]);
+            $this->post('/quan-tri/media/save', ['images' => [UploadedFile::fake()->create('bad.html', 1, 'text/html')]])->assertSessionHasErrors('images.0');
+        } finally {
+            if ($filename) {
+                @unlink(public_path('upload/'.$filename));
+            }
+        }
+    }
+
+    public function test_owner_cannot_remove_last_owner_and_staff_permissions_revoke_sessions(): void
+    {
+        DB::table('taikhoan')->where('tendangnhap', '!=', 'bac11')->update(['role' => 'customer', 'operational_role' => null]);
+        $this->post('/quan-tri/staff/bac11/action', ['action' => 'permissions', 'operational_role' => 'kitchen', 'enable' => 1])->assertSessionHasErrors('order');
+        $this->assertDatabaseHas('taikhoan',['tendangnhap' => 'bac11', 'role' => 'admin', 'operational_role' => null]);
+        $version = Account::find('vuthibac')->session_version;
+        $this->post('/quan-tri/staff/vuthibac/action',['action' => 'permissions', 'operational_role' => 'kitchen', 'enable' => 1, 'custom_permissions' => 1, 'permissions' => ['kitchen' => ['view', 'write']]])->assertSessionHasNoErrors();
+        $this->assertSame($version + 1,Account::find('vuthibac')->session_version);
+        $this->withSession(['user' => 'vuthibac', 'auth_version' => $version])->get('/quan-tri/kitchen')->assertRedirect(route('login'));
+    }
+}

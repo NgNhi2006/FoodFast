@@ -10,12 +10,15 @@ class AuthController extends Controller
 {
     public function login()
     {
-        return view('auth.form', ['register' => false,'featuredMeal'=>\App\Models\Product::orderBy('masp')->first()]);
+        return response()->view('auth.form', ['register' => false, 'pending'=>null, 'showVerification'=>false])->header('Cache-Control', 'no-store');
     }
 
-    public function register()
+    public function register(Request $request)
     {
-        return view('auth.form', ['register' => true,'featuredMeal'=>\App\Models\Product::orderBy('masp')->first()]);
+        $pending=RegistrationVerificationController::pendingState($request);
+        $detailErrors=$request->session()->get('errors')?->hasAny(['tendangnhap','matkhau','matkhau_confirmation','hoten','email']);
+        return response()->view('auth.form', ['register' => true, 'pending'=>$pending, 'showVerification'=>$pending&&!$request->boolean('edit')&&!$detailErrors])
+            ->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer');
     }
 
     public function authenticate(Request $request)
@@ -68,12 +71,17 @@ class AuthController extends Controller
                 RegistrationVerificationController::sendCode(trim($data['email']),$code);
             });
         } catch (\Throwable $e) {
+            if ($request->expectsJson()) return response()->json(['message'=>'Chưa gửi được email xác nhận. Vui lòng kiểm tra địa chỉ và thử lại sau.','errors'=>['email'=>['Chưa gửi được email xác nhận. Vui lòng kiểm tra địa chỉ và thử lại sau.']]],503);
             return back()->withErrors(['email'=>'Chưa gửi được email xác nhận. Vui lòng kiểm tra địa chỉ và thử lại sau.'])->withInput($request->only('tendangnhap','hoten','email'));
         }
         $previous=$request->session()->get('registration_pending');
         if ($previous) \Illuminate\Support\Facades\DB::table('registration_verifications')->where('id',$previous)->delete();
         $request->session()->put('registration_pending',$id);
-        return redirect()->route('register.verify')->with('success','Đã gửi mã xác nhận. Kiểm tra hộp thư đến và thư rác.');
+        if ($request->expectsJson()) {
+            $state=RegistrationVerificationController::pendingState($request);
+            return response()->json(['sent'=>true,'maskedEmail'=>$state['maskedEmail'],'retryAfter'=>$state['retryAfter']])->header('Cache-Control','no-store');
+        }
+        return redirect()->route('register')->with('success','Đã gửi mã xác nhận. Kiểm tra hộp thư đến và thư rác.');
     }
 
     public function logout(Request $request)

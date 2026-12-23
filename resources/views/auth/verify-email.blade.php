@@ -1,5 +1,5 @@
 @extends('layouts.store')
-@section('title','Xác nhận email · Bếp Ấm')
+@section('title','Xác nhận email · Bếp Sớm')
 @section('content')
 <section class="container page-section narrow"><div class="form-panel">
 <h1>Xác nhận email</h1>

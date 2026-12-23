@@ -2,6 +2,15 @@
 return [
     'required'=>'Vui lòng nhập :attribute.',
     'confirmed'=>'Nhập lại mật khẩu chưa khớp.',
+    'required_with'=>'Vui lòng nhập :attribute cùng trường :values.',
+    'required_if'=>'Vui lòng nhập :attribute khi chọn :value.',
+    'required_without'=>'Vui lòng cung cấp :attribute hoặc chọn từ thư viện.',
+    'different'=>':attribute phải khác :other.',
+    'in'=>'Lựa chọn :attribute không hợp lệ.',
+    'array'=>':attribute phải là danh sách hợp lệ.',
+    'date_format'=>':attribute cần đúng định dạng :format.',
+    'after'=>':attribute cần sau :date.',
+    'after_or_equal'=>':attribute không được trước :date.',
     'digits'=>':attribute phải có đúng :digits chữ số.',
     'size'=>['string'=>':attribute không hợp lệ.'],
     'string'=>':attribute phải là văn bản.',
@@ -14,5 +23,5 @@ return [
     'digits_between'=>':attribute phải có từ :min đến :max chữ số.',
     'min'=>['string'=>':attribute cần ít nhất :min ký tự.','numeric'=>':attribute phải từ :min trở lên.','file'=>':attribute phải từ :min KB trở lên.'],
     'max'=>['string'=>':attribute tối đa :max ký tự.','numeric'=>':attribute tối đa :max.','file'=>':attribute tối đa :max KB.'],
-    'attributes'=>['current_password'=>'mật khẩu hiện tại','matkhau_confirmation'=>'mật khẩu nhập lại','code'=>'mã xác thực','token'=>'liên kết khôi phục','tendangnhap'=>'tên đăng nhập','matkhau'=>'mật khẩu','hoten'=>'họ và tên','email'=>'email','sdt'=>'số điện thoại','dienthoai'=>'số điện thoại','diachi'=>'địa chỉ nhận hàng','noidung'=>'nội dung','soluong'=>'số lượng','masp'=>'mã sản phẩm','nhom_id'=>'nhóm sản phẩm','tensp'=>'tên sản phẩm','dongiacu'=>'giá cũ','dongiamoi'=>'giá mới','id'=>'mã nhóm','tennhom'=>'tên nhóm','img1'=>'ảnh 1','img2'=>'ảnh 2','img3'=>'ảnh 3','img4'=>'ảnh 4'],
+    'attributes'=>['name'=>'họ tên','tel'=>'điện thoại','address'=>'địa chỉ','internal_note'=>'ghi chú nội bộ','assigned_to'=>'nhân viên phụ trách','amount'=>'số tiền','reference'=>'tham chiếu','note'=>'ghi chú','reason'=>'lý do','version'=>'phiên bản đơn','request_key'=>'mã yêu cầu','delta'=>'số lượng điều chỉnh','low_stock'=>'ngưỡng cảnh báo','mode'=>'cách quản lý số lượng','version_stock'=>'số dư đang xem','unit'=>'đơn vị bán','sort_order'=>'thứ tự hiển thị','sell_from'=>'giờ bắt đầu bán món','sell_until'=>'giờ ngừng bán món','minimum'=>'đơn tối thiểu','maximum'=>'giảm tối đa','starts_at'=>'thời gian bắt đầu','ends_at'=>'thời gian kết thúc','usage_limit'=>'giới hạn lượt dùng','opens'=>'giờ mở nhận đơn','closes'=>'giờ ngừng nhận đơn','delivery_fee'=>'phí giao','preparation_minutes'=>'thời gian chuẩn bị','holidays'=>'ngày nghỉ','service_area'=>'khu vực phục vụ','move_to'=>'danh mục nhận món','ids'=>'các món đã chọn','quantities'=>'món và số lượng','title'=>'tiêu đề bài viết','body'=>'nội dung bài viết','status'=>'trạng thái','password'=>'mật khẩu tạm','password_confirmation'=>'mật khẩu tạm nhập lại','username'=>'tên đăng nhập','operational_role'=>'vai trò nhân viên','from'=>'ngày bắt đầu','to'=>'ngày kết thúc','hero_title'=>'câu chính banner','hero_lead'=>'lời dẫn banner','button_url'=>'liên kết nút','images'=>'ảnh tải lên','type'=>'loại báo cáo / ưu đãi','current_password'=>'mật khẩu hiện tại','matkhau_confirmation'=>'mật khẩu nhập lại','code'=>'mã xác thực','token'=>'liên kết khôi phục','tendangnhap'=>'tên đăng nhập','matkhau'=>'mật khẩu','hoten'=>'họ và tên','email'=>'email','sdt'=>'số điện thoại','dienthoai'=>'số điện thoại','diachi'=>'địa chỉ nhận hàng','noidung'=>'nội dung','soluong'=>'số lượng','masp'=>'mã sản phẩm','nhom_id'=>'nhóm sản phẩm','tensp'=>'tên sản phẩm','dongiacu'=>'giá cũ','dongiamoi'=>'giá mới','id'=>'mã nhóm','tennhom'=>'tên nhóm','img1'=>'ảnh 1','img2'=>'ảnh 2','img3'=>'ảnh 3','img4'=>'ảnh 4'],
 ];

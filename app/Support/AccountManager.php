@@ -10,10 +10,10 @@ class AccountManager
     {
         return DB::transaction(function () use ($username,$data,$delete) {
             // Every account-management mutation takes the same ordered admin locks.
-            $admins=Account::where('role','admin')->orderBy('tendangnhap')->lockForUpdate()->get();
+            $admins=Account::where(fn($q)=>$q->where('role','admin')->orWhere('operational_role','owner'))->orderBy('tendangnhap')->lockForUpdate()->get();
             $account=Account::whereKey($username)->lockForUpdate()->firstOrFail();
             $disables=$delete || (array_key_exists('enable',$data) && !(bool)$data['enable']);
-            if ($account->isAdmin() && $account->isEnabled() && $disables && $admins->where('enable',1)->count()<=1) {
+            if (OperationsAccess::role($account)==='owner' && $account->isEnabled() && $disables && $admins->filter(fn($a)=>$a->isEnabled() && OperationsAccess::role($a)==='owner')->count()<=1) {
                 throw ValidationException::withMessages(['enable'=>'Không thể khóa hoặc xóa quản trị viên đang hoạt động cuối cùng.']);
             }
             if ($delete) {

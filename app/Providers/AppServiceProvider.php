@@ -37,8 +37,17 @@ class AppServiceProvider extends ServiceProvider
             throw new \RuntimeException('FoodFast V2 database server must use this project storage/app/mysql directory.');
         }
         View::composer('*', function ($view) {
-            $view->with('categories', app('foodfast.categories'));
+            $allCategories=app('foodfast.categories');
+            $admin=request()->is('quan-tri','quan-tri/*') || in_array(request()->path(),\App\Http\Middleware\ProtectAdminPaths::LEGACY,true);
+            $view->with('categories', $admin ? $allCategories : $allCategories->where('visible',true)->sortBy('sort_order'));
             $view->with('currentAccount', request()->hasSession() && session('user') ? \App\Models\Account::find(session('user')) : null);
+            // Partials share the request's values; avoid two extra queries for every card/icon.
+            $contentKey=request()->attributes->get('content_preview')?'content_draft':'content';
+            foreach(['shopContent'=>$contentKey,'shopOperations'=>'operations'] as $variable=>$key) {
+                $cacheKey='shop_view_'.$key;
+                if(!request()->attributes->has($cacheKey)) request()->attributes->set($cacheKey,\App\Support\ShopSettings::get($key));
+                $view->with($variable,request()->attributes->get($cacheKey));
+            }
         });
     }
 }

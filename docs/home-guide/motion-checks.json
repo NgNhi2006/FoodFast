@@ -1,0 +1,24 @@
+[
+  {
+    "width": 1440,
+    "opening": 313.984,
+    "expanded": 329.422,
+    "closing": 80.1875,
+    "collapsed": 0,
+    "rapidToggle": "passed",
+    "exclusiveOpening": "passed",
+    "keyboard": "passed",
+    "reducedMotion": "passed"
+  },
+  {
+    "width": 390,
+    "opening": 502.266,
+    "expanded": 543.203,
+    "closing": 161.969,
+    "collapsed": 0,
+    "rapidToggle": "passed",
+    "exclusiveOpening": "passed",
+    "keyboard": "passed",
+    "reducedMotion": "passed"
+  }
+]

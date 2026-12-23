@@ -36,7 +36,7 @@ Component Blade tự tải entry Vite `resources/js/threeui.js` và CSS của th
 
 ## Banner trang chủ
 
-Banner hiện hiển thị lại ảnh bàn bánh và cà phê của Bếp Ấm, kèm nhãn “Ảnh minh họa”. Đã bỏ vùng demo khối trừu tượng và ba nút chọn mẫu vì không phù hợp với cửa hàng bánh.
+Banner hiện hiển thị lại ảnh bàn bánh và cà phê của Bếp Sớm, kèm nhãn “Ảnh minh họa”. Đã bỏ vùng demo khối trừu tượng và ba nút chọn mẫu vì không phù hợp với cửa hàng bánh.
 
 Hiệu ứng hiện tại nằm trực tiếp trên ảnh: một vùng gợn nhỏ đi theo con trỏ chuột. Đây là shader ảnh **tự viết bằng Three.js**, lấy cảm hứng từ cách trình bày ảnh tương tác, không phải component đóng gói của ThreeUI. Mã ở `resources/js/bakery-hero.js`. Thư viện ThreeUI vẫn được cài để có thể dùng ở các vị trí phù hợp sau này; trang chủ không tải entry `threeui.js` hoặc CSS của thư viện.
 

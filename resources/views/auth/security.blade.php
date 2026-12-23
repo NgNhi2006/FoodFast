@@ -1,5 +1,5 @@
 @extends('layouts.store')
-@section('title','Bảo mật tài khoản · Bếp Ấm')
+@section('title','Bảo mật tài khoản · Bếp Sớm')
 @section('content')
 <section class="container page-section narrow"><div class="page-heading"><div><h1>Bảo mật tài khoản</h1><p>Tài khoản {{ $account->tendangnhap }}. Giữ mật khẩu và mã xác thực cho riêng bạn.</p></div></div>
 @if($account->password_change_required)<div class="notice error" role="alert">Mật khẩu hiện tại chưa đáp ứng yêu cầu mới. Hãy đổi mật khẩu trước khi tiếp tục sử dụng tài khoản.</div>@endif

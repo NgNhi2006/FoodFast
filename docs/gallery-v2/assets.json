@@ -1,0 +1,54 @@
+[
+  {
+    "group": 0,
+    "source": "exec-ade3caf5-b2f1-445c-94e2-a8a422a26d51.png",
+    "source_sha256": "e3ba8914b3024ec88996467b5b16a3efbd89471e85545ad106f3ef8883d766d6",
+    "size": [
+      1254,
+      1254
+    ],
+    "frame_size": [
+      625,
+      625
+    ]
+  },
+  {
+    "group": 1,
+    "source": "exec-d71600c6-97b6-49ff-acd0-3c7961100030.png",
+    "source_sha256": "e769a5fc0a7b6089ebff3cb92b028ff68361c4703f1e54d1a19444466a280946",
+    "size": [
+      1254,
+      1254
+    ],
+    "frame_size": [
+      625,
+      625
+    ]
+  },
+  {
+    "group": 2,
+    "source": "exec-0a2d80c6-f5a8-495c-a50f-b49b94f3a87d.png",
+    "source_sha256": "5b5b7e8f4701ef7d28e9c8d9149213647a851422e0287fec9a52b8e1c3e802e0",
+    "size": [
+      1254,
+      1254
+    ],
+    "frame_size": [
+      625,
+      625
+    ]
+  },
+  {
+    "group": 3,
+    "source": "exec-9e8e01f1-dd16-45cd-97f1-dc0c9ce00030.png",
+    "source_sha256": "59b2cc9c8633e73b72b3bacbfaafc0ab2c2a1b920e8483713061f3350cddea66",
+    "size": [
+      1254,
+      1254
+    ],
+    "frame_size": [
+      625,
+      625
+    ]
+  }
+]

@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="D:\Website\FoodFastV2\phpunit.xml" tests="37" assertions="322" errors="0" failures="1" skipped="0" time="8.783833">
+    <testsuite name="Feature" tests="37" assertions="322" errors="0" failures="1" skipped="0" time="8.783833">
+      <testsuite name="Tests\Feature\BrandHomepageTest" file="D:\Website\FoodFastV2\tests\Feature\BrandHomepageTest.php" tests="3" assertions="18" errors="0" failures="1" skipped="0" time="0.872690">
+        <testcase name="test_home_introduces_foodfast_with_new_identity_and_limited_product_selection" file="D:\Website\FoodFastV2\tests\Feature\BrandHomepageTest.php" line="6" class="Tests\Feature\BrandHomepageTest" classname="Tests.Feature.BrandHomepageTest" assertions="2" time="0.805778">
+          <failure type="PHPUnit\Framework\ExpectationFailedException">Tests\Feature\BrandHomepageTest::test_home_introduces_foodfast_with_new_identity_and_limited_product_selection&#13;
+Failed asserting that '&lt;!doctype html&gt;\r\n
+&lt;html lang="vi"&gt;\r\n
+&lt;head&gt;\r\n
+&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;\r\n
+&lt;meta name="csrf-token" content="F8ERYAg81DGQFmC3U8puZgGBcFpNjkMPIRU2nKLm"&gt;\r\n
+&lt;title&gt;Bếp Sớm · Hương bánh, chút bình yên&lt;/title&gt;\r\n
+&lt;meta name="description" content="Khám phá thực đơn Bếp Sớm, chọn món yêu thích và đặt hàng."&gt;\r\n
+&lt;link rel="icon" href="http://127.0.0.1:8013/brand/favicon-bep-som.svg" type="image/svg+xml"&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/font.css?v=1797989782"&gt;&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/app.css"&gt;\r\n
+&lt;script defer src="http://127.0.0.1:8013/js/app.js"&gt;&lt;/script&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/refinement.css"&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/warm-menu.css"&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/brand-story.css"&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/product-gallery.css?v=1797985571"&gt;\r\n
+&lt;script defer src="http://127.0.0.1:8013/js/product-gallery.js?v=1797985549"&gt;&lt;/script&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/add-to-cart.css?v=1797986824"&gt;\r\n
+&lt;script defer src="http://127.0.0.1:8013/js/add-to-cart.js?v=1797986900"&gt;&lt;/script&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/typography.css?v=1797989290"&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/home-contact.css?v=1797993358"&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/home-hero.css?v=1797992960"&gt;\r\n
+&lt;link rel="stylesheet" href="http://127.0.0.1:8013/css/home-guide.css?v=1797993672"&gt;\r\n
+&lt;/head&gt;\r\n
+&lt;body&gt;\r\n
+&lt;a class="skip-link" href="#main"&gt;Đến nội dung chính&lt;/a&gt;\r\n
+&lt;header class="site-header"&gt;\r\n
+&lt;div class="container header-inner"&gt;\r\n
+&lt;a class="brand brand-lockup" href="http://127.0.0.1:8013" aria-label="Bếp Sớm, trang chủ"&gt;&lt;img class="brand-logo" src="http://127.0.0.1:8013/brand/bep-som-logo.svg" alt="Bếp Sớm" width="1181" height="973"&gt;\r\n
+&lt;/a&gt;\r\n
+&lt;button class="icon-button menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 6h16M4 12h16M4 18h16"/&gt;&lt;/svg&gt;\r\n
+&lt;/button&gt;\r\n
+&lt;nav class="main-nav" id="main-nav" aria-label="Điều hướng chính"&gt;\r\n
+&lt;a class="active" href="http://127.0.0.1:8013"&gt;Trang chủ&lt;/a&gt;\r\n
+&lt;details class="menu-categories"&gt;&lt;summary class=""&gt;Thực đơn&lt;/summary&gt;&lt;div&gt;&lt;a href="http://127.0.0.1:8013/thuc-don"&gt;Tất cả món&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/thuc-don?nhom_id=3242"&gt;Hamberger&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/thuc-don?nhom_id=6534"&gt;Nem Chua Rán&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/thuc-don?nhom_id=32424"&gt;Gà Rán&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/thuc-don?nhom_id=235345"&gt;Mì cay&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/thuc-don?nhom_id=876854"&gt;Bánh mì&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/thuc-don?nhom_id=4364536"&gt;Xúc xích&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/thuc-don?nhom_id=5346346"&gt;Tobokki&lt;/a&gt;&lt;/div&gt;&lt;/details&gt;\r\n
+&lt;a class="" href="http://127.0.0.1:8013/gioi-thieu"&gt;Giới thiệu&lt;/a&gt;\r\n
+&lt;a class="" href="http://127.0.0.1:8013/tin-tuc"&gt;Tin tức&lt;/a&gt;\r\n
+&lt;a class="" href="http://127.0.0.1:8013/lien-he"&gt;Liên hệ&lt;/a&gt;\r\n
+&lt;/nav&gt;\r\n
+&lt;div class="header-actions"&gt;\r\n
+&lt;a class="login-link" href="http://127.0.0.1:8013/dang-nhap"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;circle cx="12" cy="8" r="4"/&gt;&lt;path d="M4 21v-2a8 8 0 0 1 16 0v2"/&gt;&lt;/svg&gt;\r\n
+&lt;span&gt;Đăng nhập&lt;/span&gt;&lt;/a&gt;&lt;a class="cart-link" href="http://127.0.0.1:8013/gio-hang" aria-label="Giỏ hàng, 0 món"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M5 7h14l1 14H4L5 7Z"/&gt;&lt;path d="M8 7V6a4 4 0 0 1 8 0v1"/&gt;&lt;/svg&gt;\r\n
+&lt;span class="cart-count"&gt;0&lt;/span&gt;&lt;/a&gt;\r\n
+&lt;/div&gt;&lt;/div&gt;\r\n
+&lt;/header&gt;\r\n
+&lt;main id="main"&gt;\r\n
+&lt;section class="brand-hero brand-hero-five" aria-labelledby="brand-hero-title"&gt;\r\n
+&lt;div class="brand-hero-copy"&gt;\r\n
+&lt;h1 id="brand-hero-title" class="brand-hero-poem"&gt;&lt;span&gt;&lt;span&gt;Gói chút hương bánh&lt;/span&gt; &lt;span&gt;vào ngày mới,&lt;/span&gt;&lt;/span&gt; &lt;span&gt;&lt;span&gt;để những điều bình thường&lt;/span&gt; &lt;span&gt;cũng hóa thân quen.&lt;/span&gt;&lt;/span&gt;&lt;/h1&gt;\r\n
+&lt;p class="brand-hero-lead"&gt;Mùi cà phê giữ chân buổi sáng, hương bánh thơm níu lại chút bình yên.&lt;/p&gt;\r\n
+&lt;div class="brand-hero-actions"&gt;&lt;a class="button button-dark" href="http://127.0.0.1:8013/thuc-don"&gt;Khám phá thực đơn &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;a class="text-link" href="#foodfast-story"&gt;Câu chuyện Bếp Sớm &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;\r\n
+&lt;/div&gt;\r\n
+&lt;figure class="brand-hero-photo" data-bakery-hero&gt;\r\n
+&lt;img src="http://127.0.0.1:8013/brand/brand-hero.webp" alt="Bàn bánh và cà phê trong ánh sáng ấm" width="1672" height="941" fetchpriority="high" decoding="async"&gt;\r\n
+&lt;/figure&gt;\r\n
+&lt;/section&gt;\r\n
+&lt;link rel="modulepreload" as="script" href="http://127.0.0.1:8013/build/assets/bakery-hero-DfpdiWPu.js" /&gt;&lt;link rel="modulepreload" as="script" href="http://127.0.0.1:8013/build/assets/preload-helper-I4rgV-VL.js" /&gt;&lt;script type="module" src="http://127.0.0.1:8013/build/assets/bakery-hero-DfpdiWPu.js"&gt;&lt;/script&gt;&lt;section class="brand-intro container" id="foodfast-story" aria-labelledby="intro-title"&gt;&lt;h2 id="intro-title"&gt;Một thực đơn.&lt;br&gt;Nhiều khẩu vị.&lt;/h2&gt;&lt;div&gt;&lt;p&gt;Không phải lúc nào bạn cũng muốn cùng một món. Có hôm là bánh mì mặn, có hôm là một miếng bánh kem, có hôm chỉ cần một ly cà phê.&lt;/p&gt;&lt;p&gt;Bếp Sớm dành chỗ cho những lựa chọn ấy — để bạn khám phá từng loại món, xem rõ giá và chọn phần ăn theo ý mình.&lt;/p&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/gioi-thieu"&gt;Tìm hiểu về Bếp Sớm &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;/section&gt;\r\n
+&lt;section class="brand-categories container" aria-labelledby="categories-title"&gt;&lt;div class="section-heading"&gt;&lt;div&gt;&lt;h2 id="categories-title"&gt;Hôm nay, bạn thích gì?&lt;/h2&gt;&lt;p&gt;Khám phá thực đơn theo từng loại món.&lt;/p&gt;&lt;/div&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/thuc-don"&gt;Xem tất cả &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;div class="brand-category-grid"&gt;\r\n
+&lt;a class="brand-category" href="http://127.0.0.1:8013/thuc-don?nhom_id=3242"&gt;&lt;div class="brand-category-photo"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/3695432abd7b32d7dbf6cf359906475b092974fdc9f72869ee0c600be2da8258-720.webp" alt="" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/div&gt;&lt;h3&gt;Hamberger&lt;/h3&gt;&lt;span&gt;2 món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/span&gt;&lt;/a&gt; &lt;a class="brand-category" href="http://127.0.0.1:8013/thuc-don?nhom_id=6534"&gt;&lt;div class="brand-category-photo"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/b51251842ad4a6b258a2f921809a2519d6ab09fe69581c4f6d6cd5df28eb2201-720.webp" alt="" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/div&gt;&lt;h3&gt;Nem Chua Rán&lt;/h3&gt;&lt;span&gt;1 món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/span&gt;&lt;/a&gt; &lt;a class="brand-category" href="http://127.0.0.1:8013/thuc-don?nhom_id=32424"&gt;&lt;div class="brand-category-photo"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/4a061147869bde0fd78485b27c1becff71e522be9b4470aa77540bdfd1eddde6-720.webp" alt="" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/div&gt;&lt;h3&gt;Gà Rán&lt;/h3&gt;&lt;span&gt;2 món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/span&gt;&lt;/a&gt; &lt;a class="brand-category" href="http://127.0.0.1:8013/thuc-don?nhom_id=235345"&gt;&lt;div class="brand-category-photo"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/1765835e3acd862f844e96d2408a7fd8caaecc5eef2371a63a377dab49e77d3a-720.webp" alt="" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/div&gt;&lt;h3&gt;Mì cay&lt;/h3&gt;&lt;span&gt;2 món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/span&gt;&lt;/a&gt; &lt;a class="brand-category" href="http://127.0.0.1:8013/thuc-don?nhom_id=876854"&gt;&lt;div class="brand-category-photo"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/f44838f60d102f226ef07736cc96ebf046105ae54a984024c847c27f54d5c415-720.webp" alt="" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/div&gt;&lt;h3&gt;Bánh mì&lt;/h3&gt;&lt;span&gt;1 món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/span&gt;&lt;/a&gt; &lt;a class="brand-category" href="http://127.0.0.1:8013/thuc-don?nhom_id=4364536"&gt;&lt;div class="brand-category-photo"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/f6a8e240b30366215bca0128d8c4646f06ea93ec635f51bd932557bcf57faace-720.webp" alt="" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/div&gt;&lt;h3&gt;Xúc xích&lt;/h3&gt;&lt;span&gt;1 món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/span&gt;&lt;/a&gt; &lt;a class="brand-category" href="http://127.0.0.1:8013/thuc-don?nhom_id=5346346"&gt;&lt;div class="brand-category-photo"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/5f4f6a3d5ed0734d0a4a1ee44eedff0b1ce613fe3a22a7efa8b13869dd688229-720.webp" alt="" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/div&gt;&lt;h3&gt;Tobokki&lt;/h3&gt;&lt;span&gt;1 món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/span&gt;&lt;/a&gt; &lt;/div&gt;&lt;/section&gt;\r\n
+&lt;section class="brand-featured" aria-labelledby="featured-title"&gt;&lt;div class="container"&gt;&lt;div class="section-heading"&gt;&lt;div&gt;&lt;h2 id="featured-title"&gt;Một vài món để bắt đầu&lt;/h2&gt;&lt;p&gt;Từ lớp bánh bơ đến một ly matcha — bạn chọn món nào?&lt;/p&gt;&lt;/div&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/thuc-don"&gt;Khám phá thêm &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;div class="product-grid"&gt;&lt;article class="product-card"&gt;\r\n
+&lt;a class="product-photo" href="http://127.0.0.1:8013/mon/234345"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/4a061147869bde0fd78485b27c1becff71e522be9b4470aa77540bdfd1eddde6-360.webp" alt="Gà KFC sốt cay" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/a&gt;\r\n
+&lt;div class="product-info"&gt;\r\n
+&lt;a class="product-name" href="http://127.0.0.1:8013/mon/234345"&gt;Gà KFC sốt cay&lt;/a&gt;\r\n
+&lt;div class="product-bottom"&gt;&lt;div class="prices"&gt;&lt;strong&gt;31.000&lt;small&gt;đ&lt;/small&gt;&lt;/strong&gt;&lt;del&gt;34.000đ&lt;/del&gt;&lt;/div&gt;\r\n
+&lt;form method="post" action="http://127.0.0.1:8013/gio-hang" data-add-cart&gt;&lt;input type="hidden" name="_token" value="F8ERYAg81DGQFmC3U8puZgGBcFpNjkMPIRU2nKLm" autocomplete="off"&gt;&lt;input type="hidden" name="masp" value="234345"&gt;&lt;input type="hidden" name="soluong" value="1"&gt;&lt;button class="add-button" type="submit" aria-label="Thêm Gà KFC sốt cay vào giỏ hàng"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/button&gt;&lt;/form&gt;\r\n
+&lt;/div&gt;&lt;/div&gt;\r\n
+&lt;/article&gt;\r\n
+&lt;article class="product-card"&gt;\r\n
+&lt;a class="product-photo" href="http://127.0.0.1:8013/mon/23435345"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/962a88c46185201ffdc110762b112fdefcc7dd0b05345a8734f17caa6a72729d-360.webp" alt="Gà KFC phô mai" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/a&gt;\r\n
+&lt;div class="product-info"&gt;\r\n
+&lt;a class="product-name" href="http://127.0.0.1:8013/mon/23435345"&gt;Gà KFC phô mai&lt;/a&gt;\r\n
+&lt;div class="product-bottom"&gt;&lt;div class="prices"&gt;&lt;strong&gt;54.000&lt;small&gt;đ&lt;/small&gt;&lt;/strong&gt;&lt;del&gt;77.000đ&lt;/del&gt;&lt;/div&gt;\r\n
+&lt;form method="post" action="http://127.0.0.1:8013/gio-hang" data-add-cart&gt;&lt;input type="hidden" name="_token" value="F8ERYAg81DGQFmC3U8puZgGBcFpNjkMPIRU2nKLm" autocomplete="off"&gt;&lt;input type="hidden" name="masp" value="23435345"&gt;&lt;input type="hidden" name="soluong" value="1"&gt;&lt;button class="add-button" type="submit" aria-label="Thêm Gà KFC phô mai vào giỏ hàng"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/button&gt;&lt;/form&gt;\r\n
+&lt;/div&gt;&lt;/div&gt;\r\n
+&lt;/article&gt;\r\n
+&lt;article class="product-card"&gt;\r\n
+&lt;a class="product-photo" href="http://127.0.0.1:8013/mon/24235353"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/3695432abd7b32d7dbf6cf359906475b092974fdc9f72869ee0c600be2da8258-360.webp" alt="Hamberger bò" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/a&gt;\r\n
+&lt;div class="product-info"&gt;\r\n
+&lt;a class="product-name" href="http://127.0.0.1:8013/mon/24235353"&gt;Hamberger bò&lt;/a&gt;\r\n
+&lt;div class="product-bottom"&gt;&lt;div class="prices"&gt;&lt;strong&gt;38.000&lt;small&gt;đ&lt;/small&gt;&lt;/strong&gt;&lt;del&gt;44.000đ&lt;/del&gt;&lt;/div&gt;\r\n
+&lt;form method="post" action="http://127.0.0.1:8013/gio-hang" data-add-cart&gt;&lt;input type="hidden" name="_token" value="F8ERYAg81DGQFmC3U8puZgGBcFpNjkMPIRU2nKLm" autocomplete="off"&gt;&lt;input type="hidden" name="masp" value="24235353"&gt;&lt;input type="hidden" name="soluong" value="1"&gt;&lt;button class="add-button" type="submit" aria-label="Thêm Hamberger bò vào giỏ hàng"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/button&gt;&lt;/form&gt;\r\n
+&lt;/div&gt;&lt;/div&gt;\r\n
+&lt;/article&gt;\r\n
+&lt;article class="product-card"&gt;\r\n
+&lt;a class="product-photo" href="http://127.0.0.1:8013/mon/245"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/73d7d06dd93f2278a51c953a0d8623cee41f5eb860e8ab2891d63199ba814d56-360.webp" alt="Hamberger phô mai" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/a&gt;\r\n
+&lt;div class="product-info"&gt;\r\n
+&lt;a class="product-name" href="http://127.0.0.1:8013/mon/245"&gt;Hamberger phô mai&lt;/a&gt;\r\n
+&lt;div class="product-bottom"&gt;&lt;div class="prices"&gt;&lt;strong&gt;41.000&lt;small&gt;đ&lt;/small&gt;&lt;/strong&gt;&lt;del&gt;45.000đ&lt;/del&gt;&lt;/div&gt;\r\n
+&lt;form method="post" action="http://127.0.0.1:8013/gio-hang" data-add-cart&gt;&lt;input type="hidden" name="_token" value="F8ERYAg81DGQFmC3U8puZgGBcFpNjkMPIRU2nKLm" autocomplete="off"&gt;&lt;input type="hidden" name="masp" value="245"&gt;&lt;input type="hidden" name="soluong" value="1"&gt;&lt;button class="add-button" type="submit" aria-label="Thêm Hamberger phô mai vào giỏ hàng"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/button&gt;&lt;/form&gt;\r\n
+&lt;/div&gt;&lt;/div&gt;\r\n
+&lt;/article&gt;\r\n
+&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;\r\n
+&lt;section class="brand-pairing container" aria-labelledby="pairing-title"&gt;&lt;div class="brand-pairing-photo"&gt;&lt;span data-food-picture class="food-picture  " &gt;\r\n
+&lt;span class="food-tile-window"&gt;&lt;img  src="http://127.0.0.1:8013/food-images/f44838f60d102f226ef07736cc96ebf046105ae54a984024c847c27f54d5c415-720.webp" alt="Bánh mì thịt nướng" width="540" height="540"  loading="lazy" &gt;&lt;/span&gt;\r\n
+&lt;/span&gt;\r\n
+&lt;/div&gt;&lt;div class="brand-pairing-copy"&gt;&lt;h2 id="pairing-title"&gt;Một món bánh.&lt;br&gt;Thêm một ly bạn thích.&lt;/h2&gt;&lt;p&gt;Cà phê, latte, matcha hay trà đào: chọn thêm đồ uống để dùng cùng món ăn, hoặc dành riêng cho một khoảng nghỉ.&lt;/p&gt;&lt;a class="button button-dark" href="http://127.0.0.1:8013/thuc-don?nhom_id=91003"&gt;Xem đồ uống &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;/section&gt;&lt;div class="home-guide container"&gt;\r\n
+&lt;section class="brand-order" aria-labelledby="order-title"&gt;\r\n
+&lt;div class="guide-intro"&gt;&lt;h2 id="order-title"&gt;Đặt món,&lt;br&gt;&lt;em&gt;thật nhẹ nhàng.&lt;/em&gt;&lt;/h2&gt;&lt;p&gt;Chọn món bạn thích, kiểm tra giỏ hàng rồi gửi đơn đến Bếp Sớm.&lt;/p&gt;&lt;a class="button button-dark" href="http://127.0.0.1:8013/thuc-don"&gt;Chọn món ngay &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;\r\n
+&lt;ol class="guide-steps"&gt;\r\n
+&lt;li&gt;&lt;a href="http://127.0.0.1:8013/thuc-don"&gt;&lt;span class="guide-step-number" aria-hidden="true"&gt;01&lt;/span&gt;&lt;div&gt;&lt;h3&gt;Tìm món hợp gu&lt;/h3&gt;&lt;p&gt;Ghé thực đơn, xem ảnh và chọn món bạn thích.&lt;/p&gt;&lt;/div&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/li&gt;\r\n
+&lt;li&gt;&lt;a href="http://127.0.0.1:8013/gio-hang"&gt;&lt;span class="guide-step-number" aria-hidden="true"&gt;02&lt;/span&gt;&lt;div&gt;&lt;h3&gt;Xem lại giỏ hàng&lt;/h3&gt;&lt;p&gt;Chỉnh số lượng, kiểm tra món và tổng tiền trước khi đặt.&lt;/p&gt;&lt;/div&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/li&gt;\r\n
+&lt;li&gt;&lt;a href="http://127.0.0.1:8013/don-hang"&gt;&lt;span class="guide-step-number" aria-hidden="true"&gt;03&lt;/span&gt;&lt;div&gt;&lt;h3&gt;Đặt món &amp; theo dõi&lt;/h3&gt;&lt;p&gt;Điền thông tin nhận hàng. Xem lại đơn trong tài khoản của bạn.&lt;/p&gt;&lt;/div&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/li&gt;\r\n
+&lt;/ol&gt;\r\n
+&lt;/section&gt;\r\n
+&lt;section class="brand-faq" aria-labelledby="faq-title"&gt;\r\n
+&lt;div class="guide-faq-intro"&gt;&lt;h2 id="faq-title"&gt;Hỏi đáp về đặt hàng&lt;/h2&gt;&lt;p&gt;Chọn câu hỏi bên dưới để xem câu trả lời.&lt;/p&gt;&lt;/div&gt;\r\n
+&lt;div class="brand-faq-list"&gt;\r\n
+&lt;details name="home-order-faq"&gt;&lt;summary&gt;&lt;span&gt;Tôi đăng ký và đăng nhập như thế nào?&lt;/span&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/summary&gt;&lt;div class="guide-answer"&gt;&lt;p&gt;Bạn cần đăng nhập trước khi thêm món vào giỏ và đặt hàng.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Mở &lt;strong&gt;Đăng nhập&lt;/strong&gt; ở đầu trang. Nếu chưa có tài khoản, chọn tab &lt;strong&gt;Đăng ký&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;Điền tên đăng nhập, email, mật khẩu và nhập lại mật khẩu theo yêu cầu trên form, rồi bấm &lt;strong&gt;Gửi mã xác nhận&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;Mở email của Bếp Sớm, lấy mã xác nhận 6 chữ số và nhập ngay trong phần xác nhận trên trang đăng ký, rồi bấm &lt;strong&gt;Xác nhận và tạo tài khoản&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;Sau khi xác nhận thành công, đăng nhập bằng tên đăng nhập và mật khẩu để tiếp tục chọn món.&lt;/li&gt;&lt;/ol&gt;&lt;p class="guide-answer-note"&gt;Chưa thấy email? Kiểm tra thư rác và địa chỉ email đã nhập. Khi nút Gửi lại mã hết thời gian chờ, bạn có thể yêu cầu mã mới.&lt;/p&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/dang-ky"&gt;Mở trang đăng ký &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;/details&gt;\r\n
+&lt;details name="home-order-faq"&gt;&lt;summary&gt;&lt;span&gt;Làm sao để chọn món và gửi đơn hàng?&lt;/span&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/summary&gt;&lt;div class="guide-answer"&gt;&lt;ol&gt;&lt;li&gt;Đăng nhập, vào &lt;strong&gt;Thực đơn&lt;/strong&gt; và chọn loại món bạn muốn xem.&lt;/li&gt;&lt;li&gt;Bấm vào món để xem ảnh, mô tả và giá. Chọn số lượng rồi bấm &lt;strong&gt;Thêm vào giỏ hàng&lt;/strong&gt;. Bạn có thể tiếp tục chọn món khác.&lt;/li&gt;&lt;li&gt;Bấm biểu tượng túi hàng ở đầu trang để mở giỏ. Kiểm tra món, số lượng và &lt;strong&gt;Tổng đơn hàng&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;Trong phần &lt;strong&gt;Thông tin nhận hàng&lt;/strong&gt;, điền họ tên, số điện thoại, địa chỉ và email của người nhận.&lt;/li&gt;&lt;li&gt;Kiểm tra lại thông tin rồi bấm &lt;strong&gt;Đặt hàng&lt;/strong&gt;. Khi thành công, website chuyển sang trang Đơn hàng và hiển thị mã đơn của bạn.&lt;/li&gt;&lt;/ol&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/thuc-don"&gt;Bắt đầu chọn món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;/details&gt;\r\n
+&lt;details name="home-order-faq"&gt;&lt;summary&gt;&lt;span&gt;Tôi muốn đổi số lượng hoặc bỏ món thì làm thế nào?&lt;/span&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/summary&gt;&lt;div class="guide-answer"&gt;&lt;ol&gt;&lt;li&gt;Mở giỏ bằng biểu tượng túi hàng ở đầu trang.&lt;/li&gt;&lt;li&gt;Dùng nút &lt;strong&gt;+&lt;/strong&gt;, &lt;strong&gt;−&lt;/strong&gt; hoặc nhập số lượng ở từng món. Chờ thông báo &lt;strong&gt;Đã cập nhật số lượng&lt;/strong&gt; và kiểm tra lại tổng tiền. Nếu báo chưa lưu được, bấm &lt;strong&gt;Thử lại&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;Muốn xóa một món, bấm &lt;strong&gt;Bỏ món&lt;/strong&gt; dưới tên món. Muốn bỏ tất cả, bấm &lt;strong&gt;Xóa giỏ hàng&lt;/strong&gt; rồi xác nhận.&lt;/li&gt;&lt;/ol&gt;&lt;p class="guide-answer-note"&gt;Các thao tác này áp dụng trước khi gửi đơn. Nếu đã đặt hàng, xem hướng dẫn hủy đơn bên dưới.&lt;/p&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/gio-hang"&gt;Mở giỏ hàng &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;/details&gt;\r\n
+&lt;details name="home-order-faq"&gt;&lt;summary&gt;&lt;span&gt;Tôi thanh toán bằng cách nào, vào lúc nào?&lt;/span&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/summary&gt;&lt;div class="guide-answer"&gt;&lt;ol&gt;&lt;li&gt;Website hiện dùng hình thức &lt;strong&gt;Thanh toán khi nhận hàng&lt;/strong&gt;, hiển thị trong giỏ hàng.&lt;/li&gt;&lt;li&gt;Trước khi bấm &lt;strong&gt;Đặt hàng&lt;/strong&gt;, kiểm tra số tiền tại dòng &lt;strong&gt;Tổng đơn hàng&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;Bạn thanh toán khi nhận được món. Website không yêu cầu nhập thông tin thẻ hay chuyển khoản để gửi đơn.&lt;/li&gt;&lt;/ol&gt;&lt;/div&gt;&lt;/details&gt;\r\n
+&lt;details name="home-order-faq"&gt;&lt;summary&gt;&lt;span&gt;Sau khi đặt, tôi xem lại đơn hàng ở đâu?&lt;/span&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/summary&gt;&lt;div class="guide-answer"&gt;&lt;ol&gt;&lt;li&gt;Đăng nhập bằng tài khoản đã dùng để đặt món.&lt;/li&gt;&lt;li&gt;Mở mục &lt;strong&gt;Đơn hàng&lt;/strong&gt; trên thanh điều hướng. Trên điện thoại, bấm nút menu để tìm mục này.&lt;/li&gt;&lt;li&gt;Tìm theo mã &lt;strong&gt;Đơn hàng #…&lt;/strong&gt;. Trong mỗi đơn, bạn có thể xem món, số lượng, tổng tiền và thông tin người nhận.&lt;/li&gt;&lt;/ol&gt;&lt;p class="guide-answer-note"&gt;Nếu cần trao đổi về đơn, bấm Liên hệ người bán ở cuối đơn và ghi rõ mã đơn trong lời nhắn.&lt;/p&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/don-hang"&gt;Xem đơn hàng của tôi &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;/details&gt;\r\n
+&lt;details name="home-order-faq"&gt;&lt;summary&gt;&lt;span&gt;Tôi cần hủy đơn đã đặt thì làm thế nào?&lt;/span&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M12 5v14M5 12h14"/&gt;&lt;/svg&gt;\r\n
+&lt;/summary&gt;&lt;div class="guide-answer"&gt;&lt;ol&gt;&lt;li&gt;Đăng nhập, mở &lt;strong&gt;Đơn hàng&lt;/strong&gt; và tìm đúng mã đơn muốn hủy.&lt;/li&gt;&lt;li&gt;Kiểm tra lại món và thông tin người nhận để tránh chọn nhầm đơn.&lt;/li&gt;&lt;li&gt;Bấm &lt;strong&gt;Hủy đơn hàng&lt;/strong&gt; ở cuối đơn, rồi xác nhận trong hộp thoại. Chỉ xác nhận khi bạn chắc chắn muốn hủy.&lt;/li&gt;&lt;li&gt;Chỉ đơn chờ xác nhận mới tự hủy được. Sau khi hủy, đơn vẫn hiển thị với trạng thái Đã hủy để bạn xem lại. Nếu muốn đặt lại, bạn cần chọn món và gửi đơn mới.&lt;/li&gt;&lt;/ol&gt;&lt;p class="guide-answer-note"&gt;Nếu chỉ muốn trao đổi hoặc sửa thông tin đơn, chọn Liên hệ người bán và gửi kèm mã đơn.&lt;/p&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/don-hang"&gt;Mở đơn hàng để kiểm tra &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;/details&gt;\r\n
+&lt;/div&gt;\r\n
+&lt;div class="guide-faq-support"&gt;&lt;p&gt;Chưa tìm được câu trả lời bạn cần?&lt;/p&gt;&lt;a class="text-link" href="http://127.0.0.1:8013/lien-he"&gt;Liên hệ Bếp Sớm &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;\r\n
+&lt;/section&gt;\r\n
+&lt;/div&gt;\r\n
+&lt;section class="brand-contact" aria-labelledby="contact-invite-title"&gt;&lt;div class="container brand-contact-box"&gt;&lt;div class="brand-contact-image"&gt;&lt;img src="http://127.0.0.1:8013/brand/brand-hero.webp" alt="Một góc bánh và cà phê của Bếp Sớm" width="700" height="500" loading="lazy"&gt;&lt;/div&gt;&lt;div class="brand-contact-copy"&gt;&lt;h2 id="contact-invite-title"&gt;Vẫn đang phân vân?&lt;br&gt;&lt;em&gt;Nhắn Bếp Sớm nhé.&lt;/em&gt;&lt;/h2&gt;&lt;p&gt;Bạn thích vị mặn hay ngọt? Cùng Bếp Sớm tìm món hợp gu.&lt;/p&gt;&lt;a class="button button-dark" href="http://127.0.0.1:8013/lien-he"&gt;Gửi lời nhắn &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;\r\n
+&lt;/main&gt;\r\n
+&lt;div class="cart-notice" data-cart-notice data-cart-url="http://127.0.0.1:8013/gio-hang" data-login-url="http://127.0.0.1:8013/dang-nhap" role="region" aria-label="Thông báo giỏ hàng" hidden&gt;\r\n
+&lt;span class="cart-notice-icon" aria-hidden="true"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M5 7h14l1 14H4L5 7Z"/&gt;&lt;path d="M8 7V6a4 4 0 0 1 8 0v1"/&gt;&lt;/svg&gt;\r\n
+&lt;/span&gt;&lt;div class="cart-notice-copy"&gt;&lt;strong data-cart-notice-title&gt;&lt;/strong&gt;&lt;p data-cart-notice-message role="status" aria-live="polite" aria-atomic="true"&gt;&lt;/p&gt;&lt;a data-cart-notice-link href="http://127.0.0.1:8013/gio-hang"&gt;Xem giỏ hàng &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;&lt;button type="button" data-cart-notice-close aria-label="Đóng thông báo"&gt;&lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="m6 6 12 12M6 18 18 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/button&gt;\r\n
+&lt;/div&gt;\r\n
+&lt;footer class="site-footer"&gt;\r\n
+&lt;div class="container footer-main"&gt;\r\n
+&lt;div&gt;&lt;a class="brand brand-lockup footer-brand" href="http://127.0.0.1:8013" aria-label="Bếp Sớm, trang chủ"&gt;&lt;img class="brand-logo" src="http://127.0.0.1:8013/brand/bep-som-logo.svg" alt="Bếp Sớm" width="1181" height="973"&gt;\r\n
+&lt;/a&gt;&lt;p&gt; Chọn món bạn thích. &lt;br&gt;Đặt hàng theo cách của bạn.&lt;/p&gt;&lt;/div&gt;\r\n
+&lt;div&gt;&lt;h2&gt;Khám phá&lt;/h2&gt;&lt;a href="http://127.0.0.1:8013/thuc-don"&gt;Thực đơn&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/tin-tuc"&gt;Tin tức&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/gioi-thieu"&gt;Giới thiệu&lt;/a&gt;&lt;/div&gt;\r\n
+&lt;div&gt;&lt;h2&gt;Tài khoản&lt;/h2&gt;&lt;a href="http://127.0.0.1:8013/don-hang"&gt;Đơn hàng của tôi&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/gio-hang"&gt;Giỏ hàng&lt;/a&gt;&lt;a href="http://127.0.0.1:8013/lien-he"&gt;Liên hệ cửa hàng&lt;/a&gt;&lt;/div&gt;\r\n
+&lt;div class="footer-action"&gt;&lt;h2&gt;Hôm nay ăn gì?&lt;/h2&gt;&lt;p&gt;Thực đơn Bếp Sớm đang chờ bạn.&lt;/p&gt;&lt;a class="button button-light" href="http://127.0.0.1:8013/thuc-don"&gt;Chọn món &lt;svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"&gt;\r\n
+&lt;path d="M4 12h16m-6-6 6 6-6 6"/&gt;&lt;/svg&gt;\r\n
+&lt;/a&gt;&lt;/div&gt;\r\n
+&lt;/div&gt;\r\n
+&lt;div class="container footer-bottom"&gt;&lt;span&gt;© 2026 Bếp Sớm&lt;/span&gt;&lt;span&gt;Thực đơn · Giỏ hàng · Đặt hàng&lt;/span&gt;&lt;/div&gt;\r\n
+&lt;/footer&gt;\r\n
+&lt;/body&gt;&lt;/html&gt;\r\n
+' [UTF-8](length: 32030) contains "brand/mark.svg" [ASCII](length: 14).
+&#13;
+D:\Website\FoodFastV2\vendor\laravel\framework\src\Illuminate\Testing\TestResponseAssert.php:50
+D:\Website\FoodFastV2\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:726
+D:\Website\FoodFastV2\tests\Feature\BrandHomepageTest.php:8</failure>
+        </testcase>
+        <testcase name="test_extended_food_images_resolve_correct_sheet_and_frame" file="D:\Website\FoodFastV2\tests\Feature\BrandHomepageTest.php" line="10" class="Tests\Feature\BrandHomepageTest" classname="Tests.Feature.BrandHomepageTest" assertions="4" time="0.036639"/>
+        <testcase name="test_identity_assets_are_valid_and_menu_plan_has_balanced_real_types" file="D:\Website\FoodFastV2\tests\Feature\BrandHomepageTest.php" line="14" class="Tests\Feature\BrandHomepageTest" classname="Tests.Feature.BrandHomepageTest" assertions="12" time="0.030273"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\FootFastMigrationTest" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" tests="20" assertions="188" errors="0" failures="0" skipped="0" time="6.242844">
+        <testcase name="test_import_command_refuses_to_overwrite_existing_business_data" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="37" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="4" time="0.195500"/>
+        <testcase name="test_public_pages_and_legacy_urls_render" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="46" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="22" time="0.678986"/>
+        <testcase name="test_filters_and_search_use_the_existing_catalog" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="53" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="5" time="0.079417"/>
+        <testcase name="test_guests_must_sign_in_before_cart_and_management" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="61" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="11" time="0.042356"/>
+        <testcase name="test_legacy_password_still_logs_in_and_is_upgraded_only_in_v2" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="69" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="8" time="0.557732"/>
+        <testcase name="test_wrong_password_and_registration_validation" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="80" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="14" time="1.315565"/>
+        <testcase name="test_cart_merges_quantities_and_uses_server_price" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="90" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="10" time="0.082883"/>
+        <testcase name="test_legacy_cart_post_resolves_existing_product" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="99" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="5" time="0.022860"/>
+        <testcase name="test_invalid_quantity_is_rejected" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="105" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="5" time="0.049556"/>
+        <testcase name="test_checkout_preserves_legacy_price_units_and_order_ownership" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="111" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="19" time="0.061539"/>
+        <testcase name="test_another_customer_cannot_cancel_or_view_a_mapped_order" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="130" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="4" time="0.086093"/>
+        <testcase name="test_checkout_validation_does_not_create_partial_orders" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="140" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="7" time="0.060619"/>
+        <testcase name="test_contact_submission_validation_and_management" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="149" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="9" time="0.029142"/>
+        <testcase name="test_all_management_lists_and_forms_render" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="159" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="22" time="2.536741"/>
+        <testcase name="test_category_crud_preserves_all_fields" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="174" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="9" time="0.048986"/>
+        <testcase name="test_product_update_keeps_four_existing_photos_and_all_legacy_fields" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="184" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="7" time="0.026976"/>
+        <testcase name="test_product_create_four_uploads_and_delete" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="197" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="10" time="0.072090"/>
+        <testcase name="test_account_create_edit_password_and_delete" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="220" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="7" time="0.252445"/>
+        <testcase name="test_management_preserves_order_and_item_history" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="232" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="6" time="0.022772"/>
+        <testcase name="test_delete_links_do_not_mutate_on_get" file="D:\Website\FoodFastV2\tests\Feature\FootFastMigrationTest.php" line="244" class="Tests\Feature\FootFastMigrationTest" classname="Tests.Feature.FootFastMigrationTest" assertions="4" time="0.020586"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\MenuRevisionTest" file="D:\Website\FoodFastV2\tests\Feature\MenuRevisionTest.php" tests="3" assertions="14" errors="0" failures="0" skipped="0" time="0.096601">
+        <testcase name="test_category_counts_and_search_keep_query_conditions" file="D:\Website\FoodFastV2\tests\Feature\MenuRevisionTest.php" line="9" class="Tests\Feature\MenuRevisionTest" classname="Tests.Feature.MenuRevisionTest" assertions="6" time="0.059194"/>
+        <testcase name="test_missing_product_in_old_cart_cannot_create_a_new_order" file="D:\Website\FoodFastV2\tests\Feature\MenuRevisionTest.php" line="14" class="Tests\Feature\MenuRevisionTest" classname="Tests.Feature.MenuRevisionTest" assertions="5" time="0.022400"/>
+        <testcase name="test_morning_asset_frame_metadata_does_not_affect_existing_uploads" file="D:\Website\FoodFastV2\tests\Feature\MenuRevisionTest.php" line="20" class="Tests\Feature\MenuRevisionTest" classname="Tests.Feature.MenuRevisionTest" assertions="3" time="0.015007"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\ShopOperationsTest" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" tests="11" assertions="102" errors="0" failures="0" skipped="0" time="1.571698">
+        <testcase name="test_all_operational_screens_render_without_fake_data" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="38" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="22" time="0.555749"/>
+        <testcase name="test_duplicate_submission_is_one_order_and_reserves_stock_once" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="48" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="7" time="0.053504"/>
+        <testcase name="test_cancellation_preserves_snapshots_and_restores_stock_only_once" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="58" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="6" time="0.027314"/>
+        <testcase name="test_sold_out_order_rolls_back_and_keeps_cart" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="70" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="6" time="0.027291"/>
+        <testcase name="test_cash_is_independent_from_completion_and_refunds_are_bounded" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="79" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="10" time="0.090373"/>
+        <testcase name="test_customer_cannot_cancel_after_acceptance_and_stale_version_fails" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="92" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="6" time="0.090454"/>
+        <testcase name="test_kitchen_cannot_read_customer_data_money_or_mutate_outside_kitchen" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="100" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="14" time="0.159989"/>
+        <testcase name="test_settings_and_promotion_are_enforced_at_checkout" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="110" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="6" time="0.034939"/>
+        <testcase name="test_report_totals_and_csv_match_original_records" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="121" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="8" time="0.082402"/>
+        <testcase name="test_content_draft_is_not_public_until_publish_and_is_escaped" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="131" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="8" time="0.378232"/>
+        <testcase name="test_editing_items_keeps_old_price_and_updates_stock_atomically" file="D:\Website\FoodFastV2\tests\Feature\ShopOperationsTest.php" line="141" class="Tests\Feature\ShopOperationsTest" classname="Tests.Feature.ShopOperationsTest" assertions="9" time="0.071451"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

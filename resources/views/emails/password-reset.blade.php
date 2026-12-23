@@ -1,9 +1,9 @@
 @extends('emails.layout')
-@section('email-title','Đặt lại mật khẩu Bếp Ấm')
-@section('email-preheader','Bạn vừa yêu cầu đặt lại mật khẩu Bếp Ấm. Liên kết có hiệu lực 30 phút.')
+@section('email-title','Đặt lại mật khẩu Bếp Sớm')
+@section('email-preheader','Bạn vừa yêu cầu đặt lại mật khẩu Bếp Sớm. Liên kết có hiệu lực 30 phút.')
 @section('email-content')
 <h1 class="email-heading" style="margin:0 0 14px;color:#29211c;font-size:34px;line-height:40px;font-weight:700;letter-spacing:-1px;">Đặt lại<br>mật khẩu.</h1>
-<p style="margin:0 0 28px;color:#665e57;font-size:15px;line-height:25px;">Bạn vừa yêu cầu đổi mật khẩu Bếp Ấm. Nhấn nút bên dưới để chọn mật khẩu mới.</p>
+<p style="margin:0 0 28px;color:#665e57;font-size:15px;line-height:25px;">Bạn vừa yêu cầu đổi mật khẩu Bếp Sớm. Nhấn nút bên dưới để chọn mật khẩu mới.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td align="center" bgcolor="#a63c0b" style="background-color:#a63c0b;border-radius:8px;mso-padding-alt:18px 20px;">
 <a href="{{ $url }}" style="display:block;padding:18px 20px;color:#ffffff;font-size:16px;line-height:24px;font-weight:700;text-align:center;text-decoration:none;border-radius:8px;">Đặt lại mật khẩu</a>

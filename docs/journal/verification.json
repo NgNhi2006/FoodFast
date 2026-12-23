@@ -1,0 +1,52 @@
+[
+  {
+    "width": 1440,
+    "articles": 6,
+    "topicFilter": true,
+    "emptyState": true,
+    "relatedProducts": true,
+    "imagesLoaded": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 1024,
+    "articles": 6,
+    "topicFilter": true,
+    "emptyState": true,
+    "relatedProducts": true,
+    "imagesLoaded": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "articles": 6,
+    "topicFilter": true,
+    "emptyState": true,
+    "relatedProducts": true,
+    "imagesLoaded": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "articles": 6,
+    "topicFilter": true,
+    "emptyState": true,
+    "relatedProducts": true,
+    "imagesLoaded": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 320,
+    "articles": 6,
+    "topicFilter": true,
+    "emptyState": true,
+    "relatedProducts": true,
+    "imagesLoaded": true,
+    "noOverflow": true,
+    "errors": []
+  }
+]

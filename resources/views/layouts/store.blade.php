@@ -35,9 +35,9 @@
 <button class="icon-button menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav"><x-icon name="menu"/></button>
 <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
 <a @class(['active'=>request()->routeIs('home')]) href="{{ route('home') }}">Trang chủ</a>
-<details class="menu-categories"><summary @class(['active'=>request()->routeIs('catalog','product')])>Thực đơn</summary><div><a href="{{ route('catalog') }}">Tất cả món</a>@foreach($categories as $menuCategory)<a href="{{ route('catalog',['nhom_id'=>$menuCategory->id]) }}">{{ $menuCategory->tennhom }}</a>@endforeach</div></details>
+<a @class(['active'=>request()->routeIs('catalog','product')]) href="{{ route('catalog') }}">Thực đơn</a>
 <a @class(['active'=>request()->routeIs('about')]) href="{{ route('about') }}">Giới thiệu</a>
-<a @class(['active'=>request()->routeIs('news')]) href="{{ route('news') }}">Tin tức</a>
+<a @class(['active'=>request()->routeIs('news','news.article') || request()->is('tin-tuc','tin-tuc/*','tintuc.php')]) href="{{ route('news') }}">Chuyện Bếp Sớm</a>
 <a @class(['active'=>request()->routeIs('contact')]) href="{{ route('contact') }}">Liên hệ</a>
 @if(session('user'))<a href="{{ route('orders') }}">Đơn hàng</a>@endif
 </nav>
@@ -67,7 +67,7 @@
 <footer class="site-footer">
 <div class="container footer-main">
 <div><a class="brand brand-lockup footer-brand" href="{{ route('home') }}" aria-label="Bếp Sớm, trang chủ">@include('partials.brand')</a><p>@if(!empty($shopContent['footer_text'])){{ $shopContent['footer_text'] }}@else Chọn món bạn thích. <br>Đặt hàng theo cách của bạn.@endif</p></div>
-<div><h2>Khám phá</h2><a href="{{ route('catalog') }}">Thực đơn</a><a href="{{ route('news') }}">Tin tức</a><a href="{{ route('about') }}">Giới thiệu</a></div>
+<div><h2>Khám phá</h2><a href="{{ route('catalog') }}">Thực đơn</a><a href="{{ route('news') }}">Chuyện Bếp Sớm</a><a href="{{ route('about') }}">Giới thiệu</a></div>
 <div><h2>Tài khoản</h2><a href="{{ route('orders') }}">Đơn hàng của tôi</a><a href="{{ route('cart') }}">Giỏ hàng</a><a href="{{ route('contact') }}">Liên hệ cửa hàng</a></div>
 <div class="footer-action"><h2>Hôm nay ăn gì?</h2><p>Thực đơn Bếp Sớm đang chờ bạn.</p><a class="button button-light" href="{{ route('catalog') }}">Chọn món <x-icon name="arrow"/></a></div>
 </div>

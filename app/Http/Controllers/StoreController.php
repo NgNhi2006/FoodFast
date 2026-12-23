@@ -39,32 +39,56 @@ class StoreController extends Controller
         return view('store.detail', ['product' => $product, 'related' => Product::where('nhom_id', $product->nhom_id)->where('masp', '!=', $product->masp)->limit(4)->get()]);
     }
 
-    public function contact()
+    public function contact(Request $request)
     {
-        return view('store.contact');
+        $data = $request->validate(['topic' => 'nullable|in:'.implode(',', array_keys(\App\Support\CustomerCare::TOPICS)), 'order_reference' => 'nullable|string|max:50']);
+        return view('store.contact', ['contactTopic' => $data['topic'] ?? 'tu-van-mon', 'orderReference' => $data['order_reference'] ?? '']);
     }
 
     public function sendContact(Request $request)
     {
-        $data = $request->validate(['hoten' => 'required|string|max:200', 'sdt' => 'required|digits_between:9,10', 'email' => 'required|email|max:100', 'noidung' => 'required|string|max:255']);
-        DB::table('lienhe')->insert($data+['created_at'=>now()]);
+        $data = $request->validate([
+            'hoten' => 'required|string|max:200', 'sdt' => 'required|digits_between:9,10', 'email' => 'required|email|max:100',
+            'topic' => 'nullable|in:'.implode(',', array_keys(\App\Support\CustomerCare::TOPICS)),
+            'order_reference' => 'nullable|string|max:50', 'noidung' => 'required|string|max:2000',
+        ], [
+            'hoten.required' => 'Bạn nhập họ và tên để tiệm tiện liên hệ nhé.',
+            'sdt.required' => 'Bạn cần nhập số điện thoại liên hệ.',
+            'sdt.digits_between' => 'Số điện thoại cần có 9–10 chữ số.',
+            'email.required' => 'Bạn cần nhập email liên hệ.',
+            'email.email' => 'Địa chỉ email chưa đúng định dạng.',
+            'noidung.required' => 'Bạn mô tả điều cần Bếp Sớm hỗ trợ nhé.',
+            'noidung.max' => 'Lời nhắn tối đa 2.000 ký tự.',
+        ]);
+        $data['topic'] = $data['topic'] ?? 'khac';
+        DB::table('lienhe')->insert($data+['created_at'=>now(), 'status'=>'new']);
 
-        return back()->with('success', 'Đã gửi liên hệ thành công.');
+        return redirect()->route('contact')->with('success', 'Bếp Sớm đã nhận được lời nhắn. Bộ phận chăm sóc khách hàng sẽ liên hệ theo thông tin bạn cung cấp.');
     }
 
-    public function news()
+    public function news(Request $request)
     {
-        return view('store.news', ['products' => Product::sellable()->get(),'articles'=>DB::table('shop_posts')->where('status','published')->orderByDesc('updated_at')->paginate(12)]);
+        $data = $request->validate(['chu-de' => 'nullable|in:'.implode(',', array_keys(\App\Support\ShopJournal::CATEGORIES))]);
+        $selectedTopic = $data['chu-de'] ?? '';
+        $query = DB::table('shop_posts')->where('status', 'published');
+        if ($selectedTopic) $query->where('category', $selectedTopic);
+        $articles = $query->orderByDesc('featured')->orderByDesc('updated_at')->orderByDesc('id')->paginate(9)->withQueryString();
+        $articles->getCollection()->transform(fn ($article) => \App\Support\ShopJournal::decorate($article));
+        $featuredArticle = !$selectedTopic && $articles->currentPage() === 1 ? $articles->first() : null;
+        return view('store.news', compact('articles', 'selectedTopic', 'featuredArticle'));
     }
 
     public function about()
     {
-        return view('store.about');
+        return view('store.about', ['menuProducts' => Product::sellable()->orderBy('sort_order')->orderBy('masp')->get(['masp', 'nhom_id', 'tensp', 'img1'])]);
     }
 
     public function article(int $id)
     {
         $article=DB::table('shop_posts')->where('id',$id)->where('status','published')->first();abort_unless($article,404);
-        return view('store.article',compact('article')+['preview'=>false]);
+        $ids = json_decode($article->related_products ?? '[]', true) ?: [];
+        $relatedProducts = Product::sellable()->whereIn('masp', $ids)->get();
+        $moreArticles = DB::table('shop_posts')->where('status', 'published')->where('id', '!=', $id)->orderByDesc('updated_at')->orderByDesc('id')->limit(2)->get()->map(fn ($post) => \App\Support\ShopJournal::decorate($post));
+        return view('store.article',compact('article', 'relatedProducts', 'moreArticles')+['preview'=>false]);
     }
 }

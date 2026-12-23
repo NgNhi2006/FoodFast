@@ -1,0 +1,57 @@
+[
+  {
+    "width": 1440,
+    "zalo": true,
+    "topics": 5,
+    "formPreservesInput": true,
+    "orderPrefill": true,
+    "submissionIntercepted": true,
+    "noLiveMessagesCreated": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 1024,
+    "zalo": true,
+    "topics": 5,
+    "formPreservesInput": true,
+    "orderPrefill": true,
+    "submissionIntercepted": true,
+    "noLiveMessagesCreated": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "zalo": true,
+    "topics": 5,
+    "formPreservesInput": true,
+    "orderPrefill": true,
+    "submissionIntercepted": true,
+    "noLiveMessagesCreated": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "zalo": true,
+    "topics": 5,
+    "formPreservesInput": true,
+    "orderPrefill": true,
+    "submissionIntercepted": true,
+    "noLiveMessagesCreated": true,
+    "noOverflow": true,
+    "errors": []
+  },
+  {
+    "width": 320,
+    "zalo": true,
+    "topics": 5,
+    "formPreservesInput": true,
+    "orderPrefill": true,
+    "submissionIntercepted": true,
+    "noLiveMessagesCreated": true,
+    "noOverflow": true,
+    "errors": []
+  }
+]

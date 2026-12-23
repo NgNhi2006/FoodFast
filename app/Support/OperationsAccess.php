@@ -84,7 +84,7 @@ class OperationsAccess
             'dashboard' => 'Tổng quan', 'orders' => 'Đơn hàng', 'kitchen' => 'Màn hình bếp',
             'products' => 'Sản phẩm', 'categories' => 'Danh mục', 'inventory' => 'Số lượng bán',
             'customers' => 'Khách hàng', 'payments' => 'Thanh toán / đối soát', 'promotions' => 'Khuyến mại',
-            'content' => 'Nội dung website', 'media' => 'Thư viện ảnh', 'contacts' => 'Liên hệ / hỗ trợ',
+            'content' => 'Nội dung website', 'media' => 'Thư viện ảnh', 'contacts' => 'Chăm sóc khách hàng',
             'staff' => 'Nhân viên / phân quyền', 'reports' => 'Báo cáo', 'settings' => 'Cài đặt', 'audit' => 'Nhật ký hoạt động',
         ], fn ($label, $section) => self::allows($account, $section), ARRAY_FILTER_USE_BOTH);
     }

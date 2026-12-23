@@ -1,0 +1,42 @@
+[
+  {
+    "width": 1440,
+    "pageHeight": 3179,
+    "firstImageY": 179,
+    "images": true,
+    "noOverflow": true,
+    "storyAnchor": true,
+    "productAndCategoryLinks": true,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "pageHeight": 3830,
+    "firstImageY": 511,
+    "images": true,
+    "noOverflow": true,
+    "storyAnchor": true,
+    "productAndCategoryLinks": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "pageHeight": 4598,
+    "firstImageY": 531,
+    "images": true,
+    "noOverflow": true,
+    "storyAnchor": true,
+    "productAndCategoryLinks": true,
+    "errors": []
+  },
+  {
+    "width": 320,
+    "pageHeight": 4928,
+    "firstImageY": 632,
+    "images": true,
+    "noOverflow": true,
+    "storyAnchor": true,
+    "productAndCategoryLinks": true,
+    "errors": []
+  }
+]

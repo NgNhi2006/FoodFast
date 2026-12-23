@@ -164,13 +164,15 @@ class OperationsController extends Controller
             $data['revisions'] = DB::table('content_revisions')->orderByDesc('id')->limit(15)->get();
             $data['media'] = DB::table('shop_media')->orderByDesc('id')->get();
             $data['posts'] = DB::table('shop_posts')->orderByDesc('id')->paginate(20)->withQueryString();
+            $data['journalProducts'] = DB::table('sanpham1')->whereNull('deleted_at')->orderBy('tensp')->get(['masp', 'tensp', 'img1']);
         } elseif ($section === 'contacts') {
-            $d = $r->validate(['status' => 'nullable|in:new,working,resolved,spam,trash']);
+            $d = $r->validate(['status' => 'nullable|in:new,working,resolved,spam,trash', 'topic' => 'nullable|in:'.implode(',', array_keys(\App\Support\CustomerCare::TOPICS))]);
             $q = DB::table('lienhe')->where(function ($q) use ($search) {
-                foreach (['hoten', 'sdt', 'email', 'noidung'] as $f) {
+                foreach (['hoten', 'sdt', 'email', 'noidung', 'order_reference'] as $f) {
                     $q->orWhere($f, 'like', '%'.$search.'%');
                 }
             });
+            if (!empty($d['topic'])) $q->where('topic', $d['topic']);
             if (! empty($d['status'])) {
                 $q->where('status', $d['status']);
             } else {
@@ -403,17 +405,31 @@ class OperationsController extends Controller
                 if ($r->input('action') === 'post_restore') {
                     $d = $r->validate(['revision' => 'required|integer|exists:shop_post_revisions,id']);
                     $v = DB::table('shop_post_revisions')->where('id', $d['revision'])->first();
-                    DB::table('shop_posts')->where('id', $v->post_id)->update(['title' => $v->title, 'body' => $v->body, 'status' => 'draft', 'updated_at' => now(), 'actor' => session('user')]);
+                    $metadata = json_decode($v->metadata ?? '{}', true) ?: [];
+                    DB::table('shop_posts')->where('id', $v->post_id)->update(array_intersect_key($metadata, array_flip(\App\Support\ShopJournal::METADATA)) + ['title' => $v->title, 'body' => $v->body, 'status' => 'draft', 'updated_at' => now(), 'actor' => session('user')]);
                 } else {
                     $d = $r->validate(['post_id' => 'nullable|integer|exists:shop_posts,id', 'title' => 'required|string|max:200', 'body' => 'required|string|max:50000', 'status' => 'required|in:draft,published,withdrawn', 'post_version' => 'nullable|string']);
+                    $images = DB::table('sanpham1')->pluck('img1')->merge(DB::table('shop_media')->pluck('filename'))->filter()->unique()->all();
+                    $editorial = $r->validate([
+                        'category' => 'sometimes|required|in:'.implode(',', array_keys(\App\Support\ShopJournal::CATEGORIES)),
+                        'excerpt' => 'nullable|string|max:500',
+                        'cover_image' => ['nullable', 'string', 'max:200', \Illuminate\Validation\Rule::in($images)],
+                        'related_products' => 'nullable|array|max:12',
+                        'related_products.*' => 'string|distinct|exists:sanpham1,masp',
+                        'featured' => 'sometimes|boolean',
+                    ]);
+                    if (array_key_exists('related_products', $editorial)) $editorial['related_products'] = json_encode($editorial['related_products'] ?: []);
+                    $d += $editorial;
                     DB::transaction(function () use ($d) {
-                        $fields = ['title' => $d['title'], 'body' => $d['body'], 'status' => $d['status'], 'actor' => session('user'), 'updated_at' => now()];
+                        $metadata = array_intersect_key($d, array_flip(\App\Support\ShopJournal::METADATA));
+                        $fields = $metadata + ['title' => $d['title'], 'body' => $d['body'], 'status' => $d['status'], 'actor' => session('user'), 'updated_at' => now()];
                         if (! empty($d['post_id'])) {
                             $p = DB::table('shop_posts')->where('id', $d['post_id'])->lockForUpdate()->first();
-                            if (hash('sha256', $p->title."\0".$p->body."\0".$p->status) !== ($d['post_version'] ?? '')) {
+                            $version = $metadata ? \App\Support\ShopJournal::version($p) : hash('sha256', $p->title."\0".$p->body."\0".$p->status);
+                            if ($version !== ($d['post_version'] ?? '')) {
                                 Orders::fail('Bài viết đã được cập nhật. Tải lại trước khi lưu.');
                             }
-                            DB::table('shop_post_revisions')->insert(['post_id' => $p->id, 'title' => $p->title, 'body' => $p->body, 'status' => $p->status, 'actor' => session('user'), 'created_at' => now()]);
+                            DB::table('shop_post_revisions')->insert(['post_id' => $p->id, 'title' => $p->title, 'body' => $p->body, 'status' => $p->status, 'metadata' => json_encode(\App\Support\ShopJournal::metadata($p)), 'actor' => session('user'), 'created_at' => now()]);
                             DB::table('shop_posts')->where('id', $p->id)->update($fields);
                         } else {
                             DB::table('shop_posts')->insert($fields + ['created_at' => now()]);
@@ -433,6 +449,7 @@ class OperationsController extends Controller
             }
             $d = $r->validate(['hero_title' => 'nullable|string|max:200', 'hero_lead' => 'nullable|string|max:500', 'button_text' => 'nullable|string|max:80', 'button_url' => ['nullable', 'string', 'max:200', 'regex:~^/(?!/)[a-zA-Z0-9/\-?#=&%]*$~'], 'hero_image' => 'nullable|string|max:200', 'hero_phone_image' => 'nullable|string|max:200', 'hero_focus' => 'nullable|in:20,50,80', 'about' => 'nullable|string|max:5000', 'faq_question' => 'nullable|string|max:200', 'faq_answer' => 'nullable|string|max:2000', 'contact_text' => 'nullable|string|max:500', 'footer_text' => 'nullable|string|max:300', 'news_title' => 'nullable|string|max:200', 'news_body' => 'nullable|string|max:10000', 'news_published' => 'nullable|boolean']);
             $d = array_merge($d, $r->validate(['ordering_guide' => 'nullable|string|max:2000', 'guide_step_1' => 'nullable|string|max:500', 'guide_step_2' => 'nullable|string|max:500', 'guide_step_3' => 'nullable|string|max:500']));
+            $d += $r->validate(['support_zalo' => 'nullable|digits_between:9,15', 'support_email' => 'nullable|email|max:100', 'support_hours' => 'nullable|string|max:200']);
             foreach (['hero_image', 'hero_phone_image'] as $image) {
                 if (! empty($d[$image]) && ! DB::table('shop_media')->where('filename', $d[$image])->exists()) {
                     Orders::fail('Chọn ảnh đã tải lên thư viện.');
@@ -541,6 +558,8 @@ class OperationsController extends Controller
         $article = DB::table('shop_posts')->where('id',$id)->first();
         abort_unless($article,404);
 
-        return view('store.article',compact('article') + ['preview' => true]);
+        $ids = json_decode($article->related_products ?? '[]', true) ?: [];
+        $relatedProducts = \App\Models\Product::sellable()->whereIn('masp', $ids)->get();
+        return view('store.article',compact('article', 'relatedProducts') + ['preview' => true]);
     }
 }

@@ -1,29 +1,73 @@
-# Bếp Sớm
+# Bếp Sớm — FoodFast V2
 
-Quản trị vận hành: [http://127.0.0.1:8012/quan-tri](http://127.0.0.1:8012/quan-tri). Xem [hướng dẫn ca bán, đơn, thu tiền, nội dung và phân quyền](docs/ADMIN-OPERATIONS.md).
+Website đặt món cho cửa hàng bánh, đồ ăn sáng và đồ uống, xây dựng bằng **Laravel 13, Blade và MariaDB**. Khách hàng có thể xem thực đơn, tìm món, đặt hàng và theo dõi đơn. Khu quản trị hỗ trợ quản lý món, đơn hàng, khách hàng và hoạt động cửa hàng.
 
-Bakery storefront with owner-approved logo proposal 03. FoodFast V2 remains the technical project name.
+## Giao diện
 
-Laravel 13 migration of the existing FootFast shop, with a redesigned Vietnamese storefront and management interface. Existing business tables, product fields and photographs are preserved.
+![Trang chủ Bếp Sớm](docs/banner-options/selected-05/home-1440.png)
 
-On the prepared Windows machine, open Start-FoodFastV2.cmd.
+<details>
+<summary>Xem thêm thực đơn và màn hình quản lý bếp</summary>
 
-- Storefront: http://127.0.0.1:8012
-- Management: http://127.0.0.1:8012/quan-tri
-- Independent MariaDB: 127.0.0.1:3307, database foodfast_v2
+![Thực đơn](docs/typography-v2/thuc-don-1440.png)
 
-Use an existing account. No frontend build is needed: Blade serves the local CSS, JavaScript and licensed local font directly.
+![Màn hình bếp — dữ liệu minh họa](docs/operations/kitchen-1440.png)
 
-Optional ThreeUI effects are installed with a reusable Blade component. See [the Vietnamese ThreeUI guide](docs/THREEUI.md) for usage. Pages using this component require `npm run build` (or `npm run dev` during development).
+</details>
 
-See [the Vietnamese handover](docs/MIGRATION.md) for preserved features, source-data limitations, tests, import procedure and runtime details. See PRODUCT.md and DESIGN.md for confirmed product and UI decisions.
+## Yêu cầu
 
-The latest authorization and UI revision is documented in [docs/REVISION.md](docs/REVISION.md), with screenshots and test evidence. Only the owner-confirmed `admin` account has administration access. Registration always creates a customer. Imported orders require an explicit ownership mapping for customer access.
+- PHP **8.4.1+**, Composer 2 và extension PDO MySQL.
+- Node.js **20.19.x+ thuộc nhánh 20 hoặc 22.12+**, npm.
+- MariaDB, một database riêng cho dự án.
 
-Account hardening is documented in [docs/SECURITY-HARDENING.md](docs/SECURITY-HARDENING.md): strong passwords, active account checks, session revocation, last-admin protection, optional two-factor authentication, password reset, audit logs, server pagination, encrypted backup and verified test restore. Gmail setup: [docs/GMAIL-SMTP.md](docs/GMAIL-SMTP.md). Existing sessions must sign in again; weak existing passwords require a change. Real Gmail delivery needs the owner's App Password entered locally.
+## Cài đặt và build
 
-php artisan test uses the separate foodfast_v2_test database. php artisan foodfast:import imports the bundled SQL only into an empty V2 database and refuses overwrites. Never point V2 at the original FootFast database.
+Mở terminal tại thư mục dự án:
 
-Public registration now requires a six-digit email code before creating a customer account. Existing accounts remain unchanged. See [the verification and account test report](docs/REGISTRATION-AND-ACCOUNT-TESTS.md) for real Gmail delivery, account locking, last-admin protection and cleanup evidence.
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-The first owner-authorized warm palette and six-meal replacement are recorded historically in [docs/MORNING-MENU.md](docs/MORNING-MENU.md). The current state is **24 meals in six types**, a new logo and an introduction-first homepage: see [docs/BAKERY-BRAND-EXPANSION.md](docs/BAKERY-BRAND-EXPANSION.md). Accounts, orders, contacts and historical images remain intact; existing security and money-unit requirements still apply.
+Tạo database trống tên `foodfast_v2` trong MariaDB, rồi sửa kết nối trong `.env`:
+
+```dotenv
+APP_URL=http://127.0.0.1:8012
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_DATABASE=foodfast_v2
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Đổi cổng, tên đăng nhập và mật khẩu theo MariaDB trên máy của bạn. Nếu đã có `.env`, giữ cấu hình và khóa hiện có.
+
+```powershell
+php artisan config:clear
+php artisan migrate
+npm ci
+npm run build
+php artisan serve --host=127.0.0.1 --port=8012
+```
+
+- Website: **http://127.0.0.1:8012**
+- Quản trị: **http://127.0.0.1:8012/quan-tri**
+
+Khi sửa giao diện, chạy `npm run dev` ở terminal thứ hai để cập nhật tài nguyên tự động.
+
+## Dữ liệu và tài khoản
+
+Bản cài mới chỉ có cấu trúc database, chưa có món và tài khoản như ảnh. Cấu hình SMTP trong `.env` để đăng ký và nhận mã xác nhận email; xem [hướng dẫn email](docs/GMAIL-SMTP.md).
+
+Sau khi đăng ký, cấp quyền quản trị cho tài khoản của bạn:
+
+```powershell
+php artisan foodfast:grant-admin ten_dang_nhap
+```
+
+Vào khu quản trị để thêm danh mục, món và cấu hình cửa hàng. Nếu có bản SQL bàn giao, xem [hướng dẫn nhập dữ liệu](docs/MIGRATION.md).
+
+Máy Windows đã được cấu hình sẵn có thể mở `Start-FoodFastV2.cmd` để khởi động nhanh.

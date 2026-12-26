@@ -214,10 +214,8 @@ class CartController extends Controller
 
     private function owned(Request $request)
     {
-        $user = $request->session()->get('user');
-
         // A receiver name is not proof of ownership, including for imported bills.
-        return DB::table('bill')->whereIn('id', DB::table('order_accounts')->select('bill_id')->where('tendangnhap', $user));
+        return OrderOperations::forCustomer($request->session()->get('user'));
     }
 
     public function orders(Request $request)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\AdminController as Admin;
 use App\Http\Controllers\AuthController as Auth;
 use App\Http\Controllers\CartController as Cart;
@@ -34,6 +35,9 @@ Route::post('/dat-lai-mat-khau',[\App\Http\Controllers\PasswordResetController::
 Route::get('/xac-thuc-hai-buoc',[\App\Http\Controllers\SecurityController::class,'challenge'])->name('two-factor.challenge');
 Route::post('/xac-thuc-hai-buoc',[\App\Http\Controllers\SecurityController::class,'verifyChallenge'])->middleware('throttle:security-sensitive')->name('two-factor.verify');
 Route::middleware(RequireAccount::class)->group(function () {
+    Route::get('/tai-khoan', [AccountProfileController::class, 'show'])->name('account.profile');
+    Route::get('/tai-khoan/chinh-sua', [AccountProfileController::class, 'edit'])->name('account.profile.edit');
+    Route::post('/tai-khoan', [AccountProfileController::class, 'update'])->name('account.profile.update');
     Route::get('/tai-khoan/bao-mat',[\App\Http\Controllers\SecurityController::class,'index'])->name('account.security');
     Route::post('/tai-khoan/mat-khau',[\App\Http\Controllers\SecurityController::class,'changePassword'])->middleware('throttle:security-sensitive')->name('account.password');
     Route::post('/tai-khoan/phien-dang-nhap',[\App\Http\Controllers\SecurityController::class,'revokeSessions'])->middleware('throttle:security-sensitive')->name('account.sessions');

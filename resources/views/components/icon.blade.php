@@ -4,6 +4,9 @@
 @case('search')<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>@break
 @case('arrow')<path d="M4 12h16m-6-6 6 6-6 6"/>@break
 @case('user')<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>@break
+@case('pin')<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>@break
+@case('sign-out')<path d="M10 4H5v16h5m4-12 4 4-4 4m4-4H9"/>@break
+@case('chevron-right')<path d="m9 6 6 6-6 6"/>@break
 @case('plus')<path d="M12 5v14M5 12h14"/>@break
 @case('minus')<path d="M5 12h14"/>@break
 @case('mail')<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>@break

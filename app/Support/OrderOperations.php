@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -27,6 +28,12 @@ class OrderOperations
     ];
 
     public const CHECKOUT_PAYMENT = 'cod';
+
+    public static function forCustomer(string $username): Builder
+    {
+        return DB::table('bill')->whereIn('id', DB::table('order_accounts')
+            ->select('bill_id')->where('tendangnhap', $username));
+    }
 
     public static function paymentMethod(?string $id = null): array
     {

@@ -1,7 +1,7 @@
 @extends('layouts.store')
 @section('title','Bảo mật tài khoản · Bếp Sớm')
 @section('content')
-<section class="container page-section narrow"><div class="page-heading"><div><h1>Bảo mật tài khoản</h1><p>Tài khoản {{ $account->tendangnhap }}. Giữ mật khẩu và mã xác thực cho riêng bạn.</p></div></div>
+<section class="container page-section narrow"><div class="page-heading"><div><a class="breadcrumb" href="{{ route('account.profile') }}">Tài khoản của tôi</a><h1>Bảo mật tài khoản</h1><p>Tài khoản {{ $account->tendangnhap }}. Giữ mật khẩu và mã xác thực cho riêng bạn.</p></div></div>
 @if($account->password_change_required)<div class="notice error" role="alert">Mật khẩu hiện tại chưa đáp ứng yêu cầu mới. Hãy đổi mật khẩu trước khi tiếp tục sử dụng tài khoản.</div>@endif
 <div class="security-sections"><section class="form-panel"><h2>Đổi mật khẩu</h2><p>Mật khẩu mới có từ 6 đến 64 ký tự. Có thể dùng một cụm từ dài, dễ nhớ với riêng bạn.</p><form class="form-stack" method="post" action="{{ route('account.password') }}">@csrf
 <label for="current-password">Mật khẩu hiện tại<input id="current-password" type="password" name="current_password" autocomplete="current-password" required maxlength="255"></label>

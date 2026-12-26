@@ -12,8 +12,57 @@ class FoodImage
         }
         return self::url($filename);
     }
+    /** Match only filenames shipped with the menu, leaving shop uploads untouched. */
+    private static function menuNumber(?string $filename): ?int
+    {
+        if (preg_match('/^foodfast-morning-([0-5])-view1\.webp$/', (string) $filename, $m)) {
+            return 1 + (int) $m[1];
+        }
+        if (preg_match('/^foodfast-bakery-([1-3])-([0-5])-view1\.webp$/', (string) $filename, $m)) {
+            return 1 + 6 * (int) $m[1] + (int) $m[2];
+        }
+        if (preg_match('/^bep-som-(2[5-9]|[34]\d|5[0-4])\.webp$/', (string) $filename, $m)) {
+            return (int) $m[1];
+        }
+
+        return null;
+    }
+
+    public static function displayFile(?string $filename): ?string
+    {
+        $number = self::menuNumber($filename);
+        if ($number && is_file(public_path(sprintf('media/menu/%02d-1-960.webp', $number)))) {
+            return sprintf('menu-%02d-1.webp', $number);
+        }
+
+        return $filename;
+    }
+
+    public static function retinaUrl(?string $filename, int $width): ?string
+    {
+        if (!preg_match('/^menu-\d{2}-[1-4]\.webp$/', (string) $filename)) {
+            return null;
+        }
+
+        return match ($width) {
+            360 => self::url($filename, 960),
+            960 => self::url($filename, 1920),
+            default => null,
+        };
+    }
+
     public static function url(?string $filename, int $width = 720): string
     {
+        $filename = self::displayFile($filename);
+        if (preg_match('/^menu-(\d{2}-[1-4])\.webp$/', (string) $filename, $m)) {
+            $size = match (true) {
+                $width <= 0, $width > 960 => 1920,
+                $width <= 200 => 200,
+                $width <= 480 => 480,
+                default => 960,
+            };
+            return asset("media/menu/{$m[1]}-{$size}.webp");
+        }
         if (preg_match('/^bepam-angle-([0-9]{2})-([0-9]{2})\.webp$/', (string)$filename, $m)) {
             $path='media/products/'.$m[1].'/'.$m[2].'.webp';
             return asset($path).'?v='.(is_file(public_path($path))?filemtime(public_path($path)):1);
@@ -26,8 +75,12 @@ class FoodImage
     /** One entry per actual photograph, never one per crop of an atlas cell. */
     public static function gallery(object $product): array
     {
-        if (($product->masp ?? '') === 'FF-MORNING-02' && self::turntable($product) && is_file(public_path('media/products/02/20.webp'))) return array_map(fn($i) => sprintf('bepam-angle-02-%02d.webp', $i), [20,21,22,23]);
-        if ($sequence = self::turntable($product)) return array_merge([$product->img1], array_map(fn($i) => $sequence[$i], [4,8,12]));
+        $number = self::menuNumber($product->img1 ?? null);
+        $hasSet = $number && ($product->masp ?? '') === sprintf('FF-MORNING-%02d', $number)
+            && is_file(public_path(sprintf('media/menu/%02d-3-1920.webp', $number)));
+
+        if (!$hasSet && ($product->masp ?? '') === 'FF-MORNING-02' && self::turntable($product) && is_file(public_path('media/products/02/20.webp'))) return array_map(fn($i) => sprintf('bepam-angle-02-%02d.webp', $i), [20,21,22,23]);
+        if (!$hasSet && ($sequence = self::turntable($product))) return array_merge([$product->img1], array_map(fn($i) => $sequence[$i], [4,8,12]));
         $images = []; $seen = [];
         foreach (['img1', 'img2', 'img3', 'img4'] as $field) {
             $filename = $product->$field ?? null;
@@ -41,6 +94,16 @@ class FoodImage
             $seen[$key] = true;
             $images[] = $frame ? preg_replace('/-view[1-4]\.webp$/', '-view1.webp', $filename) : $filename;
         }
+        if ($hasSet) {
+            // Replace the old cover and its duplicate crops, keep extra shop photographs.
+            array_shift($images);
+            $angles = array_map(fn ($i) => sprintf('menu-%02d-%d.webp', $number, $i), [1, 2, 3]);
+            if (is_file(public_path(sprintf('media/menu/%02d-4-1920.webp', $number)))) {
+                $angles[] = sprintf('menu-%02d-4.webp', $number);
+            }
+            return array_merge($angles, $images);
+        }
+
         return $images;
     }
 

@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'transfer' => [
+        'bank' => env('STORE_BANK_NAME'),
+        'number' => env('STORE_BANK_ACCOUNT'),
+        'holder' => env('STORE_BANK_HOLDER'),
+    ],
+    'google_maps' => ['browser_key' => env('GOOGLE_MAPS_BROWSER_KEY')],
 
     /*
     |--------------------------------------------------------------------------

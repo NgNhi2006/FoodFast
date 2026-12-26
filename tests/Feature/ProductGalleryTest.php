@@ -23,4 +23,36 @@ class ProductGalleryTest extends TestCase
   $this->get('/mon/'.$product->getKey())->assertOk()->assertSee('data-image-open',false)->assertSee('<dialog id="product-image-viewer"',false)->assertSee('Phóng to ảnh')->assertDontSee('data-gallery-file=',false)->assertDontSee('cận cảnh từ cùng một ảnh');
   $this->assertSame($original['dongiamoi'],$product->fresh()->dongiamoi);
  }
+
+ public function test_catalog_has_unique_zoom_images_and_ingredients_for_each_dish(): void
+ {
+  foreach (range(1, 54) as $number) {
+   $id = sprintf('FF-MORNING-%02d', $number);
+   $cover = match (true) {
+    $number < 7 => 'foodfast-morning-'.($number-1).'-view1.webp',
+    $number < 25 => sprintf('foodfast-bakery-%d-%d-view1.webp', intdiv($number-1, 6), ($number-1)%6),
+    default => "bep-som-$number.webp",
+   };
+   $photos = FoodImage::gallery((object)['masp'=>$id, 'img1'=>$cover]);
+   $this->assertNotEmpty(array_values(config("menu_ingredients.$id"))[0]);
+   $this->assertSame(FoodImage::url($cover), FoodImage::url($photos[0]));
+   $hashes = [];
+   foreach ($photos as $photo) {
+    foreach ([200, 960, 1920] as $width) {
+     $path = public_path(parse_url(FoodImage::url($photo, $width), PHP_URL_PATH));
+     $this->assertSame([$width, $width], array_slice(getimagesize($path), 0, 2), $id);
+    }
+    $hashes[] = hash_file('sha256', $path);
+   }
+   $this->assertGreaterThanOrEqual(3, count(array_unique($hashes)), $id);
+  }
+ }
+
+ public function test_custom_shop_photos_are_preserved(): void
+ {
+  $dish = (object)['masp'=>'FF-MORNING-25','img1'=>'bep-som-25.webp','img2'=>'shop-photo.jpg'];
+  $this->assertContains('shop-photo.jpg', FoodImage::gallery($dish));
+  $dish->img1 = 'new-cover.jpg';
+  $this->assertSame(['new-cover.jpg','shop-photo.jpg'], FoodImage::gallery($dish));
+ }
 }

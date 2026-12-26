@@ -191,6 +191,51 @@ class ShopOperationsTest extends TestCase
             ->assertJsonPath('latestId', $id)->assertJsonPath('pending', $before['pending'] + 1);
     }
 
+    public function test_promotion_preview_and_prepaid_checkout_use_the_same_price(): void
+    {
+        DB::table('shop_promotions')->insert([
+            'code'=>'TEST15', 'type'=>'percent', 'value'=>15, 'minimum'=>40,
+            'starts_at'=>now()->subDay(), 'ends_at'=>now()->addDay(), 'usage_limit'=>1,
+        ]);
+        $before = DB::table('bill')->count();
+        $this->post('/gio-hang', ['masp'=>'OPS-TEST', 'soluong'=>1]);
+        $this->postJson(route('cart.preview'), ['promotion_code'=>'test15'])->assertOk()->assertJsonPath('discount', 6);
+        $this->postJson(route('cart.preview'), ['promotion_code'=>'TEST-invalid'])->assertUnprocessable();
+        $this->post('/gio-hang/OPS-TEST/so-luong', ['soluong'=>2]);
+        $quote = $this->postJson(route('cart.preview'), ['promotion_code'=>'TEST15'])
+            ->assertOk()->assertJsonPath('discount', 12)->json();
+        $this->assertSame($before, DB::table('bill')->count());
+        $this->assertDatabaseHas('shop_promotions', ['code'=>'TEST15', 'used'=>0]);
+        $this->assertDatabaseHas('sanpham1', ['masp'=>'OPS-TEST', 'stock'=>5]);
+        $response = $this->post(route('checkout'), [
+            'hoten'=>'TEST', 'diachi'=>'TEST', 'dienthoai'=>'0900000000', 'email'=>'test@example.test',
+            'promotion_code'=>'TEST15', 'checkout_quote'=>json_encode($quote), 'payment_method'=>'prepaid',
+        ]);
+        $order = DB::table('bill')->where('promotion_code', 'TEST15')->first();
+        $response->assertRedirect(route('orders.payment', $order->id));
+        $this->assertDatabaseHas('bill', ['id'=>$order->id, 'total'=>68+$quote['fee'], 'payment_status'=>'unpaid','pttt'=>Orders::PREPAY]);
+        $this->assertDatabaseHas('shop_promotions', ['code'=>'TEST15', 'used'=>1]);
+        config(['services.transfer'=>['bank'=>'TEST Bank','number'=>'000000','holder'=>'TEST SHOP']]);
+        $this->get(route('orders.payment', $order->id))->assertSee('TEST Bank')->assertSee('BS'.$order->id);
+        Orders::payment($order->id, $order->total*1000, (string) Str::uuid(), 'TEST', null);
+        $this->get(route('orders.payment', $order->id))->assertSee('đã ghi nhận đủ tiền')->assertDontSee('TEST Bank');
+    }
+
+    public function test_collection_and_refund_queues_do_not_mix_cancelled_bills(): void
+    {
+        $cancelled = $this->order();
+        $refund = $this->order();
+        $open = $this->order(1);
+        Orders::payment($refund, 10000, (string) Str::uuid(), 'TEST', null);
+        foreach ([$cancelled, $refund] as $id) {
+            Orders::transition($id, 'cancelled', 1, 'TEST');
+        }
+        $this->get('/quan-tri/payments')->assertOk()->assertViewHas('rows',
+            fn ($rows) => $rows->contains('id', $open) && !$rows->contains('id', $cancelled) && !$rows->contains('id', $refund));
+        $this->get('/quan-tri/payments?payment=refund_due')->assertOk()->assertViewHas('rows',
+            fn ($rows) => $rows->contains('id', $refund) && !$rows->contains('id', $open));
+    }
+
     public function test_customer_checkout_rejects_unverified_online_methods_and_keeps_the_cart(): void
     {
         $this->post('/gio-hang', ['masp' => 'OPS-TEST', 'soluong' => 1]);

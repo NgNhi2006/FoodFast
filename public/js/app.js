@@ -24,6 +24,8 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'){document.qu
 document.addEventListener('click',event=>{document.querySelectorAll('.menu-categories[open]').forEach(menu=>{if(!menu.contains(event.target))menu.removeAttribute('open');});});
 document.querySelectorAll('[data-gallery]').forEach(button=>button.addEventListener('click',()=>{
  const main=document.getElementById('main-product-image');
+ if(button.dataset.galleryRetina) main.srcset=button.dataset.galleryRetina+' 2x';
+ else main.removeAttribute('srcset');
  main.src=button.dataset.gallery;
  const picture=main.closest('[data-food-picture]');
  if(picture){

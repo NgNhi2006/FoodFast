@@ -68,7 +68,7 @@
 </section>
 
 <section class="about-visit container" aria-labelledby="about-visit-title">
-    <div class="about-visit-copy"><h2 id="about-visit-title">Ghé Bếp Sớm<br>từ đây</h2><p>Đặt bánh và đồ uống ngay trên website. Bạn đăng nhập, chọn món, điền thông tin nhận hàng và thanh toán khi nhận hàng. Đơn đã đặt được lưu trong tài khoản để xem lại.</p><a class="button button-dark" href="{{ route('catalog') }}">Chọn món tại Bếp Sớm <x-icon name="arrow"/></a></div>
+    <div class="about-visit-copy"><h2 id="about-visit-title">Ghé Bếp Sớm<br>từ đây</h2><p>Đặt bánh và đồ uống ngay trên website. Bạn đăng nhập, chọn món, điền thông tin nhận hàng và chọn chuyển khoản trước hoặc thanh toán khi nhận hàng. Đơn đã đặt được lưu trong tài khoản để xem lại.</p><a class="button button-dark" href="{{ route('catalog') }}">Chọn món tại Bếp Sớm <x-icon name="arrow"/></a></div>
     <div class="about-contact"><h3>Có điều muốn hỏi tiệm?</h3><p>Hỏi về món, trao đổi yêu cầu cho đơn hàng hoặc kể cho chúng mình nghe về bữa ăn vừa rồi.</p><a class="text-link" href="{{ route('contact') }}">Gửi lời nhắn cho Bếp Sớm <x-icon name="arrow"/></a><p class="about-contact-note">Bạn mới đặt lần đầu? <a href="{{ route('home') }}#order-title">Xem hướng dẫn đặt hàng</a></p></div>
 </section>
 </div>

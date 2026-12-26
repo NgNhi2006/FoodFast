@@ -66,6 +66,7 @@
  dialog.querySelector('[data-image-close]').addEventListener('click',close);
  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
  dialog.addEventListener('close',()=>{
+  if (pageThumbs[index]?.getAttribute('aria-pressed') === 'false') pageThumbs[index].click();
   clearTimeout(closeTimer);generation++;document.body.style.overflow=overflow;closing=false;lastTap=0;
   pointers.clear();drag=pinch=null;canvas.replaceChildren();reset();
   stage.classList.remove('is-dragging','is-pinching');stage.removeAttribute('aria-busy');

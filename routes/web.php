@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountAddressController;
 use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\AdminController as Admin;
 use App\Http\Controllers\AuthController as Auth;
@@ -38,6 +39,14 @@ Route::middleware(RequireAccount::class)->group(function () {
     Route::get('/tai-khoan', [AccountProfileController::class, 'show'])->name('account.profile');
     Route::get('/tai-khoan/chinh-sua', [AccountProfileController::class, 'edit'])->name('account.profile.edit');
     Route::post('/tai-khoan', [AccountProfileController::class, 'update'])->name('account.profile.update');
+    Route::get('/tai-khoan/anh', [AccountProfileController::class, 'avatar'])->name('account.avatar');
+    Route::prefix('tai-khoan/dia-chi')->controller(AccountAddressController::class)->group(function () {
+        Route::get('/', 'index')->name('account.addresses');
+        Route::post('/', 'store')->name('account.addresses.store');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('account.addresses.update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('account.addresses.destroy');
+        Route::patch('/{id}/mac-dinh', 'makeDefault')->whereNumber('id')->name('account.addresses.default');
+    });
     Route::get('/tai-khoan/bao-mat',[\App\Http\Controllers\SecurityController::class,'index'])->name('account.security');
     Route::post('/tai-khoan/mat-khau',[\App\Http\Controllers\SecurityController::class,'changePassword'])->middleware('throttle:security-sensitive')->name('account.password');
     Route::post('/tai-khoan/phien-dang-nhap',[\App\Http\Controllers\SecurityController::class,'revokeSessions'])->middleware('throttle:security-sensitive')->name('account.sessions');
@@ -49,8 +58,10 @@ Route::middleware(RequireAccount::class)->group(function () {
     Route::post('/gio-hang/xoa-tat-ca', [Cart::class, 'clear'])->name('cart.clear');
     Route::post('/gio-hang/{id}/so-luong', [Cart::class, 'update'])->name('cart.update');
     Route::post('/gio-hang/{id}/xoa', [Cart::class, 'remove'])->name('cart.remove');
+    Route::post('/gio-hang/kiem-tra-ma', [Cart::class, 'preview'])->middleware('throttle:60,1')->name('cart.preview');
     Route::post('/dat-hang', [Cart::class, 'checkout'])->name('checkout');
-    Route::get('/don-hang', [Cart::class, 'orders'])->name('orders');
+    Route::get('/don-hang', [Cart::class, 'orders'])->name('orders.legacy');
+    Route::get('/tai-khoan/don-hang', [Cart::class, 'orders'])->name('orders');
     Route::get('/don-hang/{id}/thanh-toan', [Cart::class, 'payment'])->whereNumber('id')->name('orders.payment');
     Route::get('/don-hang/{id}/trang-thai-thanh-toan', [Cart::class, 'paymentStatus'])->whereNumber('id')->name('orders.payment-status');
     Route::post('/don-hang/{id}/huy', [Cart::class, 'cancel'])->name('orders.cancel');

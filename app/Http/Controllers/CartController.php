@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\DeliveryAddress;
 use App\Models\Product;
 use App\Support\CheckoutPriceChanged;
 use App\Support\OrderOperations;
@@ -28,7 +29,13 @@ class CartController extends Controller
             $preview['promotion'] ?? '',
         );
 
+        $addresses = DeliveryAddress::forAccount($request->session()->get('user'))->get();
+        $selectedId = $request->old('address_id', $request->query('address'));
+        $selected = is_numeric($selectedId) ? $addresses->firstWhere('id', (int) $selectedId) : null;
+
         return view('store.cart', [
+            'addresses' => $addresses,
+            'selectedAddress' => $selected ?? $addresses->first(),
             'cart' => $cart,
             'account' => Account::find($request->session()->get('user')),
             'checkoutQuote' => $checkoutQuote,
@@ -103,7 +110,7 @@ class CartController extends Controller
         unset($cart[$id]);
         $request->session()->put('cart', $cart);
 
-        return redirect()->route('cart')->with('success', 'Đã xóa món khỏi giỏ hàng.');
+        return redirect()->route('cart', array_filter(['address' => $request->integer('return_address')]))->with('success', 'Đã xóa món khỏi giỏ hàng.');
     }
 
     public function clear(Request $request)
@@ -113,16 +120,27 @@ class CartController extends Controller
         return redirect()->route('cart')->with('success', 'Đã xóa giỏ hàng.');
     }
 
+    public function preview(Request $request)
+    {
+        $data = $request->validate(['promotion_code' => 'nullable|string|max:50']);
+        $quote = OrderOperations::preview($request->session()->get('cart', []),
+            $data['promotion_code'] ?? '', $request->session()->get('user'));
+
+        return response()->json($quote)->header('Cache-Control', 'no-store');
+    }
+
     public function checkout(Request $request)
     {
         $data = $request->validate([
             'hoten' => 'required|string|max:200',
+            'address_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists(DeliveryAddress::class, 'id')
+                ->where('account_id', $request->session()->get('user'))],
             'diachi' => 'required|string|max:200',
             'dienthoai' => 'required|string|max:50',
             'email' => 'required|email|max:100',
             'customer_note' => 'nullable|string|max:2000',
             'promotion_code' => 'nullable|string|max:50',
-            'payment_method' => ['nullable', \Illuminate\Validation\Rule::in([OrderOperations::CHECKOUT_PAYMENT])],
+            'payment_method' => ['nullable', \Illuminate\Validation\Rule::in(['prepaid', 'cod'])],
             'checkout_quote' => 'nullable|string|json',
         ]);
         $cart = $request->session()->get('cart', []);
@@ -137,8 +155,18 @@ class CartController extends Controller
             ? (array) json_decode($data['checkout_quote'], true)
             : [];
 
+        $pin = isset($data['address_id'])
+            ? DeliveryAddress::forAccount($request->session()->get('user'))->find($data['address_id'])
+            : null;
+        if ($pin?->full_address !== $data['diachi']) {
+            $pin = null;
+        }
+
         try {
             $id = OrderOperations::create([
+                'delivery_latitude' => $pin?->latitude,
+                'delivery_longitude' => $pin?->longitude,
+                'payment_method' => $data['payment_method'] ?? 'cod',
                 'name' => $data['hoten'],
                 'address' => $data['diachi'],
                 'tel' => $data['dienthoai'],
@@ -159,6 +187,10 @@ class CartController extends Controller
         }
 
         $request->session()->forget('cart');
+
+        if ((int) $this->owned($request)->where('id', $id)->value('pttt') === OrderOperations::PREPAY) {
+            return redirect()->route('orders.payment', $id)->with('success', 'Đã tạo đơn #'.$id.'.');
+        }
 
         return redirect()->route('orders')->with('success', 'Đặt hàng thành công. Mã đơn hàng #'.$id.'.');
     }
@@ -189,6 +221,10 @@ class CartController extends Controller
     {
         $order = $this->owned($request)->where('id', $id)->first();
         abort_unless($order, 404);
+        if ((int) $order->pttt === OrderOperations::PREPAY) {
+            return view('store.prepaid', ['order' => $order, 'account' => Account::findOrFail($request->session()->get('user')), 'transfer' => config('services.transfer')] + $this->paymentSnapshot($order));
+        }
+
         return redirect()->route('orders')->with('success', 'Xem trạng thái đơn trong lịch sử. Nếu đã chuyển tiền cho đơn cũ, hãy liên hệ Bếp Sớm để đối soát.');
     }
 
@@ -223,7 +259,9 @@ class CartController extends Controller
         $orders = $this->owned($request)->orderByDesc('id')->get();
         $items = DB::table('cart')->whereIn('idbill', $orders->pluck('id'))->get()->groupBy('idbill');
 
-        return view('store.orders', compact('orders', 'items'));
+        $account = Account::findOrFail($request->session()->get('user'));
+
+        return view('store.orders', compact('orders', 'items', 'account'));
     }
 
     public function cancel(Request $request, ?string $id = null)

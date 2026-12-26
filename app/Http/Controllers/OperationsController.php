@@ -201,10 +201,20 @@ class OperationsController extends Controller
                 $data['orderQueue'] = $this->orderQueue();
             }
             $q = $this->orderQuery($r);
-            if ($section === 'payments' && ! $r->filled('payment')) {
-                $q->whereIn('payment_status', ['unknown', 'unpaid', 'partial', 'refund_due']);
+            if ($section === 'payments') {
+                if (in_array($r->query('method'), ['cod', 'prepaid'], true)) {
+                    $q->where('pttt', $r->query('method') === 'cod' ? 0 : Orders::PREPAY);
+                }
+                if (!$r->filled('payment')) {
+                    $q->whereNotIn('status', ['cancelled', 'rejected'])
+                        ->whereIn('payment_status', ['unknown', 'unpaid', 'partial']);
+                }
             }
             $data['rows'] = $q->orderByDesc('id')->paginate(25)->withQueryString();
+            if ($section === 'orders') {
+                $data['orderLines'] = DB::table('cart')->whereIn('idbill', $data['rows']->pluck('id'))
+                    ->orderBy('id')->get(['idbill','tensp','soluong'])->groupBy('idbill');
+            }
             if ($section === 'payments') {
                 $payments = DB::table('order_payments');
                 if ($r->has('range')) {
@@ -366,6 +376,9 @@ class OperationsController extends Controller
                     }
                     if (in_array($o->status, ['completed', 'cancelled', 'rejected'])) {
                         Orders::fail('Đơn đã kết thúc, không thể sửa thông tin.');
+                    }
+                    if ($o->address !== $d['address']) {
+                        $d['delivery_latitude'] = $d['delivery_longitude'] = null;
                     }
                     DB::table('bill')->where('id', $id)->update($d + ['updated_at' => now()]);
                     DB::table('bill')->where('id', $id)->increment('version');

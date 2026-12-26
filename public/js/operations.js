@@ -1,7 +1,4 @@
 const navigation = document.querySelector('.ops-navigation');
-const orderFilters=document.querySelector('[data-order-filters]');
-if(orderFilters && matchMedia('(max-width:550px)').matches)orderFilters.open=false;
-matchMedia('(max-width:550px)').addEventListener('change',event=>{if(orderFilters)orderFilters.open=!event.matches;});
 const access=JSON.parse(document.body.dataset.opsAccess||'{}');
 document.querySelectorAll('form[method=post]').forEach(form=>{
     const path=new URL(form.getAttribute('action')||location.href,location.href).pathname.split('/').filter(Boolean);

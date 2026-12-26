@@ -7,10 +7,20 @@
 @php($galleryImages=\App\Support\FoodImage::gallery($product))
 <div class="gallery" data-product-gallery>
 <button type="button" class="gallery-open" data-image-open aria-haspopup="dialog" aria-controls="product-image-viewer" aria-label="Phóng to ảnh {{ $product->tensp }}">
-@include('partials.food-picture',['filename'=>$galleryImages[0] ?? $product->img1,'alt'=>$product->tensp,'pictureClass'=>'detail-image','imageId'=>'main-product-image','imageWidth'=>0,'eager'=>true])
+@include('partials.food-picture',['filename'=>$galleryImages[0] ?? $product->img1,'alt'=>$product->tensp,'pictureClass'=>'detail-image','imageId'=>'main-product-image','imageWidth'=>960,'eager'=>true])
 <span class="gallery-open-label" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 3l6 6M21 3l-6 6M21 21l-6-6M3 21l6-6"/></svg></span></button>
 @if(count($galleryImages)>1)
-<div class="thumbnails">@foreach($galleryImages as $filename)<button type="button" data-gallery="{{ \App\Support\FoodImage::url($filename,0) }}" data-gallery-file="{{ $filename }}" aria-label="Xem ảnh {{ $loop->iteration }} của {{ $product->tensp }}" aria-pressed="{{ $loop->first?'true':'false' }}">@include('partials.food-picture',['filename'=>$filename,'alt'=>''])</button>@endforeach</div>
+<div class="thumbnails" role="group" aria-label="Các góc ảnh của món">
+    @foreach($galleryImages as $filename)
+        <button type="button" data-gallery="{{ \App\Support\FoodImage::url($filename, 960) }}"
+                data-gallery-retina="{{ \App\Support\FoodImage::retinaUrl($filename, 960) }}"
+                data-gallery-file="{{ $filename }}"
+                aria-label="Xem ảnh {{ $loop->iteration }} của {{ $product->tensp }}"
+                aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+            @include('partials.food-picture', ['filename'=>$filename, 'alt'=>'', 'imageWidth'=>200])
+        </button>
+    @endforeach
+</div>
 @endif
 
 <p class="gallery-help">Bấm vào ảnh để xem lớn và phóng to chi tiết.</p>
@@ -22,12 +32,19 @@
 <div class="image-viewer-stage" data-image-stage role="group" aria-label="Ảnh sản phẩm" tabindex="0"><div class="image-viewer-viewport" data-image-viewport><div data-image-canvas></div></div><p data-image-error role="status" hidden>Không tải được ảnh. Hãy chọn ảnh khác hoặc mở lại.</p></div>
 <button type="button" class="image-control image-previous" data-image-previous aria-label="Ảnh trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5-7 7 7 7"/></svg></button>
 <button type="button" class="image-control image-next" data-image-next aria-label="Ảnh sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 5 7 7-7 7"/></svg></button>
-<div class="image-viewer-footer"><div class="image-viewer-thumbnails" role="group" aria-label="Chọn ảnh sản phẩm">@foreach($galleryImages as $filename)<button type="button" data-image-select="{{ $loop->index }}" data-image-source="{{ \App\Support\FoodImage::url($filename,0) }}" aria-label="Xem ảnh {{ $loop->iteration }} của {{ $product->tensp }}" aria-pressed="{{ $loop->first?'true':'false' }}">@include('partials.food-picture',['filename'=>$filename,'alt'=>''])</button>@endforeach</div>
+<div class="image-viewer-footer"><div class="image-viewer-thumbnails" role="group" aria-label="Chọn ảnh sản phẩm">@foreach($galleryImages as $filename)<button type="button" data-image-select="{{ $loop->index }}" data-image-source="{{ \App\Support\FoodImage::url($filename,0) }}" aria-label="Xem ảnh {{ $loop->iteration }} của {{ $product->tensp }}" aria-pressed="{{ $loop->first?'true':'false' }}">@include('partials.food-picture',['filename'=>$filename,'alt'=>'','imageWidth'=>200])</button>@endforeach</div>
 <p id="image-viewer-help">Cuộn hoặc chạm hai lần để phóng to · Esc để đóng</p></div>
 </dialog>
 </div>
 <div class="detail-copy"><h1>{{ $product->tensp }}</h1><div class="prices large"><strong>{{ number_format($product->dongiamoi*1000,0,',','.') }}đ</strong>@if($product->dongiacu>$product->dongiamoi)<del>{{ number_format($product->dongiacu*1000,0,',','.') }}đ</del>@endif</div>
 <p class="detail-description">{{ $product->mota }}</p>
+@if($ingredients = config('menu_ingredients')[$product->masp][$product->tensp] ?? null)
+<section class="dish-ingredients">
+    <h2>Thành phần tham khảo</h2>
+    <p>{{ $ingredients }}.</p>
+    <small>Nếu bạn có dị ứng, hãy hỏi Bếp Sớm trước khi đặt món.</small>
+</section>
+@endif
 <form class="add-cart-form" method="post" action="{{ route('cart.add') }}" data-add-cart>@csrf<input type="hidden" name="masp" value="{{ $product->masp }}"><label for="quantity">Số lượng</label><div class="add-cart-controls"><div class="quantity-control"><button type="button" data-step="-1" aria-label="Giảm số lượng">−</button><input id="quantity" name="soluong" type="number" min="1" max="999" value="1" required><button type="button" data-step="1" aria-label="Tăng số lượng">+</button></div><button class="button button-dark" type="submit"><x-icon name="bag"/>Thêm vào giỏ hàng</button></div></form>
 <details class="product-details" open><summary>Thông tin sản phẩm</summary><dl>@foreach(['masp'=>'Mã sản phẩm','xuatxu'=>'Xuất xứ','ngaydang'=>'Ngày đăng','kichthuoc'=>'Kích thước','giongloai'=>'Giống loại'] as $key=>$label)@if($product->$key)<div><dt>{{ $label }}</dt><dd>{{ $product->$key }}</dd></div>@endif @endforeach</dl></details>
 </div></div>

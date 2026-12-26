@@ -22,12 +22,13 @@ class OrderOperations
 
     public const PAYMENT_METHODS = [
         ['id' => 'cod', 'code' => 0, 'title' => 'Thanh toán khi nhận hàng (COD)', 'description' => 'Trả tiền khi bạn nhận được món.', 'icon' => 'box', 'show_qr' => false],
+        ['id' => 'prepaid', 'code' => self::PREPAY, 'title' => 'Thanh toán trước qua chuyển khoản', 'icon' => 'bank', 'show_qr' => false],
         ['id' => 'momo', 'code' => 1, 'title' => 'Ví điện tử MoMo', 'description' => 'Quét mã QR hoặc thanh toán nhanh qua ứng dụng MoMo.', 'icon' => 'momo', 'show_qr' => true],
         ['id' => 'bank', 'code' => 2, 'title' => 'Chuyển khoản ngân hàng', 'description' => 'Chuyển khoản nhanh 24/7 qua mã VietQR.', 'icon' => 'bank', 'show_qr' => true],
         ['id' => 'card', 'code' => 3, 'title' => 'Thẻ Visa / Mastercard', 'description' => 'Thanh toán trực tuyến qua thẻ quốc tế.', 'icon' => 'credit', 'show_qr' => true],
     ];
 
-    public const CHECKOUT_PAYMENT = 'cod';
+    public const PREPAY = 4;
 
     public static function forCustomer(string $username): Builder
     {
@@ -101,6 +102,82 @@ class OrderOperations
         return ['items' => $items, 'fee' => $fee, 'discount' => $discount, 'promotion' => $promotion];
     }
 
+    public static function preview(array $cart, string $code, string $customer): array
+    {
+        return DB::transaction(function () use ($cart, $code, $customer) {
+            [$lines, $subtotal, $discount, $code, $fee] = self::price(array_column($cart, 'quantity', 'id'), $code, $customer);
+            foreach ($lines as [$product, $quantity]) {
+                if ((int) $cart[$product->masp]['price'] !== (int) $product->dongiamoi) {
+                    self::fail('Giá món đã đổi. Xóa mã và kiểm tra lại giá khi đặt hàng.');
+                }
+            }
+
+            return self::checkoutQuote($cart, $fee, $discount, $code);
+        });
+    }
+
+    private static function price(array $quantities, string $promotion, ?string $customer): array
+    {
+        $lines = [];
+        $subtotal = 0;
+        ksort($quantities);
+        foreach ($quantities as $productId => $quantity) {
+            if (! $quantity) {
+                continue;
+            }
+            $p = DB::table('sanpham1')->where('masp', $productId)->lockForUpdate()->first();
+            if (! $p || ! $p->enable || $p->deleted_at || ! DB::table('sanpham_nhom')->where('id', $p->nhom_id)->where('visible', true)->exists()) {
+                self::fail('Một món không còn bán. Hãy cập nhật lại thực đơn.');
+            }
+            if (! ShopSettings::productAvailable($p)) {
+                self::fail($p->tensp.' không bán trong khung giờ hiện tại.');
+            }
+            if ($quantity < 1 || $quantity > 999) {
+                self::fail('Số lượng mỗi món phải từ 1 đến 999.');
+            }
+            if ($p->stock !== null && $p->stock < $quantity) {
+                self::fail($p->tensp.' chỉ còn '.$p->stock.' '.$p->unit.'.');
+            }
+            $subtotal += $p->dongiamoi * $quantity;
+            $lines[] = [$p, $quantity];
+        }
+        if (! $lines) {
+            self::fail('Chọn ít nhất một món để tạo đơn.');
+        }
+        $settings = ShopSettings::assertOrdering($subtotal);
+        $discount = 0;
+        $code = strtoupper(trim($promotion));
+        if ($code !== '') {
+            $promo = DB::table('shop_promotions')->where('code', $code)->lockForUpdate()->first();
+            if (! $promo || ! $promo->active || now()->lt($promo->starts_at) || now()->gt($promo->ends_at) || $promo->used >= $promo->usage_limit || $subtotal < $promo->minimum) {
+                self::fail('Mã ưu đãi không hợp lệ, đã hết lượt hoặc chưa đủ giá trị đơn tối thiểu.');
+            }
+            $customers = json_decode($promo->customer_ids ?? '[]', true);
+            if ($customers && ! in_array($customer, $customers, true)) {
+                self::fail('Mã này không áp dụng cho tài khoản khách đã chọn.');
+            }
+            $productIds = json_decode($promo->product_ids ?? '[]', true);
+            $categories = json_decode($promo->category_ids ?? '[]', true);
+            $eligible = 0;
+            foreach ($lines as [$product,$quantity]) {
+                if ((! $productIds && ! $categories) || in_array((string) $product->masp, $productIds, true) || in_array((int) $product->nhom_id, $categories, true)) {
+                    $eligible += $product->dongiamoi * $quantity;
+                }
+            }
+            if (! $eligible) {
+                self::fail('Trong đơn chưa có món thuộc phạm vi mã ưu đãi.');
+            }
+            $discount = $promo->type === 'percent' ? (int) floor($eligible * $promo->value / 100) : $promo->value;
+            $discount = min($eligible, $discount, $promo->maximum ?? $eligible);
+        }
+        $fee = (int) ($settings['delivery_fee'] ?? 0);
+        if ($subtotal + $fee > 2000000) {
+            self::fail('Giá trị đơn vượt giới hạn 2.000.000.000đ. Hãy chia thành các đơn nhỏ hơn.');
+        }
+
+        return [$lines, $subtotal, $discount, $code, $fee];
+    }
+
     public static function create(array $data, array $quantities, string $key, ?string $customer = null, ?array $approvedQuote = null): int
     {
         return DB::transaction(function () use ($data, $quantities, $key, $customer, $approvedQuote) {
@@ -110,62 +187,7 @@ class OrderOperations
             if ($existing) {
                 return $existing->id;
             }
-            $lines = [];
-            $subtotal = 0;
-            ksort($quantities);
-            foreach ($quantities as $productId => $quantity) {
-                if (! $quantity) {
-                    continue;
-                }
-                $p = DB::table('sanpham1')->where('masp', $productId)->lockForUpdate()->first();
-                if (! $p || ! $p->enable || $p->deleted_at || ! DB::table('sanpham_nhom')->where('id', $p->nhom_id)->where('visible', true)->exists()) {
-                    self::fail('Một món không còn bán. Hãy cập nhật lại thực đơn.');
-                }
-                if (! ShopSettings::productAvailable($p)) {
-                    self::fail($p->tensp.' không bán trong khung giờ hiện tại.');
-                }
-                if ($quantity < 1 || $quantity > 999) {
-                    self::fail('Số lượng mỗi món phải từ 1 đến 999.');
-                }
-                if ($p->stock !== null && $p->stock < $quantity) {
-                    self::fail($p->tensp.' chỉ còn '.$p->stock.' '.$p->unit.'.');
-                }
-                $subtotal += $p->dongiamoi * $quantity;
-                $lines[] = [$p, $quantity];
-            }
-            if (! $lines) {
-                self::fail('Chọn ít nhất một món để tạo đơn.');
-            }
-            $settings = ShopSettings::assertOrdering($subtotal);
-            $discount = 0;
-            $code = strtoupper(trim($data['promotion_code'] ?? ''));
-            if ($code !== '') {
-                $promo = DB::table('shop_promotions')->where('code', $code)->lockForUpdate()->first();
-                if (! $promo || ! $promo->active || now()->lt($promo->starts_at) || now()->gt($promo->ends_at) || $promo->used >= $promo->usage_limit || $subtotal < $promo->minimum) {
-                    self::fail('Mã ưu đãi không hợp lệ, đã hết lượt hoặc chưa đủ giá trị đơn tối thiểu.');
-                }
-                $customers = json_decode($promo->customer_ids ?? '[]', true);
-                if ($customers && ! in_array($customer, $customers, true)) {
-                    self::fail('Mã này không áp dụng cho tài khoản khách đã chọn.');
-                }
-                $productIds = json_decode($promo->product_ids ?? '[]', true);
-                $categories = json_decode($promo->category_ids ?? '[]', true);
-                $eligible = 0;
-                foreach ($lines as [$product,$quantity]) {
-                    if ((! $productIds && ! $categories) || in_array((string) $product->masp, $productIds, true) || in_array((int) $product->nhom_id, $categories, true)) {
-                        $eligible += $product->dongiamoi * $quantity;
-                    }
-                }
-                if (! $eligible) {
-                    self::fail('Trong đơn chưa có món thuộc phạm vi mã ưu đãi.');
-                }
-                $discount = $promo->type === 'percent' ? (int) floor($eligible * $promo->value / 100) : $promo->value;
-                $discount = min($eligible, $discount, $promo->maximum ?? $eligible);
-            }
-            $fee = (int) ($settings['delivery_fee'] ?? 0);
-            if ($subtotal + $fee > 2000000) {
-                self::fail('Giá trị đơn vượt giới hạn 2.000.000.000đ. Hãy chia thành các đơn nhỏ hơn.');
-            }
+            [$lines, $subtotal, $discount, $code, $fee] = self::price($quantities, $data['promotion_code'] ?? '', $customer);
             if ($approvedQuote !== null) {
                 $pricedItems = [];
                 foreach ($lines as [$product, $quantity]) {
@@ -188,8 +210,10 @@ class OrderOperations
             if ($code !== '') {
                 DB::table('shop_promotions')->where('code', $code)->increment('used');
             }
-            $paymentMethod = self::paymentMethod(self::CHECKOUT_PAYMENT);
+            $paymentMethod = self::paymentMethod(($data['payment_method'] ?? '') === 'prepaid' ? 'prepaid' : 'cod');
             $id = DB::table('bill')->insertGetId([
+                'delivery_latitude' => $data['delivery_latitude'] ?? null,
+                'delivery_longitude' => $data['delivery_longitude'] ?? null,
                 'name' => $data['name'], 'address' => $data['address'], 'tel' => $data['tel'], 'email' => $data['email'],
                 'total' => $subtotal - $discount + $fee, 'pttt' => $paymentMethod['code'], 'status' => 'pending', 'payment_status' => 'unpaid',
                 'customer_note' => $data['customer_note'] ?? null, 'delivery_fee' => $fee, 'discount' => $discount,

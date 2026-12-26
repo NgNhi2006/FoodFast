@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="{{ asset('css/add-to-cart.css') }}?v={{ filemtime(public_path('css/add-to-cart.css')) }}">
 <script defer src="{{ asset('js/add-to-cart.js') }}?v={{ filemtime(public_path('js/add-to-cart.js')) }}"></script>
 @if(request()->routeIs('cart'))
+<link rel="stylesheet" href="{{ asset('css/account-dashboard.css') }}?v={{ filemtime(public_path('css/account-dashboard.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/cart.css') }}?v={{ filemtime(public_path('css/cart.css')) }}">
 <script defer src="{{ asset('js/cart.js') }}?v={{ filemtime(public_path('js/cart.js')) }}"></script>
 @endif
@@ -39,13 +40,13 @@
 <a @class(['active'=>request()->routeIs('about')]) href="{{ route('about') }}">Giới thiệu</a>
 <a @class(['active'=>request()->routeIs('news','news.article') || request()->is('tin-tuc','tin-tuc/*','tintuc.php')]) href="{{ route('news') }}">Chuyện Bếp Sớm</a>
 <a @class(['active'=>request()->routeIs('contact')]) href="{{ route('contact') }}">Liên hệ</a>
-@if(session('user'))<a href="{{ route('orders') }}">Đơn hàng</a>@endif
+@if(session('user'))<a @class(['active'=>request()->routeIs('orders','orders.legacy')]) href="{{ route('orders') }}">Đơn hàng</a>@endif
 </nav>
 <div class="header-actions">
 @if(session('user'))
 <details class="account-menu"><summary><x-icon name="user"/><span>{{ session('user') }}</span></summary><div>
 <a href="{{ route('account.profile') }}" @if(request()->routeIs('account.profile')) aria-current="page" @endif>Tài khoản của tôi</a>
-<a href="{{ route('orders') }}">Đơn hàng của tôi</a>@if($currentAccount?->isAdmin())<a href="{{ route('admin') }}">Quản trị</a>@endif
+@if($currentAccount?->isAdmin())<a href="{{ route('admin') }}">Quản trị</a>@endif
 <a href="{{ route('account.security') }}">Bảo mật tài khoản</a>
 <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Đăng xuất</button></form>
 </div></details>

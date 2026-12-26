@@ -102,7 +102,7 @@
             <dl class="ops-od-readonly" data-od-view @if($hasDetailsError) hidden @endif>
                 <div><dt>Họ tên</dt><dd>{{ $order->name }}</dd></div>
                 <div><dt>Số điện thoại</dt><dd>{{ $order->tel }}</dd></div>
-                <div class="ops-od-wide"><dt>Địa chỉ</dt><dd>{{ $order->address }}</dd></div>
+                <div class="ops-od-wide"><dt>Địa chỉ</dt><dd>{{ $order->address }} @include('partials.order-pin')</dd></div>
                 <div><dt>Nhân viên phụ trách</dt><dd>{{ $assignedStaff ? ($assignedStaff->hoten ?: $assignedStaff->tendangnhap) : 'Chưa phân công' }}</dd></div>
                 <div class="ops-od-wide"><dt>Ghi chú nội bộ</dt><dd>{{ $order->internal_note ?: 'Không có' }}</dd></div>
             </dl>
@@ -143,12 +143,15 @@
     <div class="ops-od-col">
         {{-- Card: Cập nhật xử lý --}}
         <section class="ops-panel">
-            <div class="ops-panel-heading"><h2>Cập nhật xử lý</h2></div>
+            <div class="ops-panel-heading"><h2>{{ $forwardStates ? 'Bước tiếp theo' : 'Trạng thái đơn' }}</h2></div>
             <div class="ops-panel-copy ops-od-actions-body">
                 @if(!$forwardStates && !$cancelStates)
                     <p class="ops-od-muted">Đơn đã kết thúc. Lịch sử và chứng từ được giữ để đối soát.</p>
                 @else
                     @if($forwardStates)
+                        @if((int) $order->pttt === \App\Support\OrderOperations::PREPAY && $remainingDue > 0)
+                            <strong class="ops-od-due">Đơn trả trước còn thiếu tiền. Kiểm tra chuyển khoản trước khi xử lý.</strong>
+                        @endif
                         @php($primaryNext = $forwardStates[0])
                         @php($primaryLabel = match($primaryNext){ 'confirmed' => 'Xác nhận đơn', 'preparing' => 'Bắt đầu chuẩn bị', 'ready' => 'Báo sẵn sàng giao', 'delivering' => 'Bắt đầu giao', 'completed' => 'Hoàn thành đơn', default => \App\Support\OrderOperations::STATUSES[$primaryNext] ?? $primaryNext })
                         <form class="ops-transition" method="post" action="{{ route('ops.action',['orders',$order->id]) }}">
@@ -183,7 +186,7 @@
         {{-- Card: Thu / hoàn tiền --}}
         @if(\App\Support\OperationsAccess::allows($currentAccount,'payments','collect'))
         <section class="ops-panel">
-            <div class="ops-panel-heading"><h2>Thu / hoàn tiền</h2></div>
+            <div class="ops-panel-heading"><h2>Đối soát tiền</h2></div>
             <div class="ops-panel-copy ops-od-pay-summary">
                 <dl class="ops-od-pay-dl">
                     <div><dt>Phương thức</dt><dd><strong>{{ $orderMethod['title'] }}</strong></dd></div>
@@ -200,7 +203,7 @@
                         <input type="hidden" name="request_key" value="{{ Str::uuid() }}">
                         <input type="hidden" name="amount" value="{{ $remainingDue }}">
                         <input type="hidden" name="note" value="Xác nhận đã nhận đủ tiền thực tế">
-                        <button class="button button-dark ops-od-primary-btn" type="submit">Xác nhận đã thanh toán ({{ number_format($remainingDue,0,',','.') }}đ)</button>
+                        <button class="button button-outline ops-od-primary-btn" type="submit">Ghi nhận đã thu đủ ({{ number_format($remainingDue,0,',','.') }}đ)</button>
                     </form>
                 @endif
 

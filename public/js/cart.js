@@ -5,6 +5,8 @@
  const timers=new Map(),forms=[...cart.querySelectorAll('[data-cart-quantity]')];
  let queue=Promise.resolve(),pending=0;
  const checkout=cart.querySelector('[data-checkout]'),order=checkout.querySelector('[type=submit]');
+ const quoteInput=checkout.elements.checkout_quote;
+ const quote=JSON.parse(quoteInput.value);
  const lockCheckout=()=>{const busy=pending>0||timers.size>0;order.disabled=busy;cart.querySelectorAll('.basket-remove,.basket-clear').forEach(button=>button.disabled=busy);};
  const sync=form=>{
   const input=form.querySelector('input[name=soluong]'),value=Number(input.value);
@@ -29,7 +31,9 @@
     delete form.dataset.retryQuantity;
     form.closest('[data-cart-item]').querySelector('[data-cart-subtotal]').textContent=money(data.subtotal);
     cart.querySelectorAll('[data-cart-total]').forEach(el=>el.textContent=money(data.total));
-    cart.querySelectorAll('[data-cart-grand]').forEach(el=>el.textContent=money(data.total+Number(el.dataset.deliveryFee||0)));
+    quote.items[form.dataset.quoteItem].quantity=data.quantity;
+    quoteInput.value=JSON.stringify(quote);
+    cart.querySelectorAll('[data-cart-grand]').forEach(el=>el.textContent=money(data.total+(quote.fee-quote.discount)*1000));
     cart.querySelectorAll('[data-cart-count]').forEach(el=>el.textContent=String(data.count));
     document.querySelectorAll('.cart-count').forEach(el=>el.textContent=String(data.count));
     const header=document.querySelector('.cart-link');if(header)header.setAttribute('aria-label',`Giỏ hàng, ${data.count} món`);
@@ -52,48 +56,4 @@
  });
  // Wait for pending quantities before allowing a real checkout submission.
  checkout.addEventListener('submit',event=>{if(pending||timers.size){event.preventDefault();forms.forEach(form=>{if(timers.has(form))save(form);});}},true);
- // Collapsible payment method picker.
- const picker=cart.querySelector('[data-payment-picker]');
- if(picker){
-  const trigger=picker.querySelector('[data-payment-trigger]');
-  const panel=picker.querySelector('[data-payment-panel]');
-  const input=picker.querySelector('[data-payment-input]');
-  const selectedIcon=picker.querySelector('[data-payment-selected-icon]');
-  const selectedTitle=picker.querySelector('[data-payment-selected-title]');
-  const selectedDesc=picker.querySelector('[data-payment-selected-desc]');
-  const submitLabel=checkout.querySelector('[data-checkout-label]');
-  const options=[...picker.querySelectorAll('[data-payment-option]')];
-  const setOpen=open=>{
-   picker.classList.toggle('is-open',open);
-   trigger.setAttribute('aria-expanded',String(open));
-   panel.inert=!open;
-  };
-  setOpen(false);
-  trigger.addEventListener('click',()=>setOpen(!picker.classList.contains('is-open')));
-  options.forEach(option=>option.addEventListener('click',()=>{
-   const id=option.dataset.paymentOption;
-   input.value=id;
-   selectedTitle.textContent=option.dataset.title;
-   selectedDesc.textContent=option.dataset.description;
-   selectedIcon.innerHTML=option.querySelector('[data-option-icon]').innerHTML;
-   if(submitLabel){
-    submitLabel.textContent=option.dataset.showQr==='1'?'Đặt hàng & quét QR':'Đặt hàng';
-   }
-   options.forEach(btn=>{
-    const active=btn===option;
-    btn.classList.toggle('is-selected',active);
-    btn.setAttribute('aria-checked',String(active));
-   });
-   setOpen(false);
-   trigger.focus();
-  }));
-  picker.addEventListener('keydown',event=>{
-   if(event.key==='Escape'&&picker.classList.contains('is-open')){
-    event.preventDefault();setOpen(false);trigger.focus();
-   }
-  });
-  document.addEventListener('click',event=>{
-   if(picker.classList.contains('is-open')&&!picker.contains(event.target))setOpen(false);
-  });
- }
 })();

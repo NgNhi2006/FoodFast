@@ -23,11 +23,11 @@ DB::transaction(function(){
 if(in_array('--cleanup',$argv)){echo "UI fixtures removed from test database.\n";exit;}
 DB::table('taikhoan')->insert(['tendangnhap'=>'__ops_ui_owner','matkhau'=>Hash::make('UI-operations-2026!'),'hoten'=>'Chủ quán kiểm thử','email'=>'operations-ui@example.test','enable'=>1,'role'=>'admin','session_version'=>1,'password_change_required'=>0]);
 DB::table('sanpham1')->insert(['masp'=>'OPS-UI-MEAL','nhom_id'=>3242,'tensp'=>'Bánh mì ca sáng (kiểm thử)','dongiacu'=>40,'dongiamoi'=>40,'img1'=>'a1.jpg','enable'=>1,'stock'=>50]);
-$states=['pending','pending','confirmed','preparing','delivering','completed','cancelled'];
+$states=['pending','pending','confirmed','preparing','ready','delivering','completed','cancelled'];
 foreach($states as $i=>$state){
     $id=Orders::create(['name'=>'Khách kiểm thử '.($i+1),'address'=>'Địa chỉ kiểm thử','tel'=>'0900000000','email'=>'operations-ui@example.test','customer_note'=>$i===3?'Ít cay. Gói riêng nước sốt.':null],['OPS-UI-MEAL'=>2], 'ops-ui-'.($i+1),'__ops_ui_owner');
     if($state==='cancelled') Orders::transition($id,'cancelled',1,'Khách đổi lịch nhận');
-    else foreach(['confirmed','preparing','delivering','completed'] as $j=>$next){if($state==='pending')break;Orders::transition($id,$next,$j+1);if($state===$next)break;}
+    else foreach(['confirmed','preparing','ready','delivering','completed'] as $j=>$next){if($state==='pending')break;Orders::transition($id,$next,$j+1);if($state===$next)break;}
     if($state==='completed') Orders::payment($id,80000,'ops-ui-payment-'.$i,'UI-CASH','Chứng từ kiểm thử');
 }
 DB::table('lienhe')->insert(['hoten'=>'Khách cần hỗ trợ (kiểm thử)','sdt'=>900000000,'email'=>'operations-ui@example.test','noidung'=>'Tôi muốn ghi chú ít ngọt cho đơn vừa đặt.','status'=>'new','created_at'=>now()]);

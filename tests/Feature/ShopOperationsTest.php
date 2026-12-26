@@ -56,6 +56,18 @@ class ShopOperationsTest extends TestCase
         $this->get('/quan-tri/content/preview')->assertOk()->assertSee('Đang xem trước');
     }
 
+    public function test_dashboard_keeps_queue_and_filters_available_without_the_chart_manifest(): void
+    {
+        app(\Illuminate\Foundation\Vite::class)->useBuildDirectory('build-missing-in-test');
+        $this->order();
+
+        $this->get('/quan-tri/dashboard?range=all')
+            ->assertOk()
+            ->assertSee('Biểu đồ tạm thời không tải được')
+            ->assertSee('Xử lý ngay')
+            ->assertSee('Áp dụng');
+    }
+
     public function test_duplicate_submission_is_one_order_and_reserves_stock_once(): void
     {
         $key = (string) Str::uuid();
@@ -91,7 +103,7 @@ class ShopOperationsTest extends TestCase
     public function test_cash_is_independent_from_completion_and_refunds_are_bounded(): void
     {
         $id = $this->order();
-        foreach (['confirmed', 'preparing', 'delivering', 'completed'] as $i => $s) {
+        foreach (['confirmed', 'preparing', 'ready', 'delivering', 'completed'] as $i => $s) {
             Orders::transition($id, $s, $i + 1);
         }
         $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'unpaid']);
@@ -125,6 +137,10 @@ class ShopOperationsTest extends TestCase
         }
         $this->post('/quan-tri/kitchen/'.$id.'/action', ['action' => 'payment', 'amount' => 100, 'request_key' => (string) Str::uuid()])->assertForbidden();
         $this->post('/quan-tri/kitchen/'.$id.'/action', ['action' => 'transition', 'status' => 'preparing', 'version' => 2])->assertSessionHasNoErrors();
+        $this->post('/quan-tri/kitchen/'.$id.'/action', ['action' => 'transition', 'status' => 'completed', 'version' => 3])->assertForbidden();
+        $this->withHeader('X-KDS-Ajax', '1')->postJson('/quan-tri/kitchen/'.$id.'/action', ['action' => 'transition', 'status' => 'ready', 'version' => 3])->assertOk()->assertJsonPath('status', 'ready');
+        $this->post('/quan-tri/kitchen/'.$id.'/action', ['action' => 'transition', 'status' => 'delivering', 'version' => 4])->assertForbidden();
+        $this->assertDatabaseHas('bill', ['id' => $id, 'status' => 'ready']);
     }
 
     public function test_settings_and_promotion_are_enforced_at_checkout(): void
@@ -138,10 +154,61 @@ class ShopOperationsTest extends TestCase
         $this->post('/quan-tri/orders/new', $this->data() + ['request_key' => (string) Str::uuid(), 'quantities' => ['OPS-TEST' => 1], 'promotion_code' => 'OPS10'])->assertSessionHasErrors('order');
     }
 
+    public function test_checkout_requires_review_of_new_price_without_using_promotion_or_stock_early(): void
+    {
+        ShopSettings::put('operations', ['delivery_fee' => 12]);
+        DB::table('shop_promotions')->insert(['code' => 'TEST5', 'type' => 'fixed', 'value' => 5, 'minimum' => 0, 'starts_at' => now()->subDay(), 'ends_at' => now()->addDay(), 'usage_limit' => 1]);
+        $this->post('/gio-hang', ['masp' => 'OPS-TEST', 'soluong' => 1]);
+        $originalQuote = $this->get('/gio-hang')->viewData('checkoutQuote');
+        DB::table('sanpham1')->where('masp', 'OPS-TEST')->update(['dongiamoi' => 49]);
+        $before = DB::table('bill')->count();
+        $form = ['hoten' => 'TEST', 'diachi' => 'TEST', 'dienthoai' => '0900000000', 'email' => 'test@example.test', 'promotion_code' => 'TEST5'];
+
+        $this->post('/dat-hang', $form + ['checkout_quote' => json_encode($originalQuote)])
+            ->assertRedirect(route('cart'))->assertSessionHas('checkout_price_preview');
+        $this->assertSame($before, DB::table('bill')->count());
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 5]);
+        $this->assertDatabaseHas('shop_promotions', ['code' => 'TEST5', 'used' => 0]);
+
+        $newQuote = $this->get('/gio-hang')->assertSee('56.000đ')->viewData('checkoutQuote');
+        $this->post('/dat-hang', $form + ['checkout_quote' => json_encode($newQuote)])
+            ->assertRedirect(route('orders'));
+        $this->assertSame($before + 1, DB::table('bill')->count());
+        $this->assertDatabaseHas('bill', ['total' => 56, 'discount' => 5, 'pttt' => 0]);
+        $this->assertDatabaseHas('shop_promotions', ['code' => 'TEST5', 'used' => 1]);
+    }
+
+    public function test_order_search_accepts_its_displayed_code_and_queue_reports_new_orders(): void
+    {
+        $before = $this->getJson('/quan-tri/orders', ['X-Order-Queue' => '1'])->json();
+        $id = $this->order();
+        $code = Orders::orderCode(DB::table('bill')->where('id', $id)->first());
+        $this->get('/quan-tri/orders?'.http_build_query(['q' => strtolower($code), 'status' => 'pending']))
+            ->assertOk()->assertViewHas('rows', fn ($rows) => $rows->total() === 1 && $rows->first()->id == $id);
+        $this->get('/quan-tri/orders?'.http_build_query(['q' => '#'.$id, 'status' => 'completed']))
+            ->assertOk()->assertViewHas('rows', fn ($rows) => $rows->total() === 0);
+        $this->getJson('/quan-tri/orders', ['X-Order-Queue' => '1'])
+            ->assertJsonPath('latestId', $id)->assertJsonPath('pending', $before['pending'] + 1);
+    }
+
+    public function test_customer_checkout_rejects_unverified_online_methods_and_keeps_the_cart(): void
+    {
+        $this->post('/gio-hang', ['masp' => 'OPS-TEST', 'soluong' => 1]);
+        $quote = $this->get('/gio-hang')->assertDontSee('Thẻ Visa')->viewData('checkoutQuote');
+        $before = DB::table('bill')->count();
+        foreach (['momo', 'bank', 'card'] as $method) {
+            $this->post('/dat-hang', [
+                'hoten' => 'TEST', 'diachi' => 'TEST', 'dienthoai' => '0900000000', 'email' => 'test@example.test',
+                'payment_method' => $method, 'checkout_quote' => json_encode($quote),
+            ])->assertSessionHasErrors('payment_method')->assertSessionHas('cart');
+        }
+        $this->assertSame($before, DB::table('bill')->count());
+    }
+
     public function test_report_totals_and_csv_match_original_records(): void
     {
         $id = $this->order();
-        foreach (['confirmed', 'preparing', 'delivering', 'completed'] as $i => $s) {
+        foreach (['confirmed', 'preparing', 'ready', 'delivering', 'completed'] as $i => $s) {
             Orders::transition($id, $s, $i + 1);
         }
         Orders::payment($id, 30000, (string) Str::uuid(), null, null);

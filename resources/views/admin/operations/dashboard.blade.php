@@ -1,6 +1,12 @@
 @extends('layouts.admin')
 @section('title', $title)
 @php
+    try {
+        $chartTags = app(\Illuminate\Foundation\Vite::class)('resources/js/dashboard-charts.js');
+    } catch (\Illuminate\Foundation\ViteException $exception) {
+        report($exception);
+        $chartTags = null;
+    }
     $activeRange = request('range', 'today');
     $rangeQuery = array_filter(['range' => $activeRange, 'from' => request('from'), 'to' => request('to')]);
     $dashboardPayload = [
@@ -44,6 +50,7 @@
             <p>Theo dõi vận hành, doanh thu và việc cần xử lý trong ca.</p>
         </div>
         <div class="dash-header-controls">
+            @if($chartTags)
             <form class="dash-range-form" method="get" action="{{ route('admin.index', 'dashboard') }}" data-dash-range-form>
                 <div class="dash-range-picker">
                     <x-icon name="calendar"/>
@@ -71,6 +78,7 @@
                     </div>
                 </div>
             </form>
+            @endif
             <a class="button button-dark dash-create-btn" href="{{ route('ops.create') }}"><x-icon name="plus"/><span>Tạo đơn</span></a>
         </div>
     </header>
@@ -83,6 +91,14 @@
         </div>
         <a class="button button-dark dash-alert-btn" href="{{ route('admin.index', ['orders', 'status' => 'pending']) }}">Xử lý ngay <x-icon name="arrow"/></a>
     </div>
+
+    @unless($chartTags)
+        <p class="ops-note" data-dashboard-fallback>Biểu đồ tạm thời không tải được. Số liệu và hàng chờ vẫn dùng được.</p>
+        <form class="ops-filters" method="get" action="{{ route('admin.index', 'dashboard') }}">
+            @include('admin.operations.dates')
+            <button type="submit" class="button button-dark">Áp dụng</button>
+        </form>
+    @endunless
 
     {{-- Row 1: 4 Financial KPI Cards --}}
     <section class="dash-kpi-grid" aria-label="Chỉ số tài chính">
@@ -109,6 +125,7 @@
     </section>
 
     {{-- Row 2: Revenue Charts (2:1) --}}
+    @if($chartTags)
     <section class="dash-grid-2-1" aria-label="Biểu đồ doanh thu">
         <article class="ops-panel dash-card">
             <div class="ops-panel-heading dash-card-head">
@@ -162,6 +179,7 @@
             </div>
         </article>
     </section>
+    @endif
 
     {{-- Row 3: Actionable Orders + Shift Notes & Top Items (2:1) --}}
     <section class="dash-grid-2-1" aria-label="Vận hành và món bán chạy">
@@ -175,6 +193,9 @@
                         </a>
                         <a class="dash-pill state-preparing" href="{{ route('admin.index', ['orders', 'status' => 'preparing']) }}">
                             Đang chuẩn bị <strong data-pill="preparing">{{ $liveCounts['preparing'] ?? 0 }}</strong>
+                        </a>
+                        <a class="dash-pill state-ready" href="{{ route('admin.index', ['orders', 'status' => 'ready']) }}">
+                            Sẵn sàng giao <strong data-pill="ready">{{ $liveCounts['ready'] ?? 0 }}</strong>
                         </a>
                         <a class="dash-pill state-delivering" href="{{ route('admin.index', ['orders', 'status' => 'delivering']) }}">
                             Đang giao <strong data-pill="delivering">{{ $liveCounts['delivering'] ?? 0 }}</strong>
@@ -258,5 +279,5 @@
 
     <script type="application/json" id="dashboard-initial-data">{!! json_encode($dashboardPayload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
 </div>
-@vite('resources/js/dashboard-charts.js')
+{{ $chartTags }}
 @endsection

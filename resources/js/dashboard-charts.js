@@ -321,6 +321,7 @@ if (root && dataNode) {
         if (state.liveCounts) {
             setText('[data-pill="pending"]', String(state.liveCounts.pending ?? 0));
             setText('[data-pill="preparing"]', String(state.liveCounts.preparing ?? 0));
+            setText('[data-pill="ready"]', String(state.liveCounts.ready ?? 0));
             setText('[data-pill="delivering"]', String(state.liveCounts.delivering ?? 0));
         }
 

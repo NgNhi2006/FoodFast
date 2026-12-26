@@ -7,7 +7,7 @@ use Illuminate\Validation\ValidationException;
 
 class OrderOperations
 {
-    public const STATUSES = ['legacy' => 'Chưa phân loại', 'pending' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị', 'delivering' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã hủy', 'rejected' => 'Từ chối'];
+    public const STATUSES = ['legacy' => 'Chưa phân loại', 'pending' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị', 'ready' => 'Sẵn sàng giao', 'delivering' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã hủy', 'rejected' => 'Từ chối'];
 
     public const PAYMENTS = ['unknown' => 'Chưa đối soát', 'unpaid' => 'Chưa thu', 'partial' => 'Thu một phần', 'paid' => 'Đã thu', 'refund_due' => 'Cần hoàn', 'refunded' => 'Đã hoàn'];
 
@@ -25,6 +25,8 @@ class OrderOperations
         ['id' => 'bank', 'code' => 2, 'title' => 'Chuyển khoản ngân hàng', 'description' => 'Chuyển khoản nhanh 24/7 qua mã VietQR.', 'icon' => 'bank', 'show_qr' => true],
         ['id' => 'card', 'code' => 3, 'title' => 'Thẻ Visa / Mastercard', 'description' => 'Thanh toán trực tuyến qua thẻ quốc tế.', 'icon' => 'credit', 'show_qr' => true],
     ];
+
+    public const CHECKOUT_PAYMENT = 'cod';
 
     public static function paymentMethod(?string $id = null): array
     {
@@ -70,8 +72,9 @@ class OrderOperations
 
     public const NEXT = [
         'legacy' => ['pending', 'confirmed', 'completed', 'cancelled'],
-        'pending' => ['confirmed', 'rejected', 'cancelled'], 'confirmed' => ['preparing', 'completed', 'cancelled'],
-        'preparing' => ['delivering', 'completed', 'cancelled'], 'delivering' => ['completed', 'cancelled'],
+        'pending' => ['confirmed', 'rejected', 'cancelled'], 'confirmed' => ['preparing', 'cancelled'],
+        'preparing' => ['ready', 'cancelled'], 'ready' => ['delivering', 'cancelled'],
+        'delivering' => ['completed', 'cancelled'],
         'completed' => [], 'cancelled' => [], 'rejected' => [],
     ];
 
@@ -81,9 +84,19 @@ class OrderOperations
         Audit::record($action, 'orders', (string) $id);
     }
 
-    public static function create(array $data, array $quantities, string $key, ?string $customer = null): int
+    public static function checkoutQuote(array $cart, int $fee, int $discount = 0, string $promotion = ''): array
     {
-        return DB::transaction(function () use ($data, $quantities, $key, $customer) {
+        $items = [];
+        foreach ($cart as $id => $item) {
+            $items[$id] = ['price' => (int) $item['price'], 'quantity' => (int) $item['quantity']];
+        }
+
+        return ['items' => $items, 'fee' => $fee, 'discount' => $discount, 'promotion' => $promotion];
+    }
+
+    public static function create(array $data, array $quantities, string $key, ?string $customer = null, ?array $approvedQuote = null): int
+    {
+        return DB::transaction(function () use ($data, $quantities, $key, $customer, $approvedQuote) {
             // Serialize submissions by this authenticated actor, then check the unique request key.
             DB::table('taikhoan')->where('tendangnhap', session('user'))->lockForUpdate()->first();
             $existing = DB::table('bill')->where('request_key', $key)->first();
@@ -141,13 +154,34 @@ class OrderOperations
                 }
                 $discount = $promo->type === 'percent' ? (int) floor($eligible * $promo->value / 100) : $promo->value;
                 $discount = min($eligible, $discount, $promo->maximum ?? $eligible);
-                DB::table('shop_promotions')->where('code', $code)->increment('used');
             }
             $fee = (int) ($settings['delivery_fee'] ?? 0);
             if ($subtotal + $fee > 2000000) {
                 self::fail('Giá trị đơn vượt giới hạn 2.000.000.000đ. Hãy chia thành các đơn nhỏ hơn.');
             }
-            $paymentMethod = self::paymentMethod($data['payment_method'] ?? 'cod');
+            if ($approvedQuote !== null) {
+                $pricedItems = [];
+                foreach ($lines as [$product, $quantity]) {
+                    $pricedItems[$product->masp] = ['price' => $product->dongiamoi, 'quantity' => $quantity];
+                }
+                $quote = self::checkoutQuote($pricedItems, $fee, $discount, $code);
+                $approvedItems = $approvedQuote['items'] ?? [];
+                if (! is_array($approvedItems)) {
+                    $approvedItems = [];
+                }
+                ksort($approvedItems);
+                ksort($quote['items']);
+                if ($approvedItems !== $quote['items']
+                    || ($approvedQuote['fee'] ?? null) !== $fee
+                    || ($approvedQuote['discount'] ?? null) !== $discount
+                    || ($approvedQuote['promotion'] ?? null) !== $code) {
+                    throw new CheckoutPriceChanged($quote);
+                }
+            }
+            if ($code !== '') {
+                DB::table('shop_promotions')->where('code', $code)->increment('used');
+            }
+            $paymentMethod = self::paymentMethod(self::CHECKOUT_PAYMENT);
             $id = DB::table('bill')->insertGetId([
                 'name' => $data['name'], 'address' => $data['address'], 'tel' => $data['tel'], 'email' => $data['email'],
                 'total' => $subtotal - $discount + $fee, 'pttt' => $paymentMethod['code'], 'status' => 'pending', 'payment_status' => 'unpaid',

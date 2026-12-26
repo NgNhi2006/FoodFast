@@ -1,3 +1,8 @@
+const authToast = document.querySelector('[data-auth-toast]');
+if (authToast) {
+ window.setTimeout(() => authToast.remove(), 3500);
+}
+
 document.querySelector('.menu-toggle')?.addEventListener('click',function(){
  const open=this.getAttribute('aria-expanded')!=='true';
  this.setAttribute('aria-expanded',String(open));

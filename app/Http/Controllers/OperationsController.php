@@ -42,10 +42,20 @@ class OperationsController extends Controller
         $d = $r->validate(['q' => 'nullable|string|max:200', 'status' => ['nullable', Rule::in(array_keys(Orders::STATUSES))],
             'payment' => ['nullable', Rule::in(array_keys(Orders::PAYMENTS))], 'assigned' => 'nullable|string|max:50']);
         $q = DB::table('bill');
-        if (! empty($d['q'])) {
-            $q->where(function ($q) use ($d) {
+        $search = $d['q'] ?? '';
+        if (preg_match('/^DH(?:\d{6})?-(\d{1,10})$/iD', $search, $match)) {
+            $matchOrder = DB::table('bill')->where('id', $match[1])->first(['id', 'created_at']);
+            if ($matchOrder && strcasecmp(Orders::orderCode($matchOrder), $search) === 0) {
+                $q->where('id', $matchOrder->id);
+            } else {
+                $q->whereRaw('1 = 0');
+            }
+        } elseif (preg_match('/^#(\d{1,10})$/D', $search, $match)) {
+            $q->where('id', $match[1]);
+        } elseif ($search !== '') {
+            $q->where(function ($q) use ($search) {
                 foreach (['id', 'name', 'tel', 'email'] as $f) {
-                    $q->orWhere($f, 'like', '%'.$d['q'].'%');
+                    $q->orWhere($f, 'like', '%'.$search.'%');
                 }
             });
         }
@@ -68,9 +78,38 @@ class OperationsController extends Controller
         return $q;
     }
 
+    private function orderQueue(): array
+    {
+        return [
+            'latestId' => (int) DB::table('bill')->max('id'),
+            'pending' => DB::table('bill')->where('status', 'pending')->count(),
+        ];
+    }
+
+    private function kitchenBoard(): array
+    {
+        $rows = DB::table('bill')
+            ->whereIn('status', ['confirmed', 'preparing', 'ready'])
+            ->orderByRaw("FIELD(status,'preparing','confirmed','ready')")
+            ->orderBy('created_at')->orderBy('id')
+            ->get(['id', 'status', 'created_at', 'updated_at', 'customer_note', 'version']);
+        $items = DB::table('cart')->whereIn('idbill', $rows->pluck('id'))
+            ->orderBy('id')->get(['id', 'idbill', 'tensp', 'soluong']);
+        $kitchenCounts = [
+            'all' => $rows->count(),
+            'preparing' => $rows->whereIn('status', ['confirmed', 'preparing'])->count(),
+            'ready' => $rows->where('status', 'ready')->count(),
+        ];
+
+        return compact('rows', 'items', 'kitchenCounts');
+    }
+
     public function index(Request $r, string $section)
     {
         abort_unless(in_array($section, self::SECTIONS), 404);
+        if ($section === 'orders' && $r->header('X-Order-Queue') === '1') {
+            return response()->json($this->orderQueue())->header('Cache-Control', 'no-store');
+        }
         $title = Access::navigation(Account::find(session('user')))[$section] ?? 'Quản trị';
         $data = compact('section', 'title');
         $search = $r->validate(['q' => 'nullable|string|max:200'])['q'] ?? '';
@@ -101,10 +140,10 @@ class OperationsController extends Controller
                 ->groupBy('sanpham_nhom.id', 'sanpham_nhom.tennhom')
                 ->orderByDesc('sales')
                 ->get();
-            $liveCounts = DB::table('bill')->whereIn('status', ['pending', 'preparing', 'delivering'])->select('status')->selectRaw('COUNT(*) n')->groupBy('status')->pluck('n', 'status');
+            $liveCounts = DB::table('bill')->whereIn('status', ['pending', 'preparing', 'ready', 'delivering'])->select('status')->selectRaw('COUNT(*) n')->groupBy('status')->pluck('n', 'status');
             $pendingTotal = (int) ($liveCounts['pending'] ?? 0);
             $top = DB::table('cart')->joinSub((clone $base)->where('status', 'completed')->select('id'), 'valid_orders', 'cart.idbill', '=', 'valid_orders.id')->select('tensp')->selectRaw('SUM(soluong) quantity, SUM(thanhtien) sales')->groupBy('tensp')->orderByDesc('quantity')->limit(8)->get();
-            $attention = DB::table('bill')->whereIn('status', ['pending', 'preparing', 'delivering', 'legacy'])->orderByRaw("FIELD(status,'pending','preparing','delivering','legacy')")->orderBy('id')->limit(8)->get();
+            $attention = DB::table('bill')->whereIn('status', ['pending', 'ready', 'preparing', 'delivering', 'legacy'])->orderByRaw("FIELD(status,'pending','ready','preparing','delivering','legacy')")->orderBy('id')->limit(8)->get();
             $low = DB::table('sanpham1')->whereNull('deleted_at')->where('enable', 1)->whereNotNull('stock')->whereColumn('stock', '<=', 'low_stock')->get();
             $legacy = DB::table('bill')->whereNull('created_at')->count();
             $support = DB::table('lienhe')->whereIn('status', ['new', 'working'])->count();
@@ -138,6 +177,7 @@ class OperationsController extends Controller
                     'liveCounts' => [
                         'pending' => (int) ($liveCounts['pending'] ?? 0),
                         'preparing' => (int) ($liveCounts['preparing'] ?? 0),
+                        'ready' => (int) ($liveCounts['ready'] ?? 0),
                         'delivering' => (int) ($liveCounts['delivering'] ?? 0),
                     ],
                     'links' => [
@@ -157,6 +197,9 @@ class OperationsController extends Controller
                 $data += compact('type', 'columns', 'reportRows');
             }
         } elseif ($section === 'orders' || $section === 'payments') {
+            if ($section === 'orders') {
+                $data['orderQueue'] = $this->orderQueue();
+            }
             $q = $this->orderQuery($r);
             if ($section === 'payments' && ! $r->filled('payment')) {
                 $q->whereIn('payment_status', ['unknown', 'unpaid', 'partial', 'refund_due']);
@@ -173,18 +216,7 @@ class OperationsController extends Controller
                 $data['receipts'] = $payments->orderByDesc('id')->limit(100)->get();
             }
         } elseif ($section === 'kitchen') {
-            $rows = DB::table('bill')
-                ->whereIn('status', ['confirmed', 'preparing', 'delivering'])
-                ->orderByRaw("FIELD(status,'preparing','confirmed','delivering')")
-                ->orderBy('created_at')
-                ->get(['id', 'status', 'created_at', 'updated_at', 'customer_note', 'version']);
-            $items = DB::table('cart')->whereIn('idbill', $rows->pluck('id'))->get(['id', 'idbill', 'tensp', 'soluong']);
-            $kitchenCounts = [
-                'all' => $rows->count(),
-                'preparing' => $rows->whereIn('status', ['confirmed', 'preparing'])->count(),
-                'delivering' => $rows->where('status', 'delivering')->count(),
-            ];
-            $data += compact('rows', 'items', 'kitchenCounts');
+            $data += $this->kitchenBoard();
         } elseif ($section === 'inventory') {
             $data['rows'] = DB::table('sanpham1')->whereNull('deleted_at')->where('tensp', 'like', '%'.$search.'%')->orderBy('tensp')->paginate(25)->withQueryString();
             $data['movements'] = DB::table('stock_movements')->orderByDesc('id')->limit(30)->get();
@@ -290,26 +322,18 @@ class OperationsController extends Controller
                 Audit::record('duplicated', 'products', $newId);
             });
         } elseif ($section === 'orders' || $section === 'kitchen') {
+            abort_if($section === 'kitchen' && $action !== 'transition', 403);
             if ($action === 'transition') {
                 $d = $r->validate(['status' => ['required', Rule::in(array_keys(Orders::STATUSES))], 'version' => 'required|integer|min:1', 'reason' => 'nullable|string|max:2000']);
                 if ($section === 'kitchen') {
-                    abort_unless(in_array($d['status'], ['preparing', 'delivering', 'completed']), 403);
-                    $state = DB::table('bill')->where('id', $id)->value('status');
-                    abort_unless(in_array($state, ['confirmed', 'preparing', 'delivering']), 403);
+                    abort_unless(in_array($d['status'], ['preparing', 'ready'], true), 403);
                 }
                 Orders::transition((int) $id, $d['status'], (int) $d['version'], $d['reason'] ?? null);
                 if ($section === 'kitchen' && $r->header('X-KDS-Ajax') === '1') {
-                    $rows = DB::table('bill')
-                        ->whereIn('status', ['confirmed', 'preparing', 'delivering'])
-                        ->orderByRaw("FIELD(status,'preparing','confirmed','delivering')")
-                        ->orderBy('created_at')
-                        ->get(['id', 'status', 'created_at', 'updated_at', 'customer_note', 'version']);
-                    $items = DB::table('cart')->whereIn('idbill', $rows->pluck('id'))->get(['id', 'idbill', 'tensp', 'soluong']);
+                    ['rows' => $rows, 'items' => $items, 'kitchenCounts' => $counts] = $this->kitchenBoard();
                     $targetBill = DB::table('bill')->where('id', (int) $id)->first(['id', 'created_at', 'version']);
                     $code = $targetBill ? Orders::orderCode($targetBill) : '#'.$id;
-                    $message = $d['status'] === 'completed'
-                        ? "Đơn hàng {$code} đã hoàn thành"
-                        : "Đơn hàng {$code} đã chuyển sang ".(Orders::STATUSES[$d['status']] ?? $d['status']);
+                    $message = "Đơn hàng {$code} đã chuyển sang ".Orders::STATUSES[$d['status']];
 
                     return response()->json([
                         'ok' => true,
@@ -319,11 +343,7 @@ class OperationsController extends Controller
                         'version' => $targetBill ? (int) $targetBill->version : (int) $d['version'] + 1,
                         'message' => $message,
                         'signature' => hash('sha256', json_encode([$rows, $items])),
-                        'counts' => [
-                            'all' => $rows->count(),
-                            'preparing' => $rows->whereIn('status', ['confirmed', 'preparing'])->count(),
-                            'delivering' => $rows->where('status', 'delivering')->count(),
-                        ],
+                        'counts' => $counts,
                     ]);
                 }
             } elseif ($action === 'items' && $section === 'orders') {

@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Account;
 use App\Models\Product;
+use App\Support\CheckoutPriceChanged;
+use App\Support\OrderOperations;
+use App\Support\ShopSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +19,21 @@ class CartController extends Controller
 
     public function index(Request $request)
     {
-        return view('store.cart', ['cart' => $request->session()->get('cart', []), 'account' => Account::find($request->session()->get('user'))]);
+        $cart = $request->session()->get('cart', []);
+        $preview = $request->session()->get('checkout_price_preview', []);
+        $checkoutQuote = OrderOperations::checkoutQuote(
+            $cart,
+            (int) (ShopSettings::get('operations')['delivery_fee'] ?? 0),
+            $preview['discount'] ?? 0,
+            $preview['promotion'] ?? '',
+        );
+
+        return view('store.cart', [
+            'cart' => $cart,
+            'account' => Account::find($request->session()->get('user')),
+            'checkoutQuote' => $checkoutQuote,
+            'priceReview' => $preview !== [],
+        ]);
     }
 
     public function add(Request $request)
@@ -98,7 +115,6 @@ class CartController extends Controller
 
     public function checkout(Request $request)
     {
-        $methodIds = array_column(\App\Support\OrderOperations::PAYMENT_METHODS, 'id');
         $data = $request->validate([
             'hoten' => 'required|string|max:200',
             'diachi' => 'required|string|max:200',
@@ -106,7 +122,8 @@ class CartController extends Controller
             'email' => 'required|email|max:100',
             'customer_note' => 'nullable|string|max:2000',
             'promotion_code' => 'nullable|string|max:50',
-            'payment_method' => ['nullable', 'string', \Illuminate\Validation\Rule::in($methodIds)],
+            'payment_method' => ['nullable', \Illuminate\Validation\Rule::in([OrderOperations::CHECKOUT_PAYMENT])],
+            'checkout_quote' => 'nullable|string|json',
         ]);
         $cart = $request->session()->get('cart', []);
         if (! $cart) {
@@ -115,21 +132,33 @@ class CartController extends Controller
         if(Product::sellable()->whereIn('masp',array_keys($cart))->count()!==count($cart)) return redirect()->route('cart')->with('error','Một số món trong giỏ không còn trong thực đơn. Hãy xóa các món đó rồi đặt lại.');
         $key=$request->session()->get('checkout_key');
         if(!$key) { $key=(string)\Illuminate\Support\Str::uuid(); $request->session()->put('checkout_key',$key); }
-        $paymentMethod = \App\Support\OrderOperations::paymentMethod($data['payment_method'] ?? 'cod');
-        $id=\App\Support\OrderOperations::create([
-            'name' => $data['hoten'],
-            'address' => $data['diachi'],
-            'tel' => $data['dienthoai'],
-            'email' => $data['email'],
-            'customer_note' => $data['customer_note'] ?? null,
-            'promotion_code' => $data['promotion_code'] ?? null,
-            'payment_method' => $paymentMethod['id'],
-        ], array_column($cart, 'quantity', 'id'), $key, $request->session()->get('user'));
-        $request->session()->forget('cart');
+        // A form opened before the quote was introduced must review the amount first.
+        $approvedQuote = isset($data['checkout_quote'])
+            ? (array) json_decode($data['checkout_quote'], true)
+            : [];
 
-        if ($paymentMethod['show_qr'] ?? false) {
-            return redirect()->route('orders.payment', $id);
+        try {
+            $id = OrderOperations::create([
+                'name' => $data['hoten'],
+                'address' => $data['diachi'],
+                'tel' => $data['dienthoai'],
+                'email' => $data['email'],
+                'customer_note' => $data['customer_note'] ?? null,
+                'promotion_code' => $data['promotion_code'] ?? null,
+            ], array_column($cart, 'quantity', 'id'), $key, $request->session()->get('user'), $approvedQuote);
+        } catch (CheckoutPriceChanged $change) {
+            foreach ($change->quote['items'] as $productId => $price) {
+                $cart[$productId]['price'] = $price['price'];
+            }
+            $request->session()->put('cart', $cart);
+
+            return redirect()->route('cart')
+                ->withInput($request->except('checkout_quote'))
+                ->with('checkout_price_preview', $change->quote)
+                ->with('error', $change->getMessage());
         }
+
+        $request->session()->forget('cart');
 
         return redirect()->route('orders')->with('success', 'Đặt hàng thành công. Mã đơn hàng #'.$id.'.');
     }
@@ -153,7 +182,6 @@ class CartController extends Controller
             'isPaid' => $isPaid,
             'isCancelled' => $isCancelled,
             'isExpired' => $isExpired,
-            'method' => \App\Support\OrderOperations::paymentMethodByCode((int) $order->pttt),
         ];
     }
 
@@ -161,15 +189,7 @@ class CartController extends Controller
     {
         $order = $this->owned($request)->where('id', $id)->first();
         abort_unless($order, 404);
-        $snap = $this->paymentSnapshot($order);
-        if (! ($snap['method']['show_qr'] ?? false)) {
-            return redirect()->route('orders');
-        }
-        $items = DB::table('cart')->where('idbill', $order->id)->get();
-        $paymentQr = \App\Support\OrderOperations::PAYMENT_QR;
-
-        return response()->view('store.payment', array_merge(compact('order', 'items', 'paymentQr'), $snap))
-            ->header('Cache-Control', 'no-store');
+        return redirect()->route('orders')->with('success', 'Xem trạng thái đơn trong lịch sử. Nếu đã chuyển tiền cho đơn cũ, hãy liên hệ Bếp Sớm để đối soát.');
     }
 
     public function paymentStatus(Request $request, int $id)

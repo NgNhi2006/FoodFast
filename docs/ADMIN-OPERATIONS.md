@@ -12,7 +12,7 @@ Mở **http://127.0.0.1:8012/quan-tri** và dùng tài khoản quản trị hi�
 
 Tìm mã/tên/điện thoại/email, lọc trạng thái/thanh toán/nhân viên/ngày. Điện thoại mở **Tìm kiếm & bộ lọc đơn hàng**. Khi quay lại từ chi tiết, URL bộ lọc được giữ trong phiên trình duyệt.
 
-Luồng giao: **Chờ xác nhận → Đã xác nhận → Đang chuẩn bị → Đang giao → Hoàn thành**. Backend kiểm tra trạng thái, quyền và phiên bản. Khi người khác vừa sửa, tải lại trước khi thao tác.
+**Chờ xác nhận → Đã xác nhận → Đang chuẩn bị → Sẵn sàng giao → Đang giao → Hoàn thành**. Bếp báo sẵn sàng giao, nhân viên xử lý đơn bắt đầu giao và xác nhận hoàn thành. Khi người khác vừa sửa đơn, tải lại trước khi thao tác. Danh sách đang mở kiểm tra hàng chờ mỗi 8 giây và có nút làm mới giữ nguyên bộ lọc.
 
 - Chi tiết có món, ảnh, số lượng, đơn giá chốt, giảm giá, phí giao, người nhận, ghi chú, phân công và lịch sử.
 - Sửa thông tin trước khi đơn kết thúc; chỉ sửa món khi chờ xác nhận. Món cũ giữ giá cũ, món thêm dùng giá hiện tại. Đơn có ưu đãi cần hủy/tạo lại khi đổi món để tính đúng điều kiện mã.
@@ -22,7 +22,7 @@ Luồng giao: **Chờ xác nhận → Đã xác nhận → Đang chuẩn bị �
 - **Phiếu bếp** bỏ thông tin người nhận/tài chính; **Phiếu giao** có thông tin giao và thanh toán. Dùng nút In phiếu trong trang phiếu.
 - Đơn nhập cũ thiếu ngày/trạng thái/chứng từ giữ **Chưa phân loại / Chưa đối soát**. Chọn Tất cả để tìm đơn thiếu ngày. Đối chiếu trước khi phân loại, không gán ngày/tiền thu giả. Món cũ thiếu mã không thể tự động điền vào đơn mới.
 
-Tài khoản **Bếp** chỉ thấy mã, món, số lượng, ghi chú bếp, thời gian chờ và thao tác chuẩn bị. Bếp bấm Bắt đầu chuẩn bị rồi Đã xong/bàn giao. Trang kiểm tra thay đổi mỗi 20 giây và báo để bấm Làm mới, không thay biểu mẫu đang thao tác. Âm báo mặc định tắt, phải chủ động bật.
+Tài khoản **Bếp** chỉ thấy mã, món, số lượng, ghi chú bếp, thời gian chờ và thao tác chuẩn bị. Bếp bấm **Bắt đầu chuẩn bị** rồi **Báo sẵn sàng giao**. Trang kiểm tra thay đổi mỗi 20 giây và báo để bấm Làm mới, giữ biểu mẫu đang thao tác. Âm báo mặc định tắt, phải chủ động bật.
 
 ## Thu tiền và báo cáo
 

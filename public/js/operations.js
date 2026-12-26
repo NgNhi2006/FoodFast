@@ -36,6 +36,43 @@ if(bulkForm)document.querySelectorAll('[data-bulk-name]').forEach(input=>input.a
 if (document.querySelector('.ops-order-table') && !location.pathname.endsWith('/view')) sessionStorage.setItem('bep-som-order-list',location.href);
 const back = document.querySelector('[data-list-back]'), list = sessionStorage.getItem('bep-som-order-list');
 if (back && list) { const url = new URL(list); if(url.origin===location.origin && url.pathname==='/quan-tri/orders') back.href=url.href; }
+
+const orderQueue = document.querySelector('[data-order-queue]');
+if (orderQueue) {
+    const message = orderQueue.querySelector('[data-order-queue-message]');
+    const latestId = Number(orderQueue.dataset.latestId);
+    const pending = Number(orderQueue.dataset.pending);
+    let checking = false;
+    let hasNewOrder = false;
+
+    const checkQueue = async () => {
+        if (document.hidden || checking) return;
+        checking = true;
+        try {
+            const response = await fetch(orderQueue.dataset.url, {
+                headers: { 'X-Order-Queue': '1', Accept: 'application/json' },
+                cache: 'no-store',
+            });
+            if (!response.ok || response.redirected) throw new Error('queue');
+            const current = await response.json();
+            hasNewOrder ||= current.latestId > latestId;
+            const changed = hasNewOrder || current.pending !== pending;
+            orderQueue.classList.toggle('ops-has-update', changed);
+            const count = `Có ${current.pending} đơn chờ xác nhận trong cửa hàng.`;
+            const text = hasNewOrder
+                ? `Có đơn mới. ${count} Làm mới để xem theo bộ lọc hiện tại.`
+                : changed ? `${count} Hàng chờ đã thay đổi. Làm mới danh sách để xem.` : count;
+            if (message.textContent !== text) message.textContent = text;
+        } catch {
+            message.textContent = 'Chưa kiểm tra được đơn mới. Hãy kiểm tra kết nối và làm mới danh sách.';
+        } finally {
+            checking = false;
+        }
+    };
+    setInterval(checkQueue, 8000);
+    document.addEventListener('visibilitychange', checkQueue);
+}
+
 // Kitchen polling announces changes without replacing a form under someone's pointer.
 const kitchen = document.querySelector('[data-kitchen]');
 if (kitchen) {
@@ -133,26 +170,23 @@ if (kitchen) {
             }
             if(data.signature)kitchen.dataset.signature=data.signature;
             if(card){
-                if(data.status==='completed'){
-                    card.remove();
-                }else{
-                    card.classList.remove('is-confirmed','is-preparing','is-delivering');
-                    card.classList.add(`is-${data.status}`);
-                    const badge=card.querySelector('[data-kds-badge]');
-                    const badgeText=card.querySelector('[data-kds-badge-text]');
-                    if(badge)badge.className=`kds-badge state-${data.status}`;
-                    const group=data.status==='confirmed'||data.status==='preparing'?'preparing':data.status;
-                    card.dataset.kdsGroup=group;
-                    const labelMap={confirmed:'Đã xác nhận',preparing:'Đang chuẩn bị',delivering:'Chờ giao hàng'};
-                    if(badgeText)badgeText.textContent=labelMap[data.status]||data.status;
-                    if(data.status==='preparing'){
-                        form.querySelector('[name=version]').value=String(data.version);
-                        form.querySelector('[name=status]').value='completed';
-                        if(btn){
-                            btn.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span>Đã xong · Hoàn thành đơn</span>';
-                            btn.disabled=false;
-                        }
-                    }
+                const ready = data.status === 'ready';
+                card.classList.remove('is-confirmed', 'is-preparing');
+                card.classList.add(`is-${data.status}`);
+                card.dataset.kdsGroup = data.status;
+                const badge = card.querySelector('[data-kds-badge]');
+                badge.className = `kds-badge state-${data.status}`;
+                badge.querySelector('[data-kds-badge-text]').textContent = ready ? 'Sẵn sàng giao' : 'Đang chuẩn bị';
+                if (ready) {
+                    const timePill = card.querySelector('[data-kds-time-pill]');
+                    timePill.className = 'kds-meta-pill is-done';
+                    timePill.textContent = 'Đã xong';
+                    form.replaceWith(document.querySelector('[data-kds-ready-label]').content.cloneNode(true));
+                } else {
+                    form.querySelector('[name=version]').value = String(data.version);
+                    form.querySelector('[name=status]').value = 'ready';
+                    btn.textContent = 'Báo sẵn sàng giao';
+                    btn.disabled = false;
                 }
             }
             updateCounts(data.counts);

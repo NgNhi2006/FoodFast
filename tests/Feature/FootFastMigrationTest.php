@@ -112,7 +112,8 @@ class FootFastMigrationTest extends TestCase
     {
         $before = DB::table('bill')->count();
         $this->signedIn()->post('/gio-hang', ['masp' => '245', 'soluong' => 2]);
-        $this->post('/dat-hang', ['hoten' => 'Tên người nhận khác tài khoản', 'diachi' => '12 Đường thử nghiệm', 'dienthoai' => '0901234567', 'email' => 'order@example.test'])->assertRedirect(route('orders'))->assertSessionMissing('cart');
+        $quote = $this->get('/gio-hang')->viewData('checkoutQuote');
+        $this->post('/dat-hang', ['hoten' => 'Tên người nhận khác tài khoản', 'diachi' => '12 Đường thử nghiệm', 'dienthoai' => '0901234567', 'email' => 'order@example.test', 'checkout_quote' => json_encode($quote)])->assertRedirect(route('orders'))->assertSessionMissing('cart');
         $this->assertSame($before + 1, DB::table('bill')->count());
         $order = DB::table('bill')->orderByDesc('id')->first();
         $this->assertSame(82, (int) $order->total);
@@ -130,7 +131,8 @@ class FootFastMigrationTest extends TestCase
     public function test_another_customer_cannot_cancel_or_view_a_mapped_order(): void
     {
         $this->signedIn()->post('/gio-hang', ['masp' => '245', 'soluong' => 1]);
-        $this->post('/dat-hang', ['hoten' => 'Private receiver', 'diachi' => 'Private address', 'dienthoai' => '0901234567', 'email' => 'private@example.test']);
+        $quote = $this->get('/gio-hang')->viewData('checkoutQuote');
+        $this->post('/dat-hang', ['hoten' => 'Private receiver', 'diachi' => 'Private address', 'dienthoai' => '0901234567', 'email' => 'private@example.test', 'checkout_quote' => json_encode($quote)])->assertRedirect(route('orders'));
         $id = DB::table('bill')->max('id');
         $this->withSession(['user' => 'vuthibac', 'auth_version'=>1])->get('/don-hang')->assertDontSee('Private receiver');
         $this->post('/don-hang/'.$id.'/huy')->assertNotFound();

@@ -3,7 +3,8 @@
 @section('content')
 @php($cartTotal=array_sum(array_map(fn($item)=>$item['price']*$item['quantity']*1000,$cart)))
 @php($cartCount=array_sum(array_column($cart,'quantity')))
-@php($deliveryFee=(int)($shopOperations['delivery_fee']??0)*1000)
+@php($deliveryFee=$checkoutQuote['fee']*1000)
+@php($discount=$checkoutQuote['discount']*1000)
 <div class="container cart-page">
 <nav class="breadcrumb" aria-label="Đường dẫn"><a href="{{ route('home') }}">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">Giỏ hàng</span></nav>
 <header class="cart-heading"><div><h1>Giỏ hàng của bạn</h1><p>{{ $cart ? 'Những món bạn chọn, sẵn sàng cho một bữa ngon.' : 'Một món bánh ngon đang chờ bạn.' }}</p></div><a class="cart-back" href="{{ route('catalog') }}">Chọn thêm món <x-icon name="arrow"/></a></header>
@@ -18,7 +19,7 @@
 <article class="basket-item" data-cart-item>
 <a class="basket-photo" href="{{ route('product',$id) }}">@include('partials.food-picture',['filename'=>$item['image'],'alt'=>$item['name']])</a>
 <div class="basket-description"><a href="{{ route('product',$id) }}">{{ $item['name'] }}</a><p>{{ number_format($item['price']*1000,0,',','.') }}đ <span>/ phần</span></p><form method="post" action="{{ route('cart.remove',$id) }}">@csrf<button class="basket-remove" type="submit" aria-label="Xóa {{ $item['name'] }} khỏi giỏ hàng"><x-icon name="trash"/>Bỏ món</button></form></div>
-<form class="basket-quantity" method="post" action="{{ route('cart.update',$id) }}" data-cart-quantity>@csrf
+<form class="basket-quantity" method="post" action="{{ route('cart.update',$id) }}" data-cart-quantity data-quote-item="{{ $id }}">@csrf
 <label class="sr-only" for="qty-{{ $id }}">Số lượng {{ $item['name'] }}</label>
 <div class="basket-stepper"><button type="button" data-cart-step="-1" aria-label="Giảm số lượng {{ $item['name'] }}" @disabled($item['quantity']<=1)><x-icon name="minus"/></button><input id="qty-{{ $id }}" type="number" name="soluong" value="{{ $item['quantity'] }}" min="1" max="999" inputmode="numeric" required data-saved-quantity="{{ $item['quantity'] }}"><button type="button" data-cart-step="1" aria-label="Tăng số lượng {{ $item['name'] }}" @disabled($item['quantity']>=999)><x-icon name="plus"/></button></div>
 <button type="submit" class="basket-save">Cập nhật</button>
@@ -39,39 +40,19 @@
 <label class="basket-field-wide" for="diachi">Địa chỉ nhận hàng<textarea id="diachi" name="diachi" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, tỉnh/thành" maxlength="200" rows="2" required @error('diachi') aria-invalid="true" aria-describedby="diachi-error" @enderror>{{ old('diachi') }}</textarea>@error('diachi')<span id="diachi-error" class="field-error">{{ $message }}</span>@enderror</label>
 <label class="basket-field-wide" for="email">Email<input id="email" type="email" name="email" value="{{ old('email',$account?->email) }}" autocomplete="email" placeholder="Email nhận thông tin đơn hàng" maxlength="100" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>@error('email')<span id="email-error" class="field-error">{{ $message }}</span>@enderror</label>
 </div>
-<label for="customer-note">Ghi chú cho bếp<textarea id="customer-note" name="customer_note" rows="2" maxlength="2000">{{ old('customer_note') }}</textarea></label><label for="promotion-code">Mã khuyến mại (nếu có)<input id="promotion-code" name="promotion_code" maxlength="50" value="{{ old('promotion_code') }}"></label><p>Mã ưu đãi được kiểm tra khi đặt. Giá món được cập nhật theo thực đơn tại lúc chốt đơn.</p>
-@php($paymentMethods = \App\Support\OrderOperations::PAYMENT_METHODS)
-@php($selectedPayment = \App\Support\OrderOperations::paymentMethod(old('payment_method', 'cod')))
-<div class="basket-payment-accordion" data-payment-picker>
-    <span class="basket-payment-label" id="payment-picker-label">Phương thức thanh toán</span>
-    <input type="hidden" name="payment_method" value="{{ $selectedPayment['id'] }}" data-payment-input>
-    <button type="button" class="basket-payment-trigger" aria-expanded="false" aria-controls="payment-methods-panel" aria-labelledby="payment-picker-label payment-selected-title" data-payment-trigger>
-        <span class="basket-payment-icon" data-payment-selected-icon aria-hidden="true"><x-icon :name="$selectedPayment['icon']"/></span>
-        <span class="basket-payment-copy">
-            <strong id="payment-selected-title" data-payment-selected-title>{{ $selectedPayment['title'] }}</strong>
-            <span data-payment-selected-desc>{{ $selectedPayment['description'] }}</span>
-        </span>
-        <span class="basket-payment-chevron" aria-hidden="true"><x-icon name="chevron-down"/></span>
-    </button>
-    <div id="payment-methods-panel" class="basket-payment-panel" data-payment-panel role="radiogroup" aria-labelledby="payment-picker-label">
-        <div class="basket-payment-panel-inner">
-            @foreach($paymentMethods as $method)
-                @php($isSelected = $method['id'] === $selectedPayment['id'])
-                <button type="button" @class(['basket-payment-option', 'is-selected' => $isSelected]) role="radio" aria-checked="{{ $isSelected ? 'true' : 'false' }}" data-payment-option="{{ $method['id'] }}" data-title="{{ $method['title'] }}" data-description="{{ $method['description'] }}" data-show-qr="{{ ($method['show_qr'] ?? false) ? '1' : '0' }}">
-                    <span class="basket-payment-icon" data-option-icon aria-hidden="true"><x-icon :name="$method['icon']"/></span>
-                    <span class="basket-payment-copy">
-                        <strong>{{ $method['title'] }}</strong>
-                        <span>{{ $method['description'] }}</span>
-                    </span>
-                    <span class="basket-payment-check" aria-hidden="true"><x-icon name="check"/></span>
-                </button>
-            @endforeach
-        </div>
-    </div>
-    @error('payment_method')<span class="field-error">{{ $message }}</span>@enderror
+<label for="customer-note">Ghi chú cho bếp<textarea id="customer-note" name="customer_note" rows="2" maxlength="2000">{{ old('customer_note') }}</textarea></label><label for="promotion-code">Mã khuyến mại (nếu có)<input id="promotion-code" name="promotion_code" maxlength="50" value="{{ old('promotion_code') }}"></label><p>Mã mới cần được kiểm tra trước khi đặt. Bạn sẽ thấy tổng tiền sau ưu đãi để xác nhận.</p>
+<input type="hidden" name="checkout_quote" value="{{ json_encode($checkoutQuote, JSON_FORCE_OBJECT) }}">
+@error('payment_method')<p class="field-error">Hiện cửa hàng nhận thanh toán khi giao hàng. Hãy kiểm tra lại giỏ và đặt hàng.</p>@enderror
+<div class="basket-summary">
+    <div><span>Thanh toán</span><span>Khi nhận hàng (COD)</span></div>
+    <div><span>Tiền món · <span data-cart-count>{{ $cartCount }}</span> phần</span><span data-cart-total>{{ number_format($cartTotal,0,',','.') }}đ</span></div>
+    <div><span>Phí giao</span><span>{{ number_format($deliveryFee,0,',','.') }}đ</span></div>
+    @if($checkoutQuote['promotion'] !== '')
+        <div><span>Giảm giá {{ $checkoutQuote['promotion'] }}</span><span>−{{ number_format($discount,0,',','.') }}đ</span></div>
+    @endif
+    <div class="basket-grand-total"><strong>Tổng thanh toán</strong><strong data-cart-grand>{{ number_format($cartTotal+$deliveryFee-$discount,0,',','.') }}đ</strong></div>
 </div>
-<div class="basket-summary"><div><span>Tiền món · <span data-cart-count>{{ $cartCount }}</span> phần</span><span data-cart-total>{{ number_format($cartTotal,0,',','.') }}đ</span></div><div><span>Phí giao</span><span>{{ number_format($deliveryFee,0,',','.') }}đ</span></div><div class="basket-grand-total"><strong>Tổng trước ưu đãi</strong><strong data-cart-grand data-delivery-fee="{{ $deliveryFee }}">{{ number_format($cartTotal+$deliveryFee,0,',','.') }}đ</strong></div></div>
-<button class="button button-dark basket-order" type="submit"><span data-checkout-label>{{ ($selectedPayment['show_qr'] ?? false) ? 'Đặt hàng & quét QR' : 'Đặt hàng' }}</span><x-icon name="arrow"/></button>
+<button class="button button-dark basket-order" type="submit"><span data-checkout-label>{{ $priceReview ? 'Xác nhận tổng tiền và đặt hàng' : 'Đặt hàng' }}</span><x-icon name="arrow"/></button>
 </form>
 </aside>
 </div>

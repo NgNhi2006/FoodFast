@@ -27,18 +27,19 @@
     <button type="button" class="kds-tab" data-kds-filter="preparing" aria-pressed="false">
         Đang chuẩn bị <span data-kds-count="preparing">{{ $kitchenCounts['preparing'] ?? 0 }}</span>
     </button>
-    <button type="button" class="kds-tab" data-kds-filter="delivering" aria-pressed="false">
-        Chờ giao hàng <span data-kds-count="delivering">{{ $kitchenCounts['delivering'] ?? 0 }}</span>
+    <button type="button" class="kds-tab" data-kds-filter="ready" aria-pressed="false">
+        Sẵn sàng giao <span data-kds-count="ready">{{ $kitchenCounts['ready'] ?? 0 }}</span>
     </button>
 </nav>
 
 <div class="kds-toast" data-kds-toast role="status" aria-live="polite" hidden></div>
+<template data-kds-ready-label><div class="kds-done-state"><x-icon name="check"/><span>Đã chuẩn bị xong</span></div></template>
 
 <div class="kds-grid" data-kitchen data-signature="{{ hash('sha256',json_encode([$rows,$items])) }}">
     @foreach($rows as $o)
         @php($orderCode = \App\Support\OrderOperations::orderCode($o))
         @php($tabGroup = in_array($o->status, ['confirmed', 'preparing']) ? 'preparing' : $o->status)
-        @php($statusLabel = match($o->status){ 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị', 'delivering' => 'Chờ giao hàng', default => \App\Support\OrderOperations::STATUSES[$o->status] ?? $o->status })
+        @php($statusLabel = \App\Support\OrderOperations::STATUSES[$o->status])
         @php($waitMinutes = $o->created_at ? max(0, (int) floor(\Carbon\Carbon::parse($o->created_at)->diffInMinutes(now()))) : null)
         @php($noteText = trim((string) ($o->customer_note ?? '')))
         @php($noteLabel = $noteText !== '' ? (preg_match('/^\d{1,3}$/', $noteText) ? 'Bàn số: '.$noteText : 'Ghi chú: '.$noteText) : '')
@@ -57,7 +58,7 @@
             </header>
 
             <div class="kds-meta">
-                @if($o->status === 'completed')
+                @if($o->status === 'ready')
                     <span class="kds-meta-pill is-done" data-kds-time-pill>Đã xong</span>
                 @elseif($waitMinutes !== null)
                     <span class="kds-meta-pill is-wait" data-kds-time-pill>Đã chờ {{ $waitMinutes }} phút</span>
@@ -94,19 +95,19 @@
                             <span>Bắt đầu chuẩn bị</span>
                         </button>
                     </form>
-                @elseif($o->status === 'preparing' || $o->status === 'delivering')
+                @elseif($o->status === 'preparing')
                     <form method="post" action="{{ route('ops.action',['kitchen',$o->id]) }}" class="kds-action-form" data-kds-transition>
                         @csrf
                         <input type="hidden" name="action" value="transition">
                         <input type="hidden" name="version" value="{{ $o->version }}">
-                        <input type="hidden" name="status" value="completed">
+                        <input type="hidden" name="status" value="ready">
                         <button type="submit" class="button button-dark kds-action-btn">
                             <x-icon name="check"/>
-                            <span>{{ $o->status === 'preparing' ? 'Đã xong · Hoàn thành đơn' : 'Xác nhận đã hoàn thành' }}</span>
+                            <span>Báo sẵn sàng giao</span>
                         </button>
                     </form>
                 @else
-                    <div class="kds-done-state is-completed"><x-icon name="check"/><span>Đã hoàn thành</span></div>
+                    <div class="kds-done-state"><x-icon name="check"/><span>Đã chuẩn bị xong</span></div>
                 @endif
             </footer>
         </article>

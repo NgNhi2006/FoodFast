@@ -23,6 +23,30 @@ class AccountSecurityTest extends TestCase
     }
     private function asUser(string $name='secuser',int $version=1): static {return $this->withSession(['user'=>$name,'auth_version'=>$version]);}
     private function edit(string $name,bool $enabled): array {return ['tendangnhap'=>$name,'hoten'=>'Test','enable'=>$enabled?1:0];}
+
+    public function test_successful_login_displays_a_toast_for_one_request(): void
+    {
+        $this->post('/dang-nhap', ['tendangnhap' => 'secuser', 'matkhau' => self::PASSWORD])
+            ->assertRedirect(route('home'))
+            ->assertSessionHas('auth_toast', 'Đăng nhập thành công.')
+            ->assertSessionMissing('success');
+
+        $this->get('/')->assertOk()->assertSee('data-auth-toast', false)->assertSeeText('Đăng nhập thành công.');
+        $this->get('/')->assertOk()->assertDontSee('data-auth-toast', false);
+    }
+
+    public function test_logout_displays_a_toast_for_one_request(): void
+    {
+        $this->asUser()->post(route('logout'))
+            ->assertRedirect(route('home'))
+            ->assertSessionHas('auth_toast', 'Đã đăng xuất.')
+            ->assertSessionMissing('user')
+            ->assertSessionMissing('success');
+
+        $this->get('/')->assertOk()->assertSee('data-auth-toast', false)->assertSeeText('Đã đăng xuất.');
+        $this->get('/')->assertOk()->assertDontSee('data-auth-toast', false);
+    }
+
     public function test_registration_password_policy_confirmation_and_activation_are_server_owned(): void
     {
         foreach(['123','           ','12345678901',str_repeat('x',129)] as $password) $this->post('/dang-ky',['tendangnhap'=>'secnew','matkhau'=>$password,'matkhau_confirmation'=>$password])->assertSessionHasErrors('matkhau');

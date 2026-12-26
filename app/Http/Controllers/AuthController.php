@@ -52,7 +52,7 @@ class AuthController extends Controller
         $request->session()->put('auth_version', (int)$account->session_version);
         \App\Support\Audit::record('login','accounts',$account->tendangnhap);
 
-        return redirect()->route($account->password_change_required?'account.security':'home')->with('success', 'Đăng nhập thành công.');
+        return redirect()->route($account->password_change_required?'account.security':'home')->with('auth_toast', 'Đăng nhập thành công.');
     }
 
     public function store(Request $request)
@@ -89,6 +89,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success','Đã đăng xuất.');
+        return redirect()->route('home')->with('auth_toast', 'Đã đăng xuất.');
     }
 }

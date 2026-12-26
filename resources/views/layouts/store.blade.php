@@ -7,8 +7,8 @@
 <title>@yield('title','Bếp Sớm · Chọn món bạn thích')</title>
 <meta name="description" content="Khám phá thực đơn Bếp Sớm, chọn món yêu thích và đặt hàng.">
 <link rel="icon" href="{{ asset('brand/favicon-bep-som.svg') }}" type="image/svg+xml">
-<link rel="stylesheet" href="{{ asset('css/font.css') }}?v={{ filemtime(public_path('css/font.css')) }}"><link rel="stylesheet" href="{{ asset('css/app.css') }}">
-<script defer src="{{ asset('js/app.js') }}"></script>
+<link rel="stylesheet" href="{{ asset('css/font.css') }}?v={{ filemtime(public_path('css/font.css')) }}"><link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+<script defer src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
 <link rel="stylesheet" href="{{ asset('css/refinement.css') }}">
 <link rel="stylesheet" href="{{ asset('css/warm-menu.css') }}">
 <link rel="stylesheet" href="{{ asset('css/brand-story.css') }}">
@@ -53,6 +53,11 @@
 </div></div>
 </header>
 <main id="main">
+@if(session('auth_toast'))
+<div class="container auth-toast-anchor" data-auth-toast>
+    <div class="auth-toast" role="status"><x-icon name="check"/><span>{{ session('auth_toast') }}</span></div>
+</div>
+@endif
 @unless($accountFormPage)@include('partials.messages')@endunless
 @if(request()->attributes->get('content_preview'))<div class="container notice" role="status">Đang xem trước bản nháp. Nội dung này chưa được xuất bản.</div>@endif
 @if($shopOperations['paused']??false)<div class="container notice" role="status">Bếp đang tạm dừng nhận đơn mới. Bạn vẫn có thể xem thực đơn.</div>@endif

@@ -28,7 +28,7 @@
         $method = OrderOperations::paymentMethodByCode((int) $order->pttt);
         $group = match($order->status) {
             'cancelled','rejected'=>'closed',
-            'preparing','confirmed','ready'=>'progress',
+            'preparing','confirmed','ready','delivery_failed'=>'progress',
             default=>$order->status
         };
     @endphp
@@ -47,6 +47,7 @@
         <div class="ac-receipt">
             <div><strong>{{ $order->name }}</strong> · {{ $order->tel }}<br>{{ $order->address }} @include('partials.order-pin')<br>{{ $order->email }}
                 @if($order->customer_note)<p>Ghi chú cho bếp · {{ $order->customer_note }}</p>@endif
+                @if($order->status === 'delivery_failed')<p>Chưa giao được đơn. Bạn có thể liên hệ Bếp Sớm để hẹn giao lại.</p>@endif
                 @if($group==='closed' && $order->cancel_reason)<p>Lý do · {{ $order->cancel_reason }}</p>@endif
             </div>
             <div>{{ $method['title'] }} · {{ OrderOperations::PAYMENTS[$order->payment_status] ?? 'Chưa đối soát' }}
@@ -55,7 +56,7 @@
             </div>
         </div>
         <footer>
-            @if((int) $order->pttt === OrderOperations::PREPAY && $group !== 'closed' && $order->payment_status !== 'paid')
+            @if((int) $order->pttt === OrderOperations::PREPAY && $group !== 'closed' && $order->total > 0 && $order->payment_status !== 'paid')
                 <a class="ac-primary" href="{{ route('orders.payment',$order->id) }}">Xem thanh toán</a>
             @endif
             <a class="ac-link" href="{{ route('contact',['topic'=>'don-hang','order_reference'=>(string)$order->id]) }}">Liên hệ người bán</a>

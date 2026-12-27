@@ -1,0 +1,41 @@
+.kds-card[hidden], .kds-grid [hidden] { display:none!important }
+.kds-grid .kds-meta-pill.is-note { white-space:normal; overflow-wrap:anywhere; max-width:100%; height:auto; line-height:1.5 }
+.kds-grid .kds-item-name { overflow-wrap:anywhere }
+.kds-grid .kds-item-label, .kds-grid .kds-action-btn, .kds-tabs .kds-tab { min-height:44px }
+.kds-grid .kds-card-code { white-space:normal; font-size:1rem; overflow-wrap:anywhere }
+.kds-status-bar.is-stale, .shift-fresh.is-stale { background:#fff0dc; color:#883815 }
+.kds-tabs[data-kds-tabs] { flex-wrap:wrap }
+@media(max-width:580px){
+    .kds-grid .kds-card-head {flex-wrap:wrap}
+    .kds-tabs .kds-tab { padding:6px 10px; flex:1 1 44%;white-space:nowrap }
+}
+
+.shift-queue {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:16px}
+.shift-queue .ops-panel {margin:0;min-width:0}
+.shift-activity {display:flex;flex-direction:column}
+.shift-title,.shift-footer,.shift-state,.shift-row>div {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shift-title,.shift-footer,.shift-state,.shift-row {padding:10px 16px;border-bottom:1px solid var(--ops-line)}
+.shift-title {min-height:60px;flex-wrap:wrap}
+.shift-title h2 {margin:0;font-size:18px}
+.shift-title .button {min-height:42px;padding:6px 14px}
+.shift-stream {max-height:265px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.shift-row {display:grid;gap:6px;overflow-wrap:anywhere;font-size:14px}
+.shift-row>div:first-child {justify-content:start;flex-wrap:wrap}
+.shift-row .ops-status {margin-left:auto}
+.shift-row em {background:#faf1dc;color:#793b13;padding:5px 8px;font-style:normal}
+.shift-row b {white-space:nowrap}
+.shift-state {min-height:44px;font-size:14px}
+.shift-state strong {font-size:16px}
+.shift-state:last-child,.shift-footer {border:0}
+.shift-urgent,.shift-blocked {color:#923d15;font-weight:650}
+.shift-state[href]:hover,.shift-row:hover {background:#f1f6ec}
+.shift-footer {margin-top:auto;flex-wrap:wrap}
+.shift-empty,.shift-basis {padding:6px 16px}
+.shift-basis {margin:0;font:600 14px/1.5 var(--font-body);color:#294e3e}
+.shift-notes.dash-side-card {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.shift-notes .dash-side-divider {display:none}
+@media(max-width:970px){
+    .shift-queue,.shift-notes.dash-side-card {grid-template-columns:minmax(0,1fr)}
+    .shift-state,.shift-title,.shift-row,.shift-footer {padding-inline:12px}
+    .shift-title h2 {font-size:16px}
+}

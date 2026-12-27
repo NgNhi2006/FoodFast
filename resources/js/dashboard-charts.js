@@ -313,17 +313,8 @@ if (root && dataNode) {
         setText('[data-kpi="unpaid"]', formatVnd(state.unpaid));
         setText('[data-kpi="average"]', formatVnd(state.average));
         setText('[data-kpi="customers"]', `${state.newCustomers} khách mới · ${state.returning} quay lại`);
-        setText('[data-dash-pending-count]', String(state.pendingTotal));
-
-        const alertBar = root.querySelector('[data-dash-alert-bar]');
-        if (alertBar) alertBar.hidden = Number(state.pendingTotal) <= 0;
-
-        if (state.liveCounts) {
-            setText('[data-pill="pending"]', String(state.liveCounts.pending ?? 0));
-            setText('[data-pill="preparing"]', String(state.liveCounts.preparing ?? 0));
-            setText('[data-pill="ready"]', String(state.liveCounts.ready ?? 0));
-            setText('[data-pill="delivering"]', String(state.liveCounts.delivering ?? 0));
-        }
+        setText('[data-basis]', state.basis);
+        document.dispatchEvent(new Event('shift-refresh'));
 
         if (state.links) {
             const setHref = (key, url) => {

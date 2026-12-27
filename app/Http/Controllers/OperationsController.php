@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\DeliveryAddress;
 use App\Support\AccountManager;
 use App\Support\Audit;
 use App\Support\MediaLibrary;
@@ -80,9 +81,14 @@ class OperationsController extends Controller
 
     private function orderQueue(): array
     {
+        $summary = DB::table('bill')
+            ->selectRaw("MAX(id) latest, SUM(status = 'pending') waiting, SUM(version) revision")
+            ->first();
+
         return [
-            'latestId' => (int) DB::table('bill')->max('id'),
-            'pending' => DB::table('bill')->where('status', 'pending')->count(),
+            'latestId' => (int) $summary->latest,
+            'pending' => (int) $summary->waiting,
+            'revision' => (int) $summary->revision,
         ];
     }
 
@@ -90,18 +96,46 @@ class OperationsController extends Controller
     {
         $rows = DB::table('bill')
             ->whereIn('status', ['confirmed', 'preparing', 'ready'])
-            ->orderByRaw("FIELD(status,'preparing','confirmed','ready')")
+            ->where(fn ($q) => $q->where('pttt', '<>', Orders::PREPAY)
+                ->orWhereRaw('total * 1000 <= COALESCE((SELECT SUM(amount) FROM order_payments WHERE bill_id = bill.id), 0)'))
+            ->orderByRaw("FIELD(status,'confirmed','preparing','ready')")
             ->orderBy('created_at')->orderBy('id')
             ->get(['id', 'status', 'created_at', 'updated_at', 'customer_note', 'version']);
         $items = DB::table('cart')->whereIn('idbill', $rows->pluck('id'))
             ->orderBy('id')->get(['id', 'idbill', 'tensp', 'soluong']);
         $kitchenCounts = [
             'all' => $rows->count(),
-            'preparing' => $rows->whereIn('status', ['confirmed', 'preparing'])->count(),
+            'confirmed' => $rows->where('status', 'confirmed')->count(),
+            'preparing' => $rows->where('status', 'preparing')->count(),
             'ready' => $rows->where('status', 'ready')->count(),
         ];
 
         return compact('rows', 'items', 'kitchenCounts');
+    }
+
+    private function dashboardQueue(): array
+    {
+        return DB::transaction(function () {
+            $active = DB::table('bill')->whereIn('status', [
+                'pending', 'confirmed', 'preparing', 'ready', 'delivering', 'delivery_failed', 'legacy',
+            ]);
+            $liveCounts = (clone $active)->select('status')->selectRaw('COUNT(*) n')
+                ->groupBy('status')->pluck('n', 'status');
+            $pendingTotal = (int) ($liveCounts['pending'] ?? 0);
+            $attention = $active->select('id', 'status', 'created_at', 'pttt', 'payment_status', 'total', 'customer_note')
+                ->selectSub(DB::table('order_payments')->selectRaw('COALESCE(SUM(amount),0)')
+                    ->whereColumn('bill_id', 'bill.id'), 'net_paid')
+                ->orderByRaw("FIELD(status,'delivery_failed','pending','confirmed','ready','preparing','delivering','legacy')")
+                ->orderBy('created_at')->orderBy('id')->limit(8)->get();
+
+            $lines = DB::table('cart')->whereIn('idbill', $attention->pluck('id'))
+                ->orderBy('id')->get(['idbill','soluong','tensp'])->groupBy('idbill');
+            foreach ($attention as $bill) {
+                $bill->lines = $lines->get($bill->id, collect());
+            }
+
+            return compact('liveCounts', 'pendingTotal', 'attention');
+        });
     }
 
     public function index(Request $r, string $section)
@@ -109,6 +143,10 @@ class OperationsController extends Controller
         abort_unless(in_array($section, self::SECTIONS), 404);
         if ($section === 'orders' && $r->header('X-Order-Queue') === '1') {
             return response()->json($this->orderQueue())->header('Cache-Control', 'no-store');
+        }
+        if ($section === 'dashboard' && $r->header('X-Dashboard-Queue') === '1') {
+            return response()->view('admin.operations.dashboard-queue', $this->dashboardQueue())
+                ->header('Cache-Control', 'no-store');
         }
         $title = Access::navigation(Account::find(session('user')))[$section] ?? 'Quản trị';
         $data = compact('section', 'title');
@@ -140,10 +178,15 @@ class OperationsController extends Controller
                 ->groupBy('sanpham_nhom.id', 'sanpham_nhom.tennhom')
                 ->orderByDesc('sales')
                 ->get();
-            $liveCounts = DB::table('bill')->whereIn('status', ['pending', 'preparing', 'ready', 'delivering'])->select('status')->selectRaw('COUNT(*) n')->groupBy('status')->pluck('n', 'status');
-            $pendingTotal = (int) ($liveCounts['pending'] ?? 0);
+            ['liveCounts' => $liveCounts, 'pendingTotal' => $pendingTotal, 'attention' => $attention] = $this->dashboardQueue();
+            $adjustments = (clone $completed)->selectRaw('COALESCE(SUM(discount),0)*1000 discount, COALESCE(SUM(delivery_fee),0)*1000 fee')->first();
+            $gross = (int) $categoryBreakdown->sum('sales');
+            $money = fn ($v) => number_format($v, 0, ',', '.').'đ';
+            $basis = $money($gross).' − '.$money($adjustments->discount).' + '.$money($adjustments->fee);
+            $basis .= $gross - $adjustments->discount + $adjustments->fee === $sales
+                ? ' = '.$money($sales)
+                : ' ≠ '.$money($sales).' · Kiểm tra lại dòng món và đơn cũ.';
             $top = DB::table('cart')->joinSub((clone $base)->where('status', 'completed')->select('id'), 'valid_orders', 'cart.idbill', '=', 'valid_orders.id')->select('tensp')->selectRaw('SUM(soluong) quantity, SUM(thanhtien) sales')->groupBy('tensp')->orderByDesc('quantity')->limit(8)->get();
-            $attention = DB::table('bill')->whereIn('status', ['pending', 'ready', 'preparing', 'delivering', 'legacy'])->orderByRaw("FIELD(status,'pending','ready','preparing','delivering','legacy')")->orderBy('id')->limit(8)->get();
             $low = DB::table('sanpham1')->whereNull('deleted_at')->where('enable', 1)->whereNotNull('stock')->whereColumn('stock', '<=', 'low_stock')->get();
             $legacy = DB::table('bill')->whereNull('created_at')->count();
             $support = DB::table('lienhe')->whereIn('status', ['new', 'working'])->count();
@@ -161,13 +204,14 @@ class OperationsController extends Controller
                 }
             }
             $newCustomers = $customerOrders->count() - $returning;
-            $data += compact('counts', 'sales', 'cash', 'unpaid', 'average', 'daily', 'monthly', 'categoryBreakdown', 'liveCounts', 'pendingTotal', 'top', 'attention', 'low', 'legacy', 'support', 'newCustomers', 'returning', 'from', 'to');
+            $data += compact('counts', 'sales', 'cash', 'unpaid', 'average', 'daily', 'monthly', 'categoryBreakdown', 'basis', 'liveCounts', 'pendingTotal', 'top', 'attention', 'low', 'legacy', 'support', 'newCustomers', 'returning', 'from', 'to');
             if ($section === 'dashboard' && $r->header('X-Dashboard-Partial') === '1') {
                 $activeRange = $r->query('range', 'today');
                 $rangeQuery = array_filter(['range' => $activeRange, 'from' => $r->query('from'), 'to' => $r->query('to')]);
                 return response()->json([
                     'range' => $activeRange,
                     'sales' => $sales,
+                    'basis' => $basis,
                     'cash' => $cash,
                     'unpaid' => (int) $unpaid,
                     'average' => (int) round($average),
@@ -176,6 +220,9 @@ class OperationsController extends Controller
                     'pendingTotal' => $pendingTotal,
                     'liveCounts' => [
                         'pending' => (int) ($liveCounts['pending'] ?? 0),
+                        'confirmed' => (int) ($liveCounts['confirmed'] ?? 0),
+                        'delivery_failed' => (int) ($liveCounts['delivery_failed'] ?? 0),
+                        'legacy' => (int) ($liveCounts['legacy'] ?? 0),
                         'preparing' => (int) ($liveCounts['preparing'] ?? 0),
                         'ready' => (int) ($liveCounts['ready'] ?? 0),
                         'delivering' => (int) ($liveCounts['delivering'] ?? 0),
@@ -193,8 +240,13 @@ class OperationsController extends Controller
             }
             if ($section === 'reports') {
                 $type = $r->validate(['type' => ['nullable', Rule::in(array_keys(OperationsReport::TYPES))]])['type'] ?? 'orders';
-                [$columns,$reportRows] = OperationsReport::dataset($type, $base, [$from, $to]);
-                $data += compact('type', 'columns', 'reportRows');
+                $data += DB::transaction(function () use ($type, $base, $from, $to) {
+                    $asOf = now('Asia/Ho_Chi_Minh');
+                    [$columns, $reportRows] = OperationsReport::dataset($type, $base, [$from, $to]);
+                    $reconciliation = $type === 'receipts' ? OperationsReport::reconcile($base, $reportRows) : null;
+
+                    return compact('type', 'columns', 'reportRows', 'asOf', 'reconciliation');
+                });
             }
         } elseif ($section === 'orders' || $section === 'payments') {
             if ($section === 'orders') {
@@ -210,7 +262,17 @@ class OperationsController extends Controller
                         ->whereIn('payment_status', ['unknown', 'unpaid', 'partial']);
                 }
             }
-            $data['rows'] = $q->orderByDesc('id')->paginate(25)->withQueryString();
+            $q->select('bill.*')->selectSub(
+                DB::table('order_payments')->selectRaw('COALESCE(SUM(amount),0)')->whereColumn('bill_id','bill.id'),
+                'net_paid'
+            );
+            if ($section === 'orders' && $r->input('status') === 'pending' && $r->input('sort') !== 'newest') {
+                $q->orderByRaw('CASE WHEN pttt = ? AND total * 1000 > net_paid THEN 1 ELSE 0 END', [Orders::PREPAY])
+                    ->orderBy('created_at')->orderBy('id');
+            } else {
+                $q->orderByDesc('id');
+            }
+            $data['rows'] = $q->paginate(25)->withQueryString();
             if ($section === 'orders') {
                 $data['orderLines'] = DB::table('cart')->whereIn('idbill', $data['rows']->pluck('id'))
                     ->orderBy('id')->get(['idbill','tensp','soluong'])->groupBy('idbill');
@@ -226,7 +288,7 @@ class OperationsController extends Controller
                 $data['receipts'] = $payments->orderByDesc('id')->limit(100)->get();
             }
         } elseif ($section === 'kitchen') {
-            $data += $this->kitchenBoard();
+            $data += DB::transaction(fn () => $this->kitchenBoard());
         } elseif ($section === 'inventory') {
             $data['rows'] = DB::table('sanpham1')->whereNull('deleted_at')->where('tensp', 'like', '%'.$search.'%')->orderBy('tensp')->paginate(25)->withQueryString();
             $data['movements'] = DB::table('stock_movements')->orderByDesc('id')->limit(30)->get();
@@ -300,7 +362,12 @@ class OperationsController extends Controller
         $customer = isset($source['customer']) ? Account::find($source['customer']) : null;
         $products = DB::table('sanpham1')->whereNull('deleted_at')->where('enable', 1)->orderBy('tensp')->get();
 
-        return view('admin.operations.create', compact('order', 'products', 'selected', 'customer') + ['section' => 'orders', 'title' => 'Tạo đơn thủ công']);
+        $actor = Account::find(session('user'));
+        $deliveryAddresses = ! $order && $customer && ! $customer->isAdmin()
+            && Access::allows($actor, 'customers') && Access::allows($actor, 'orders', 'create')
+            ? DeliveryAddress::forAccount($customer->getKey())->get() : null;
+
+        return view('admin.operations.create', compact('order', 'products', 'selected', 'customer', 'deliveryAddresses') + ['section' => 'orders', 'title' => 'Tạo đơn thủ công']);
     }
 
     public function store(Request $r)
@@ -361,8 +428,18 @@ class OperationsController extends Controller
                 Orders::editItems((int) $id, $d['quantities'], (int) $d['version']);
             } elseif ($action === 'payment') {
                 abort_unless(Access::allows(Account::find(session('user')), 'payments', 'collect'), 403);
-                $d = $r->validate(['amount' => 'required|integer|not_in:0|min:-2000000000|max:2000000000', 'request_key' => 'required|uuid', 'reference' => 'nullable|string|max:100', 'note' => 'nullable|string|max:2000']);
-                Orders::payment((int) $id, (int) $d['amount'], $d['request_key'], $d['reference'] ?? null, $d['note'] ?? null);
+                $d = $r->validate([
+                    'direction' => 'sometimes|in:collect,refund',
+                    'amount' => 'required|integer|min:1|max:2000000000',
+                    'version' => 'required_if:direction,refund|integer|min:1',
+                    'request_key' => 'required|uuid',
+                    'verified' => 'sometimes|boolean',
+                    'reference' => 'nullable|string|max:100',
+                    'note' => 'nullable|string|max:2000|required_if:direction,refund',
+                ]);
+                $amount = ($d['direction'] ?? 'collect') === 'refund' ? -(int) $d['amount'] : (int) $d['amount'];
+                Orders::payment((int) $id, $amount, $d['request_key'], $d['reference'] ?? null, $d['note'] ?? null,
+                    $r->boolean('verified'), isset($d['version']) ? (int) $d['version'] : null);
             } elseif ($action === 'details' && $section === 'orders') {
                 $d = $r->validate(['name' => 'required|string|max:200', 'tel' => 'required|string|max:50', 'address' => 'required|string|max:200', 'email' => 'required|email|max:100', 'internal_note' => 'nullable|string|max:5000', 'assigned_to' => 'nullable|string|max:50', 'version' => 'required|integer']);
                 if (! empty($d['assigned_to'])) {
@@ -460,6 +537,10 @@ class OperationsController extends Controller
             Audit::record($action, 'media', $id);
         } else {
             abort(404);
+        }
+
+        if ($section === 'orders' && $r->header('X-Order-Desk') === '1') {
+            return response()->json(['ok' => true]);
         }
 
         return back()->with('success', 'Đã lưu thay đổi.');
@@ -641,7 +722,9 @@ class OperationsController extends Controller
     public function customer(Request $r, string $id)
     {
         $customer = Account::whereKey($id)->where('role', 'customer')->whereNull('operational_role')->firstOrFail();
-        $rows = DB::table('bill')->whereIn('id', DB::table('order_accounts')->where('tendangnhap', $id)->select('bill_id'))->orderByDesc('id')->paginate(25)->withQueryString();
+        $rows = DB::table('bill')->select('bill.*')
+            ->selectSub(DB::table('order_payments')->selectRaw('COALESCE(SUM(amount),0)')->whereColumn('bill_id','bill.id'), 'net_paid')
+            ->whereIn('id', DB::table('order_accounts')->where('tendangnhap', $id)->select('bill_id'))->orderByDesc('id')->paginate(25)->withQueryString();
 
         return view('admin.operations.customer', compact('customer', 'rows') + ['section' => 'customers', 'title' => 'Khách hàng · '.$id]);
     }

@@ -40,7 +40,13 @@ class AppServiceProvider extends ServiceProvider
             $allCategories=app('foodfast.categories');
             $admin=request()->is('quan-tri','quan-tri/*') || in_array(request()->path(),\App\Http\Middleware\ProtectAdminPaths::LEGACY,true);
             $view->with('categories', $admin ? $allCategories : $allCategories->where('visible',true)->sortBy('sort_order'));
-            $view->with('currentAccount', request()->hasSession() && session('user') ? \App\Models\Account::find(session('user')) : null);
+            // The order board may render hundreds of partials in one HTTP request.
+            $user = request()->hasSession() ? session('user') : null;
+            $accountKey = 'foodfast.view.account.'.(string) $user;
+            if ($user && ! request()->attributes->has($accountKey)) {
+                request()->attributes->set($accountKey, \App\Models\Account::find($user));
+            }
+            $view->with('currentAccount', $user ? request()->attributes->get($accountKey) : null);
             // Partials share the request's values; avoid two extra queries for every card/icon.
             $contentKey=request()->attributes->get('content_preview')?'content_draft':'content';
             foreach(['shopContent'=>$contentKey,'shopOperations'=>'operations'] as $variable=>$key) {

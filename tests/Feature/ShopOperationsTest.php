@@ -44,6 +44,19 @@ class ShopOperationsTest extends TestCase
         return Orders::create($this->data(), ['OPS-TEST' => $quantity], $key ?? (string) Str::uuid(), 'bac11');
     }
 
+    private function prepaid(): int
+    {
+        return Orders::create($this->data() + ['payment_method' => 'prepaid'], ['OPS-TEST' => 1], (string) Str::uuid(), 'bac11');
+    }
+
+    private function receipt(int $id, int $version, int $amount, array $fields = [])
+    {
+        return $this->post('/quan-tri/orders/'.$id.'/action', $fields + [
+            'action' => 'payment', 'amount' => $amount, 'version' => $version,
+            'request_key' => (string) Str::uuid(),
+        ]);
+    }
+
     public function test_all_operational_screens_render_without_fake_data(): void
     {
         foreach (OperationsController::SECTIONS as $s) {
@@ -113,8 +126,136 @@ class ShopOperationsTest extends TestCase
         $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'paid']);
         $this->assertSame(1, DB::table('order_payments')->where('bill_id', $id)->count());
         $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'payment', 'amount' => 1, 'request_key' => (string) Str::uuid()])->assertSessionHasErrors('order');
-        $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'payment', 'amount' => -80001, 'request_key' => (string) Str::uuid(), 'note' => 'Hoàn quá mức'])->assertSessionHasErrors('order');
+        $this->receipt($id, 7, 80001, ['direction' => 'refund', 'note' => 'Hoàn quá mức'])->assertSessionHasErrors('order');
+        $this->receipt($id, 7, -10000, ['direction' => 'refund', 'note' => 'Sai dấu'])->assertSessionHasErrors('amount');
         $this->post('/quan-tri/orders/'.$id.'/action', ['action' => 'details', 'version' => 5] + $this->data())->assertSessionHasErrors('order');
+    }
+
+    public function test_prepaid_receipt_requires_verification_and_is_unique_across_orders_per_source(): void
+    {
+        config(['services.transfer.bank' => 'TEST Bank', 'services.transfer.number' => 'TEST-A']);
+        $first = $this->prepaid();
+        $second = $this->prepaid();
+        $this->receipt($first, 1, 10000, ['verified' => 1])->assertSessionHasErrors('reference');
+        $this->receipt($first, 1, 10000, ['verified' => 1, 'reference' => 'BS'.$first])->assertSessionHasErrors('reference');
+        $this->receipt($first, 1, 10000, ['reference' => 'TEST-BANK-01'])->assertSessionHasErrors('verified');
+        $this->assertDatabaseMissing('order_payments', ['bill_id' => $first]);
+
+        $credit = ['verified' => 1, 'reference' => 'TEST-BANK-01', 'request_key' => (string) Str::uuid()];
+        $this->receipt($first, 1, 10000, $credit)->assertSessionHasNoErrors();
+        $this->receipt($first, 1, 10000, $credit)->assertSessionHasNoErrors();
+        $this->receipt($first, 2, 20000, $credit)->assertSessionHasErrors('order');
+        $duplicate = ['verified' => 1, 'reference' => ' test bank-01 '];
+        foreach ([$first, $second] as $id) {
+            $this->postJson('/quan-tri/orders/'.$id.'/action', $duplicate + [
+                'action' => 'payment', 'amount' => 10000, 'request_key' => (string) Str::uuid(), 'version' => 1,
+            ])->assertUnprocessable()->assertJsonPath('errors.duplicate_order_id.0', (string) $first);
+        }
+        $this->assertSame(1, DB::table('order_payments')->where('bill_id', $first)->count());
+        $this->assertSame(1, DB::table('order_events')->where(['bill_id' => $first, 'action' => 'payment_recorded'])->count());
+        $this->assertDatabaseMissing('order_payments', ['bill_id' => $second]);
+        $this->receipt($first, 2, 10000, ['verified' => 1, 'reference' => 'TEST-BANK-02'])->assertSessionHasNoErrors();
+        config(['services.transfer.number' => 'TEST-B']);
+        $this->receipt($second, 1, 10000, $duplicate)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('bill', ['id' => $second, 'payment_status' => 'partial', 'version' => 2]);
+    }
+
+    public function test_historical_transfer_keeps_its_original_reference_and_does_not_block_cash(): void
+    {
+        $id = $this->prepaid();
+        DB::table('order_payments')->insert([
+            'bill_id' => $id, 'amount' => 10000, 'actor' => 'TEST', 'reference' => 'TEST-OLD-1',
+            'request_key' => (string) Str::uuid(), 'created_at' => now(),
+        ]);
+        $this->receipt($id, 1, 10000, ['verified' => 1, 'reference' => 'test old 1'])->assertSessionHasErrors('order');
+        $this->assertDatabaseHas('order_payments', ['bill_id' => $id, 'reference' => 'TEST-OLD-1', 'transfer_key' => null]);
+        $this->assertSame(1, DB::table('order_payments')->where('bill_id', $id)->count());
+
+        $cash = $this->order();
+        foreach ([1, 2] as $version) {
+            $this->receipt($cash, $version, 10000, ['reference' => 'TEST-OLD-1'])->assertSessionHasNoErrors();
+        }
+        $this->assertSame(20000, (int) DB::table('order_payments')->where('bill_id', $cash)->sum('amount'));
+    }
+
+    public function test_prepaid_gate_checks_ledger_after_item_edits_and_refunds_until_delivery(): void
+    {
+        $id = $this->prepaid();
+        $path = '/quan-tri/orders/'.$id.'/action';
+        $this->post($path, ['action' => 'transition', 'status' => 'confirmed', 'version' => 1])->assertSessionHasErrors('order');
+        Orders::payment($id, 40000, (string) Str::uuid(), 'TEST-INIT', null, true, 1);
+        Orders::editItems($id, ['OPS-TEST' => 2], 2);
+        $this->post($path, ['action' => 'transition', 'status' => 'confirmed', 'version' => 3])->assertSessionHasErrors('order');
+        Orders::payment($id, 40000, (string) Str::uuid(), 'TEST-ADD', null, true, 3);
+        Orders::transition($id, 'confirmed', 4);
+        $version = 5;
+        foreach (['preparing', 'ready', 'delivering', 'completed'] as $status) {
+            $this->receipt($id, $version, 10000, ['direction' => 'refund', 'note' => 'TEST điều chỉnh'])->assertSessionHasNoErrors();
+            $version++;
+            $this->post($path, compact('status', 'version') + ['action' => 'transition'])->assertSessionHasErrors('order');
+            $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'partial', 'version' => $version]);
+            Orders::payment($id, 10000, (string) Str::uuid(), 'TEST-'.$status, null, true, $version++);
+            Orders::transition($id, $status, $version++);
+        }
+        $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'paid', 'status' => 'completed']);
+    }
+
+    public function test_free_prepaid_order_needs_no_fake_receipt_and_reserves_stock_and_promotion_once(): void
+    {
+        DB::table('shop_promotions')->insert([
+            'code' => 'TESTFREE', 'type' => 'percent', 'value' => 100, 'minimum' => 0,
+            'starts_at' => now()->subDay(), 'ends_at' => now()->addDay(), 'usage_limit' => 1,
+        ]);
+        $key = (string) Str::uuid();
+        $data = $this->data() + ['payment_method' => 'prepaid', 'promotion_code' => 'TESTFREE'];
+        $id = Orders::create($data, ['OPS-TEST' => 1], $key, 'bac11');
+        $this->assertSame($id, Orders::create($data, ['OPS-TEST' => 1], $key, 'bac11'));
+        Orders::transition($id, 'confirmed', 1);
+        $this->assertDatabaseHas('bill', ['id' => $id, 'total' => 0, 'payment_status' => 'no_charge']);
+        $this->assertDatabaseMissing('order_payments', ['bill_id' => $id]);
+        $this->assertDatabaseHas('shop_promotions', ['code' => 'TESTFREE', 'used' => 1]);
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 4]);
+    }
+
+    public function test_refund_requires_positive_input_reason_and_current_version_and_preserves_receipts(): void
+    {
+        $id = $this->prepaid();
+        Orders::payment($id, 40000, (string) Str::uuid(), 'TEST-PAY-1', null, true, 1);
+        Orders::transition($id, 'cancelled', 2, 'TEST hủy');
+        $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'refund_due']);
+        $this->receipt($id, 3, 10000, ['direction' => 'refund'])->assertSessionHasErrors('note');
+        $refund = ['direction' => 'refund', 'note' => 'TEST hoàn'];
+        $this->receipt($id, 3, 10000, $refund)->assertSessionHasNoErrors();
+        $this->receipt($id, 3, 10000, $refund)->assertSessionHasErrors('order');
+        $this->receipt($id, 4, 30001, $refund)->assertSessionHasErrors('order');
+        $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'refund_due', 'version' => 4]);
+        $this->receipt($id, 4, 30000, $refund)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'refunded']);
+        $this->assertSame([40000, -10000, -30000], DB::table('order_payments')->where('bill_id', $id)->orderBy('id')->pluck('amount')->all());
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 5]);
+    }
+
+    public function test_failed_delivery_needs_reason_can_retry_and_does_not_restock_or_auto_refund(): void
+    {
+        $id = $this->order();
+        Orders::payment($id, 80000, (string) Str::uuid(), null, null);
+        foreach (['confirmed', 'preparing', 'ready', 'delivering'] as $index => $status) {
+            Orders::transition($id, $status, $index + 2);
+        }
+        $path = '/quan-tri/orders/'.$id.'/action';
+        $this->post($path, ['action' => 'transition', 'status' => 'delivery_failed', 'version' => 6])->assertSessionHasErrors('order');
+        Orders::transition($id, 'delivery_failed', 6, 'TEST không gặp khách');
+        Orders::transition($id, 'delivery_failed', 6, 'Gửi lại');
+        $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'paid', 'version' => 7, 'status' => 'delivery_failed', 'cancel_reason' => 'TEST không gặp khách']);
+        $this->assertDatabaseHas('order_events', ['bill_id' => $id, 'detail' => 'Đang giao → Giao thất bại · TEST không gặp khách']);
+        $this->post($path, ['action' => 'transition', 'status' => 'completed', 'version' => 7])->assertSessionHasErrors('order');
+        Orders::transition($id, 'delivering', 7);
+        $this->assertDatabaseHas('bill', ['id' => $id, 'status' => 'delivering', 'cancel_reason' => null]);
+        Orders::transition($id, 'delivery_failed', 8, 'TEST giao lại');
+        Orders::transition($id, 'cancelled', 9, 'TEST dừng giao');
+        $this->assertDatabaseHas('bill', ['id' => $id, 'payment_status' => 'refund_due']);
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 3]);
+        $this->assertSame(1, DB::table('order_payments')->where('bill_id', $id)->count());
     }
 
     public function test_customer_cannot_cancel_after_acceptance_and_stale_version_fails(): void
@@ -217,7 +358,7 @@ class ShopOperationsTest extends TestCase
         $this->assertDatabaseHas('shop_promotions', ['code'=>'TEST15', 'used'=>1]);
         config(['services.transfer'=>['bank'=>'TEST Bank','number'=>'000000','holder'=>'TEST SHOP']]);
         $this->get(route('orders.payment', $order->id))->assertSee('TEST Bank')->assertSee('BS'.$order->id);
-        Orders::payment($order->id, $order->total*1000, (string) Str::uuid(), 'TEST', null);
+        Orders::payment($order->id, $order->total*1000, (string) Str::uuid(), 'TEST-PROMO-15', null, true, 1);
         $this->get(route('orders.payment', $order->id))->assertSee('đã ghi nhận đủ tiền')->assertDontSee('TEST Bank');
     }
 
@@ -227,9 +368,8 @@ class ShopOperationsTest extends TestCase
         $refund = $this->order();
         $open = $this->order(1);
         Orders::payment($refund, 10000, (string) Str::uuid(), 'TEST', null);
-        foreach ([$cancelled, $refund] as $id) {
-            Orders::transition($id, 'cancelled', 1, 'TEST');
-        }
+        Orders::transition($cancelled, 'cancelled', 1, 'TEST');
+        Orders::transition($refund, 'cancelled', 2, 'TEST');
         $this->get('/quan-tri/payments')->assertOk()->assertViewHas('rows',
             fn ($rows) => $rows->contains('id', $open) && !$rows->contains('id', $cancelled) && !$rows->contains('id', $refund));
         $this->get('/quan-tri/payments?payment=refund_due')->assertOk()->assertViewHas('rows',

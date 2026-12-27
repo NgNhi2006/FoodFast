@@ -1,0 +1,212 @@
+/* The list stays in the document while the selected order follows its own state. */
+.admin-main:has(.order-desk){padding:20px 28px 36px}
+.admin-body:has(.order-desk) .ops-global-search{display:none}
+.order-desk{font-variant-numeric:tabular-nums}
+.order-desk [hidden],.desk-steps [hidden]{display:none!important}
+.desk-top,.desk-live,.desk-count,.desk-caption,.desk-line,.desk-sheet-head,.desk-exceptions{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0
+}
+.desk-top{margin-bottom:12px}
+.desk-top h1,.desk-sheet h2,.desk-group{margin:0}
+.desk-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:18px}
+.desk-body{min-width:0;container: order-list / inline-size}
+.order-desk .desk-quick{
+    display:flex;gap:4px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;
+    scrollbar-color:#a0ab9d transparent;margin:0;padding:0 0 3px;border-bottom:1px solid var(--ops-line)
+}
+.order-desk .desk-quick a{
+    white-space:nowrap;border:0;background:none;font-size:14px;padding:10px 12px;border-radius:6px;
+    min-height:42px;display:flex;align-items:center
+}
+.order-desk .desk-quick a:hover{background:#e6ebdf;color:#254d3c}
+.order-desk .desk-quick [aria-current=true]{background:#294e3e;color:#fff}
+.order-desk .desk-quick a:focus-visible{outline-offset:-3px}
+.order-desk .desk-search{display:flex;margin:12px 0 0;gap:4px 8px}
+.order-desk .desk-search input[type=search]{flex:1 1 150px;min-height:42px}
+.order-desk .desk-search>a,.order-desk .desk-search summary,.desk-live,.desk-count,.desk-caption{font-size:13px}
+.order-desk .desk-search summary{width:fit-content}
+.desk-live,.desk-count{color:#49594c;flex-wrap:wrap;gap:4px 8px}
+.desk-live{padding:4px 0 6px}
+.desk-live a,.desk-count a,.desk-caption a,.desk-stop a,.desk-loading a{
+    color:#28503f;text-decoration:underline;text-underline-offset:3px;font-weight:550
+}
+.desk-live a,.desk-count a{display:inline-flex;align-items:center;gap:4px;min-height:32px}
+.desk-count a svg{width:16px;height:16px}
+.desk-count{border-top:1px solid var(--ops-line);padding:6px 0}
+.desk-rows{display:grid;gap:8px}
+.desk-group{padding:4px 0;color:#445e48}
+.admin-body .desk-group{font-size:14px}
+.desk-row{
+    display:grid;grid-template-columns:155px minmax(0,1.4fr) minmax(0,1fr) minmax(120px,.76fr) 128px;
+    grid-template-areas:"meta dishes guest money actions";gap:12px;align-items:center;
+    background:var(--ops-paper);padding:14px 16px;border:1px solid var(--ops-line);
+    border-radius:8px;line-height:1.45;overflow-wrap:anywhere;scroll-margin-top:12px
+}
+.desk-row.is-picked{background:#f0f5ed;border-color:#73917b}
+.desk-row>div{display:grid;align-content:start;min-width:0;gap:4px;justify-items:start}
+.desk-row .ops-status,.desk-sheet .ops-status,.ops-od-header .ops-status{font-size:12px}
+.desk-meta{grid-area:meta}
+.desk-meta .ops-order-id{font-size:15px}
+.desk-age{font-size:13px;color:#78421d}
+.desk-dishes{grid-area:dishes}
+.desk-note{
+    margin:0;padding:8px 10px;background:#fbefd7;border-radius:6px;
+    color:#70401b;white-space:pre-line;overflow-wrap:anywhere;font-size:13px;line-height:1.5
+}
+.desk-note.ops-od-note-row{padding:12px 20px;border:0;border-radius:0}
+.desk-recipient{grid-area:guest;font-size:13px}
+.desk-row .desk-sum{grid-area:money;font-size:13px;text-align:right;justify-items:end}
+.desk-sum>strong{font-size:17px;white-space:nowrap}
+.desk-balance{color:#854226;font-size:13px}
+.desk-row .desk-actions{grid-area:actions;gap:8px;justify-items:stretch}
+.desk-actions .button,.desk-confirm .button{width:100%;min-height:40px;margin:0;padding:8px}
+.desk-actions .button:hover:not(.button-dark),.desk-exceptions button:hover{background:#efede4}
+.desk-panel{
+    position:sticky;top:10px;background:var(--ops-paper);border-radius:10px;
+    border:1px solid var(--ops-line);min-width:0;overflow-wrap:anywhere
+}
+.desk-sheet{display:flex;flex-direction:column;max-height:calc(100dvh - 164px)}
+.desk-sheet-head,.desk-summary,.desk-sheet .ops-panel-copy,.desk-sheet .ops-panel-heading{padding:14px 18px}
+.desk-sheet-head,.desk-summary{border-bottom:1px solid var(--ops-line)}
+.desk-sheet-head h2{font-size:19px;margin:0 0 6px}
+.desk-sheet-head .icon-button{width:44px;height:44px;flex-shrink:0}
+.desk-sheet-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.desk-pin{padding:8px 18px;color:#744023;background:#fbefd7;font-size:13px}
+.desk-summary{display:grid;gap:8px;font-size:14px}
+.desk-caption,.desk-sheet .ops-od-pay-dl>div{flex-wrap:wrap;gap:4px 8px}
+.desk-line{align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.desk-line>:first-child{flex:1 1 auto}
+.desk-line>:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.desk-address{font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--ops-line);color:#445346}
+.desk-total{font-size:16px}
+.desk-sheet .ops-panel{border:0;box-shadow:none;border-radius:0;margin:0;background:transparent}
+.desk-sheet .desk-steps{border-top:1px solid var(--ops-line);overflow-y:auto;max-height:45dvh;flex-shrink:0}
+.desk-sheet .ops-panel-heading{display:none}
+.desk-sheet .ops-od-history{padding:0 18px 12px}
+.desk-sheet .ops-od-history summary{font-size:13px;min-height:40px;cursor:pointer;padding:8px 0}
+.desk-sheet .ops-od-pay-summary{gap:8px}
+.desk-sheet .ops-od-pay-dl{gap:5px}
+.desk-sheet .ops-od-pay-dl strong{font-size:14px}
+.desk-sheet .desk-exceptions .button{font-size:13px;min-height:36px;padding:6px}
+.desk-sheet .ops-od-tx-row,.desk-sheet .ops-od-form-actions{flex-wrap:wrap}
+.desk-sheet .ops-od-tx-list li{padding:10px 18px}
+.desk-exceptions{flex-wrap:wrap}
+.desk-exceptions .button{flex:1 1 auto;width:auto}
+.desk-steps .button,.desk-ledger .button,.desk-receipt-dialog .button{min-height:44px}
+.desk-ledger .ops-od-tx-list li:target{background:#fcf0d8;outline:2px solid #91472d;outline-offset:-2px}
+.desk-steps .ops-od-primary-btn{gap:4px}
+.desk-steps .ops-transition,.desk-ledger .ops-transition{margin:0}
+.desk-live [data-order-queue-message]{line-height:1.35}
+@media(min-width:1041px){.desk-panel.is-raised .desk-sheet{max-height:calc(100dvh - 32px)}}
+@media(max-width:1050px){.admin-body:has(.order-desk,.desk-detail-tools) .admin-topbar nav [aria-hidden]{display:none}}
+.desk-steps .button:disabled{color:#58625a;background:#e6eae3;border-color:#d4dacf;opacity:1}
+.desk-sticky-id{display:none}
+.desk-stop{padding:10px 12px;border-radius:6px;color:#8a3023;background:#ffede7;margin:0;overflow-wrap:anywhere}
+.desk-stop a{display:inline-block;font-weight:650}
+.desk-slip{padding:12px 0;border-block:1px dashed #757b74}
+.desk-slip>div{font-size:16px}
+.desk-slip>div:last-child{font-size:19px;font-weight:650}
+.ops-print .desk-stop{border:2px solid currentColor;font-weight:650}
+.desk-receipt-dialog{width:min(504px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto}
+.desk-receipt-dialog .ops-form{gap:12px}
+.admin-body .desk-verified{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.admin-body .desk-verified input{margin:2px 0;flex-shrink:0}
+.desk-loading{display:grid;gap:12px;padding:18px}
+.desk-toast{
+    position:fixed;z-index:80;top:12px;left:50%;transform:translateX(-50%);padding:12px 18px;
+    max-width:calc(100vw - 24px);width:max-content;pointer-events:none;border-radius:8px;
+    background:#234934;color:white;font-size:14px;font-weight:550
+}
+.desk-toast.is-error{background:#913122}
+[data-sync].is-error{color:#923120;font-weight:550}
+@media(min-width:1041px){
+    .order-desk.has-panel .desk-layout{grid-template-columns:minmax(0,1fr) clamp(370px,39%,480px)}
+}
+@container order-list (max-width:920px){
+    .desk-row{
+        grid-template-columns:minmax(0,1fr) auto;
+        grid-template-areas:"meta meta" "dishes dishes" "guest money" "actions actions";
+        gap:10px;align-items:start
+    }
+    .desk-row .desk-meta,.desk-row .desk-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+    .desk-meta small{margin-left:auto}
+    .desk-row .desk-actions{justify-content:flex-end}
+    .desk-actions>a.button{width:auto;min-width:100px;order:-1}
+    .desk-actions .button{padding:8px 14px}
+    .desk-row .desk-dishes,.desk-dishes .desk-note{width:100%}
+    .desk-row .desk-sum{max-width:155px}
+    .order-desk .desk-quick a{font-size:13px}
+}
+@container order-list (max-width:560px){
+    .desk-row{padding:12px;gap:8px}
+    .desk-row .desk-meta{justify-content:space-between}
+    .desk-meta small{margin-left:0}
+    .desk-row .desk-recipient{font-size:13px}
+    .desk-row .desk-sum{max-width:132px;font-size:12px;gap:3px}
+    .desk-row .desk-actions{justify-content:space-between;gap:6px}
+    .desk-actions .button{min-height:44px;font-size:13px;padding:8px 10px}
+    .order-desk .desk-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;margin:8px 0 0}
+    .order-desk .desk-search input[type=search]{width:100%;font-size:16px}
+    .order-desk .desk-search details{grid-column:1/-1;grid-row:2}
+    .order-desk .desk-search details[open]{grid-row:3}
+    .order-desk .desk-search summary{padding:8px 0;max-width:calc(100% - 96px)}
+    .order-desk .desk-search>a{grid-column:2;grid-row:2;z-index:1;padding-inline:0;text-align:right}
+    .order-desk .desk-search .ops-filters{margin-top:0}
+    .desk-live,.desk-count{font-size:12px;padding-block:4px;gap:0 8px}
+    .desk-live{align-items:center}
+    .desk-live [data-order-queue-message]{flex:1}
+    .order-desk .desk-quick a{padding:10px}
+}
+@media(max-width:1150px){
+    .admin-main:has(.order-desk){padding:16px}
+    .ops-od-grid:has(.desk-detail-tools){display:grid;gap:14px}
+    .ops-od-grid .desk-detail-tools{display:contents}
+    .desk-detail-tools .desk-steps{grid-row:1;position:sticky;top:0;z-index:4;max-height:42dvh;overflow:auto}
+    .desk-detail-tools .desk-steps .ops-panel-heading{padding:10px 14px}
+    .desk-detail-tools .desk-steps .ops-panel-heading h2{font-size:14px}
+    .desk-detail-tools .desk-steps .ops-od-actions-body{padding:10px 14px;gap:8px}
+    .desk-detail-tools .desk-sticky-id{display:inline;font-size:14px}
+    .desk-detail-tools.desk-check-money .desk-ledger{grid-row:2}
+    .desk-detail-tools .desk-steps:has(~.desk-ledger input:focus){position:static}
+    .ops-od-grid:has(input:focus,textarea:focus,select:focus) .desk-steps{position:static}
+}
+@media(max-width:1040px){
+    .desk-open-mobile{overflow:hidden}
+    .desk-panel{position:fixed;inset:0;z-index:60;border:0;border-radius:0}
+    .desk-sheet{height:100dvh;max-height:100dvh}
+    .desk-sheet-content{flex:1}
+    .desk-sheet .desk-steps{padding-bottom:env(safe-area-inset-bottom)}
+    .desk-sheet .desk-exceptions .button{min-height:44px}
+}
+@media(max-width:820px){
+    .admin-body:has(.order-desk,.desk-detail-tools) .admin-sidebar{padding:6px 14px;display:flex;flex-direction:row;align-items:flex-start;gap:14px}
+    .admin-body:has(.order-desk,.desk-detail-tools) .admin-sidebar .brand{margin:0}
+    .admin-body:has(.order-desk,.desk-detail-tools) .admin-sidebar .brand img{height:40px;width:52px}
+    .admin-body:has(.order-desk,.desk-detail-tools) .admin-topbar{padding:8px 14px;min-height:40px}
+    .admin-body:has(.order-desk,.desk-detail-tools) .admin-sidebar .ops-navigation{min-width:0}
+    .admin-body:has(.order-desk,.desk-detail-tools) .admin-sidebar .ops-navigation[open] nav{grid-template-columns:1fr}
+    .admin-main:has(.order-desk,.desk-detail-tools){padding:12px 14px 24px}
+    .admin-body .desk-top h1{font-size:22px}
+    .desk-top .button{padding:8px 10px}
+    .desk-top{margin-bottom:6px}
+    .desk-detail-tools .ops-od-pay-dl>div,.desk-ledger .ops-od-tx-row{flex-wrap:wrap}
+}
+@media(max-width:550px){
+    .admin-body .desk-top .button{font-size:12px}
+    .desk-sheet-head,.desk-summary,.desk-sheet .ops-panel-copy{padding:12px 14px}
+    .admin-body .desk-sheet-head h2{font-size:17px}
+    .desk-sheet-head .icon-button{width:44px;height:44px}
+    .admin-body .desk-receipt-dialog{padding:16px}
+    .admin-body .desk-receipt-dialog .ops-form input:not([type=checkbox]){font-size:16px}
+    .admin-body:has(.desk-detail-tools) .ops-global-search{display:none}
+    .ops-od-header:has([data-list-back]){flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:12px}
+    .admin-body .ops-od-title-row h1{font-size:22px}
+    .desk-detail-tools .desk-exceptions .button{padding:8px;font-size:13px}
+}
+@media(max-height:560px){
+    .desk-sheet{max-height:100dvh}
+    .desk-detail-tools .desk-steps{position:static;max-height:none}
+}
+@media print{
+    .ops-print .desk-stop{color:#000;background:white}
+}

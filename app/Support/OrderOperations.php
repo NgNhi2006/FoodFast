@@ -2,15 +2,17 @@
 
 namespace App\Support;
 
+use App\Models\Account;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class OrderOperations
 {
-    public const STATUSES = ['legacy' => 'Chưa phân loại', 'pending' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị', 'ready' => 'Sẵn sàng giao', 'delivering' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã hủy', 'rejected' => 'Từ chối'];
+    public const STATUSES = ['legacy' => 'Chưa phân loại', 'pending' => 'Chờ xác nhận', 'confirmed' => 'Đã xác nhận', 'preparing' => 'Đang chuẩn bị', 'ready' => 'Sẵn sàng giao', 'delivering' => 'Đang giao', 'delivery_failed' => 'Giao thất bại', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã hủy', 'rejected' => 'Từ chối'];
 
-    public const PAYMENTS = ['unknown' => 'Chưa đối soát', 'unpaid' => 'Chưa thu', 'partial' => 'Thu một phần', 'paid' => 'Đã thu', 'refund_due' => 'Cần hoàn', 'refunded' => 'Đã hoàn'];
+    public const PAYMENTS = ['unknown' => 'Chưa đối soát', 'unpaid' => 'Chưa thu', 'partial' => 'Thu một phần', 'paid' => 'Đã thu', 'no_charge' => 'Không cần thu', 'refund_due' => 'Cần hoàn', 'refunded' => 'Đã hoàn'];
 
     public const PAYMENT_TIMEOUT_MINUTES = 15;
 
@@ -82,7 +84,8 @@ class OrderOperations
         'legacy' => ['pending', 'confirmed', 'completed', 'cancelled'],
         'pending' => ['confirmed', 'rejected', 'cancelled'], 'confirmed' => ['preparing', 'cancelled'],
         'preparing' => ['ready', 'cancelled'], 'ready' => ['delivering', 'cancelled'],
-        'delivering' => ['completed', 'cancelled'],
+        'delivering' => ['completed', 'delivery_failed', 'cancelled'],
+        'delivery_failed' => ['delivering', 'cancelled'],
         'completed' => [], 'cancelled' => [], 'rejected' => [],
     ];
 
@@ -211,11 +214,12 @@ class OrderOperations
                 DB::table('shop_promotions')->where('code', $code)->increment('used');
             }
             $paymentMethod = self::paymentMethod(($data['payment_method'] ?? '') === 'prepaid' ? 'prepaid' : 'cod');
+            $total = $subtotal - $discount + $fee;
             $id = DB::table('bill')->insertGetId([
                 'delivery_latitude' => $data['delivery_latitude'] ?? null,
                 'delivery_longitude' => $data['delivery_longitude'] ?? null,
                 'name' => $data['name'], 'address' => $data['address'], 'tel' => $data['tel'], 'email' => $data['email'],
-                'total' => $subtotal - $discount + $fee, 'pttt' => $paymentMethod['code'], 'status' => 'pending', 'payment_status' => 'unpaid',
+                'total' => $total, 'pttt' => $paymentMethod['code'], 'status' => 'pending', 'payment_status' => $total === 0 ? 'no_charge' : 'unpaid',
                 'customer_note' => $data['customer_note'] ?? null, 'delivery_fee' => $fee, 'discount' => $discount,
                 'promotion_code' => $code ?: null, 'request_key' => $key, 'created_at' => now(), 'updated_at' => now(),
             ]);
@@ -256,6 +260,17 @@ class OrderOperations
             if (in_array($next, ['cancelled', 'rejected']) && ! trim($reason ?? '')) {
                 self::fail('Nhập lý do hủy hoặc từ chối đơn.');
             }
+            if ($next === 'delivery_failed' && ! trim($reason ?? '')) {
+                self::fail('Nhập lý do giao thất bại để quầy xử lý.');
+            }
+            // All payment and item writes take the same order lock. Recheck the ledger
+            // even when the displayed payment status was "paid" before a refund.
+            if ((int) $o->pttt === self::PREPAY && in_array($next, ['confirmed', 'preparing', 'ready', 'delivering', 'completed'], true)) {
+                $due = (int) $o->total * 1000 - (int) DB::table('order_payments')->where('bill_id', $id)->sum('amount');
+                if ($due > 0) {
+                    self::fail('Đơn trả trước còn thiếu '.number_format($due, 0, ',', '.').'đ. Đối chiếu giao dịch trước khi tiếp tục.');
+                }
+            }
             if (in_array($next, ['cancelled', 'rejected'])) {
                 foreach (DB::table('cart')->where('idbill', $id)->where('stock_reserved', true)->orderBy('product_id')->lockForUpdate()->get() as $line) {
                     $p = DB::table('sanpham1')->where('masp', $line->product_id)->lockForUpdate()->first();
@@ -268,19 +283,88 @@ class OrderOperations
                     DB::table('cart')->where('id', $line->id)->update(['stock_reserved' => false]);
                 }
             }
-            DB::table('bill')->where('id', $id)->update(['status' => $next, 'version' => $o->version + 1, 'updated_at' => now(), 'cancel_reason' => in_array($next, ['cancelled', 'rejected']) ? $reason : $o->cancel_reason]);
+            $currentReason = match ($next) {
+                'cancelled', 'rejected', 'delivery_failed' => $reason,
+                'delivering' => $o->status === 'delivery_failed' ? null : $o->cancel_reason,
+                default => $o->cancel_reason,
+            };
+            DB::table('bill')->where('id', $id)->update([
+                'status' => $next, 'version' => $o->version + 1, 'updated_at' => now(),
+                'cancel_reason' => $currentReason,
+            ]);
             self::syncPayment($id);
             self::event($id, 'status_changed', self::STATUSES[$o->status].' → '.self::STATUSES[$next].($reason ? ' · '.$reason : ''));
         }, 3);
     }
 
-    public static function payment(int $id, int $amount, string $key, ?string $reference, ?string $note): void
+    public static function normalizeReference(?string $value): string
     {
-        DB::transaction(function () use ($id, $amount, $key, $reference, $note) {
+        return mb_strtoupper(preg_replace('/[^\p{L}\p{N}]/u', '', $value ?? '') ?? '');
+    }
+
+    private static function transferKey(?string $reference, bool $verified): string
+    {
+        $code = self::normalizeReference($reference);
+        if ($code === '' || preg_match('/^BS[0-9]+$/', $code)) {
+            throw ValidationException::withMessages(['reference' => 'Nhập mã giao dịch do ngân hàng cấp, khác nội dung chuyển khoản BS kèm mã đơn.']);
+        }
+        if (! $verified) {
+            throw ValidationException::withMessages(['verified' => 'Hãy đối chiếu số tiền và mã giao dịch với thông báo tiền về.']);
+        }
+
+        // Only the server chooses the receiving account. A shop without published
+        // bank details has one shared manual source, never one per cashier or order.
+        $bank = self::normalizeReference(config('services.transfer.bank'));
+        $number = self::normalizeReference(config('services.transfer.number'));
+        $source = $bank !== '' && $number !== '' ? $bank.':'.$number : 'manual';
+        $key = hash('sha256', $source.':'.$code);
+        $receipt = DB::table('order_payments')->where('transfer_key', $key)->first();
+        if ($receipt) {
+            self::duplicateTransfer($receipt);
+        }
+
+        // Before this guard the receiving account was not stored. Never infer it
+        // or rewrite old receipts. Escalate matching historical credits for review.
+        $historical = DB::table('order_payments as p')->join('bill as b', 'b.id', '=', 'p.bill_id')
+            ->where('b.pttt', self::PREPAY)->whereNull('p.transfer_key')->where('p.amount', '>', 0)
+            ->whereNotNull('p.reference')->select('p.id', 'p.bill_id', 'p.reference');
+        foreach ($historical->cursor() as $prior) {
+            if (self::normalizeReference($prior->reference) === $code) {
+                self::duplicateTransfer($prior);
+            }
+        }
+
+        return $key;
+    }
+
+    private static function duplicateTransfer(object $receipt): never
+    {
+        $errors = ['order' => 'Mã giao dịch đã được ghi nhận. Không cộng tiền lần nữa. Hãy đối chiếu với người phụ trách.'];
+        if (OperationsAccess::allows(Account::find(session('user')), 'orders')) {
+            $errors['order'] = "Mã giao dịch đã có trên phiếu #{$receipt->id} của đơn #{$receipt->bill_id}. Không cộng tiền lần nữa.";
+            if (request()->expectsJson()) {
+                $errors['duplicate_order_id'] = (string) $receipt->bill_id;
+                $errors['duplicate_receipt_id'] = (string) $receipt->id;
+            }
+        }
+        throw ValidationException::withMessages($errors);
+    }
+
+    public static function payment(int $id, int $amount, string $key, ?string $reference, ?string $note, bool $verified = false, ?int $version = null): void
+    {
+        DB::transaction(function () use ($id, $amount, $key, $reference, $note, $verified, $version) {
             $o = DB::table('bill')->where('id', $id)->lockForUpdate()->first();
             abort_unless($o, 404);
-            if (DB::table('order_payments')->where('request_key', $key)->exists()) {
+            $previous = DB::table('order_payments')->where('request_key', $key)->first();
+            if ($previous) {
+                if ((int) $previous->bill_id !== $id || (int) $previous->amount !== $amount || $previous->reference !== $reference || $previous->note !== $note) {
+                    self::fail('Biểu mẫu đã dùng cho chứng từ khác. Tải lại và kiểm tra sổ trước khi tiếp tục.');
+                }
                 return;
+            }
+            $transferKey = (int) $o->pttt === self::PREPAY && $amount > 0 ? self::transferKey($reference, $verified) : null;
+            if ($version !== null && $version !== (int) $o->version) {
+                self::fail('Đơn hoặc số dư đã thay đổi. Tải lại và đối chiếu trước khi ghi chứng từ.');
             }
             $balance = (int) DB::table('order_payments')->where('bill_id', $id)->sum('amount');
             $cancelled = in_array($o->status, ['cancelled', 'rejected']);
@@ -290,7 +374,24 @@ class OrderOperations
             if ($amount < 0 && ! trim($note ?? '')) {
                 self::fail('Nhập lý do hoàn tiền.');
             }
-            DB::table('order_payments')->insert(['bill_id' => $id, 'amount' => $amount, 'actor' => session('user'), 'reference' => $reference, 'note' => $note, 'request_key' => $key, 'created_at' => now()]);
+            try {
+                DB::table('order_payments')->insert([
+                    'bill_id' => $id, 'amount' => $amount, 'actor' => session('user'),
+                    'reference' => $reference, 'note' => $note, 'request_key' => $key,
+                    'transfer_key' => $transferKey, 'created_at' => now(),
+                ]);
+            } catch (UniqueConstraintViolationException $exception) {
+                // Two different orders hold different locks. Read the winning
+                // receipt with a current read even under MySQL REPEATABLE READ.
+                if ($transferKey !== null && ($receipt = DB::table('order_payments')->where('transfer_key', $transferKey)->lockForUpdate()->first())) {
+                    self::duplicateTransfer($receipt);
+                }
+                if (DB::table('order_payments')->where('request_key', $key)->lockForUpdate()->first()) {
+                    self::fail('Biểu mẫu đã được sử dụng. Tải lại để kiểm tra sổ.');
+                }
+                throw $exception;
+            }
+            DB::table('bill')->where('id', $id)->update(['version' => $o->version + 1, 'updated_at' => now()]);
             self::syncPayment($id);
             self::event($id, 'payment_recorded', number_format($amount, 0, ',', '.').'đ · '.($reference ?? '').' · '.($note ?? ''));
         }, 3);
@@ -372,7 +473,15 @@ class OrderOperations
         $entries = DB::table('order_payments')->where('bill_id', $id);
         $balance = (int) (clone $entries)->sum('amount');
         $cancelled = in_array($o->status, ['cancelled', 'rejected']);
-        $status = $cancelled ? ($balance > 0 ? 'refund_due' : ($entries->exists() ? 'refunded' : 'unpaid')) : ($balance >= $o->total * 1000 ? 'paid' : ($balance > 0 ? 'partial' : ($o->payment_status === 'unknown' ? 'unknown' : 'unpaid')));
+        $status = match (true) {
+            $cancelled && $balance > 0 => 'refund_due',
+            $cancelled => $entries->exists() ? 'refunded' : 'unpaid',
+            (int) $o->total === 0 && $o->request_key !== null => 'no_charge',
+            $balance > 0 && $balance >= $o->total * 1000 => 'paid',
+            $balance > 0 => 'partial',
+            $o->payment_status === 'unknown' => 'unknown',
+            default => 'unpaid',
+        };
         DB::table('bill')->where('id', $id)->update(['payment_status' => $status]);
     }
 

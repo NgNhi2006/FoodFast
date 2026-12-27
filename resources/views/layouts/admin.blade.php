@@ -4,6 +4,8 @@
 <link rel="stylesheet" href="{{ asset('css/typography.css') }}?v={{ filemtime(public_path('css/typography.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/operations.css') }}?v={{ filemtime(public_path('css/operations.css')) }}">
 <script defer src="{{ asset('js/operations.js') }}?v={{ filemtime(public_path('js/operations.js')) }}"></script>
+<link rel="stylesheet" href="{{ asset('css/admin-catalog.css') }}?v={{ filemtime(public_path('css/admin-catalog.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/shift.css') }}?v={{ filemtime(public_path('css/shift.css')) }}">
 @stack('head')
 </head>
 <body class="admin-body" data-ops-access="{{ json_encode(\App\Support\OperationsAccess::matrix($currentAccount)) }}"><a class="skip-link" href="#main">Đến nội dung chính</a><div class="admin-shell">

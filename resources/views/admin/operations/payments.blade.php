@@ -1,4 +1,44 @@
 @extends('layouts.admin')
 @section('title',$title)
-@section('content')@include('admin.operations.heading',['description'=>'Mở đơn để ghi nhận tiền đã thu hoặc đã hoàn thực tế. Hoàn thành đơn không tự ghi nhận thu tiền.'])<p class="ops-note">Kiểm tra giao dịch chuyển khoản hoặc tiền COD trước khi ghi nhận. Đơn hủy còn tiền đã thu nằm trong mục Cần hoàn.</p>
-@include('admin.operations.order-filters')<p class="ops-result">{{ $rows->total() }} đơn</p>@include('admin.operations.order-table')<section class="ops-panel" id="receipts"><div class="ops-panel-heading"><h2>Sổ thu / hoàn tiền thực tế</h2></div><p class="ops-panel-copy">100 chứng từ mới nhất theo ngày ghi nhận; số âm là hoàn tiền.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Sổ thu tiền"><table class="data-table"><thead><tr><th>Đơn</th><th>Thời gian</th><th class="numeric">Số tiền</th><th>Người ghi nhận</th><th>Tham chiếu / ghi chú</th></tr></thead><tbody>@forelse($receipts as $receipt)<tr><td><a href="{{ route('ops.order',$receipt->bill_id) }}">#{{ $receipt->bill_id }}</a></td><td>{{ \App\Support\ShopSettings::time($receipt->created_at) }}</td><td class="numeric">{{ number_format($receipt->amount,0,',','.') }}đ</td><td>{{ $receipt->actor }}</td><td>{{ $receipt->reference }}<small>{{ $receipt->note }}</small></td></tr>@empty<tr><td colspan="5">Chưa có chứng từ trong khoảng này.</td></tr>@endforelse</tbody></table></div>@include('admin.operations.scroll-hint')</section>@endsection
+@include('admin.operations.order-assets')
+@push('head')
+    <link rel="stylesheet" href="{{ asset('css/reconcile.css') }}?v={{ filemtime(public_path('css/reconcile.css')) }}">
+@endpush
+@php
+    $periodParams = ['range'=>request('range','all')] + request()->only('from','to');
+    $canReview = \App\Support\OperationsAccess::allows($currentAccount,'reports');
+    $canCollect = \App\Support\OperationsAccess::allows($currentAccount,'payments','collect');
+@endphp
+@section('actions')
+    @if($canReview)
+        <a href="{{ route('admin.index',['reports','type'=>'receipts']+($periodParams['range']==='all' ? ['range'=>'today'] : $periodParams)) }}" class="button button-outline">
+            {{ $periodParams['range'] === 'all' ? 'Đối chiếu hôm nay' : 'Đối chiếu cuối ca' }}
+        </a>
+    @endif
+@endsection
+@section('content')
+<div class="reconcile-page reconcile-payments">
+    @include('admin.operations.heading',['description'=>$canCollect
+        ? 'Kiểm tra tiền thực nhận hoặc đã hoàn trước khi ghi phiếu. Hoàn thành đơn không tự ghi thu.'
+        : 'Tra cứu đơn và chứng từ. Hoàn thành đơn không tự ghi thu.'])
+    @include('admin.operations.order-filters')
+    <p class="ops-result">{{ $rows->total() }} đơn · <a href="#receipts">Sổ thu / hoàn</a></p>
+    @include('admin.operations.order-table')
+    <section class="ops-panel" id="receipts" tabindex="-1">
+        <div class="ops-panel-heading">
+            <h2>Sổ thu / hoàn tiền thực tế</h2>
+            @if($canReview)
+                <a href="{{ route('admin.index',['reports','type'=>'receipts']+$periodParams) }}">Xem báo cáo phiếu</a>
+            @endif
+        </div>
+        <p class="reconcile-copy">Tối đa 100 phiếu mới nhất theo ngày ghi nhận. Sổ dùng chung khoảng ngày, độc lập với tìm kiếm, trạng thái đơn và phương thức ở trên. Số âm là tiền đã hoàn.</p>
+        @include('admin.operations.report-grid', [
+            'gridType'=>'ledger','gridLabel'=>'Sổ thu tiền',
+            'gridColumns'=>['Chứng từ','Đơn','Thời gian','Số tiền (VND)','Người ghi nhận','Tham chiếu','Ghi chú'],
+            'gridRows'=>$receipts->map(fn ($p) => [
+                $p->id, $p->bill_id, \App\Support\ShopSettings::time($p->created_at), $p->amount, $p->actor, $p->reference, $p->note,
+            ]),
+        ])
+    </section>
+</div>
+@endsection

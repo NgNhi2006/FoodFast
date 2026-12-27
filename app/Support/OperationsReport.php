@@ -2,11 +2,57 @@
 
 namespace App\Support;
 
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class OperationsReport
 {
     public const TYPES = ['orders' => 'Đơn hàng', 'cancellations' => 'Đơn hủy / từ chối', 'items' => 'Món đã bán', 'customers' => 'Khách mua hàng', 'promotions' => 'Ưu đãi đã dùng', 'inventory' => 'Số lượng có thể bán hiện tại', 'receipts' => 'Thu / hoàn tiền'];
+
+    /** Receipt dates select cash flows. Order dates select bills with an outstanding balance today. */
+    public static function reconcile(Builder $orders, Collection $receipts): array
+    {
+        $credits = $receipts->filter(fn ($row) => $row[3] > 0);
+        $refunds = $receipts->filter(fn ($row) => $row[3] < 0);
+        $balances = DB::table('order_payments')->selectRaw('bill_id, SUM(amount) AS net')->groupBy('bill_id');
+        $open = (clone $orders)->leftJoinSub($balances, 'balances', 'balances.bill_id', '=', 'bill.id')
+            ->whereIn('bill.status', ['completed', 'cancelled', 'rejected'])
+            ->select(['bill.id', 'bill.status', 'bill.created_at', 'bill.payment_status', 'bill.total'])
+            ->selectRaw('COALESCE(balances.net, 0) AS net')->orderBy('bill.id')->get();
+        $outstanding = $open->filter(fn ($bill) => $bill->status === 'completed'
+            && $bill->payment_status !== 'unknown' && $bill->total * 1000 > $bill->net);
+        $toRefund = $open->filter(fn ($bill) => $bill->status !== 'completed' && $bill->net > 0);
+        $mapOrder = fn ($bill) => [
+            $bill->id, ShopSettings::time($bill->created_at), OrderOperations::STATUSES[$bill->status],
+            $bill->status === 'completed' ? $bill->total * 1000 - $bill->net : (int) $bill->net,
+            (int) $bill->net, $bill->total * 1000,
+        ];
+
+        // New credits already have a unique source/transaction key. Historical
+        // entries lack a reliable source: flag a match, never deduplicate money.
+        $creditIds = $credits->pluck(0)->flip();
+        $suspects = collect();
+        if ($creditIds->isNotEmpty()) {
+            $suspects = DB::table('order_payments as p')->join('bill as b', 'b.id', '=', 'p.bill_id')
+                ->where('b.pttt', OrderOperations::PREPAY)->where('p.amount', '>', 0)
+                ->whereNull('p.transfer_key')->whereNotNull('p.reference')->orderByDesc('p.id')
+                ->get(['p.id', 'p.bill_id', 'p.reference', 'p.amount', 'p.created_at', 'p.actor'])
+                ->groupBy(fn ($p) => OrderOperations::normalizeReference($p->reference))
+                ->filter(fn ($group, $code) => $code !== '' && $group->count() > 1
+                    && $group->contains(fn ($p) => $creditIds->has($p->id)));
+        }
+
+        return [
+            'credits' => $credits, 'refunds' => $refunds,
+            'outstanding' => $outstanding->map($mapOrder), 'to_refund' => $toRefund->map($mapOrder),
+            'unverified' => $open->where('status', 'completed')->where('payment_status', 'unknown')->count(),
+            'duplicate_count' => $suspects->count(),
+            'duplicates' => $suspects->collapse()->map(fn ($p) => [
+                $p->id, $p->bill_id, ShopSettings::time($p->created_at), $p->amount, $p->actor, $p->reference,
+            ]),
+        ];
+    }
 
     public static function dataset(string $type, $orders, ?array $dates = null): array
     {
@@ -41,6 +87,11 @@ class OperationsReport
             return [['Mã đơn', 'Ngày tạo', 'Trạng thái', 'Giá trị đơn (VND)', 'Lý do'], (clone $orders)->whereIn('status', ['cancelled', 'rejected'])->orderByDesc('id')->get()->map(fn ($r) => [$r->id, ShopSettings::time($r->created_at), OrderOperations::STATUSES[$r->status], $r->total * 1000, $r->cancel_reason])];
         }
 
-        return [['Mã đơn', 'Ngày tạo', 'Trạng thái', 'Giá trị đơn (VND)', 'Đã thu ròng (VND)', 'Thanh toán'], (clone $orders)->orderBy('id')->get()->map(fn ($r) => [$r->id, ShopSettings::time($r->created_at), OrderOperations::STATUSES[$r->status], $r->total * 1000, DB::table('order_payments')->where('bill_id', $r->id)->sum('amount'), OrderOperations::PAYMENTS[$r->payment_status]])];
+        $bills = (clone $orders)->select('bill.*')->selectSub(
+            DB::table('order_payments')->whereColumn('bill_id', 'bill.id')->selectRaw('COALESCE(SUM(amount), 0)'),
+            'net_paid'
+        )->orderBy('id')->get();
+
+        return [['Mã đơn', 'Ngày tạo', 'Trạng thái', 'Giá trị đơn (VND)', 'Đã thu ròng (VND)', 'Thanh toán'], $bills->map(fn ($r) => [$r->id, ShopSettings::time($r->created_at), OrderOperations::STATUSES[$r->status], $r->total * 1000, (int) $r->net_paid, OrderOperations::PAYMENTS[$r->payment_status]])];
     }
 }

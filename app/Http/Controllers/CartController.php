@@ -9,6 +9,7 @@ use App\Support\CheckoutPriceChanged;
 use App\Support\OrderOperations;
 use App\Support\ShopSettings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
@@ -16,6 +17,15 @@ class CartController extends Controller
     private function total(array $cart): int
     {
         return array_sum(array_map(fn ($item) => (int) $item['price'] * (int) $item['quantity'], $cart));
+    }
+
+    private function unavailableProductIds(array $cart): array
+    {
+        if (! $cart) {
+            return [];
+        }
+
+        return array_diff(array_keys($cart), Product::sellable()->whereIn('masp', array_keys($cart))->pluck('masp')->all());
     }
 
     public function index(Request $request)
@@ -37,6 +47,8 @@ class CartController extends Controller
             'addresses' => $addresses,
             'selectedAddress' => $selected ?? $addresses->first(),
             'cart' => $cart,
+            'unavailableProductIds' => $this->unavailableProductIds($cart),
+            'checkoutRecovery' => $request->session()->get('checkout_recovery', []),
             'account' => Account::find($request->session()->get('user')),
             'checkoutQuote' => $checkoutQuote,
             'priceReview' => $preview !== [],
@@ -115,7 +127,7 @@ class CartController extends Controller
 
     public function clear(Request $request)
     {
-        $request->session()->forget('cart');
+        $request->session()->forget(['cart', 'checkout_recovery']);
 
         return redirect()->route('cart')->with('success', 'Đã xóa giỏ hàng.');
     }
@@ -147,7 +159,16 @@ class CartController extends Controller
         if (! $cart) {
             return redirect()->route('cart')->with('error', 'Giỏ hàng đang trống. Hãy chọn món trước khi đặt hàng.');
         }
-        if(Product::sellable()->whereIn('masp',array_keys($cart))->count()!==count($cart)) return redirect()->route('cart')->with('error','Một số món trong giỏ không còn trong thực đơn. Hãy xóa các món đó rồi đặt lại.');
+        $unavailable = $this->unavailableProductIds($cart);
+        if ($unavailable || $request->session()->has('checkout_recovery')) {
+            // Keep the last submitted choices while the customer replaces unavailable items.
+            $request->session()->put('checkout_recovery', Arr::only($data, ['customer_note', 'payment_method']));
+        }
+        if ($unavailable) {
+            return redirect()->route('cart')
+                ->withInput(Arr::except($data, ['checkout_quote']))
+                ->with('error', 'Một số món trong giỏ không còn trong thực đơn. Hãy xóa các món đó rồi đặt lại.');
+        }
         $key=$request->session()->get('checkout_key');
         if(!$key) { $key=(string)\Illuminate\Support\Str::uuid(); $request->session()->put('checkout_key',$key); }
         // A form opened before the quote was introduced must review the amount first.
@@ -186,7 +207,7 @@ class CartController extends Controller
                 ->with('error', $change->getMessage());
         }
 
-        $request->session()->forget('cart');
+        $request->session()->forget(['cart', 'checkout_recovery']);
 
         if ((int) $this->owned($request)->where('id', $id)->value('pttt') === OrderOperations::PREPAY) {
             return redirect()->route('orders.payment', $id)->with('success', 'Đã tạo đơn #'.$id.'.');

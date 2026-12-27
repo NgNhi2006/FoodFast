@@ -49,7 +49,12 @@
 @foreach($cart as $id=>$item)
 <article class="basket-item" data-cart-item>
 <a class="basket-photo" href="{{ route('product',$id) }}">@include('partials.food-picture',['filename'=>$item['image'],'alt'=>$item['name']])</a>
-<div class="basket-description"><a href="{{ route('product',$id) }}">{{ $item['name'] }}</a><p>{{ number_format($item['price']*1000,0,',','.') }}đ <span>/ phần</span></p><form method="post" action="{{ route('cart.remove',$id) }}">@csrf<input type="hidden" name="return_address" data-remove-address value="{{ $selectedAddress?->id }}"><button class="basket-remove" type="submit" aria-label="Xóa {{ $item['name'] }} khỏi giỏ hàng"><x-icon name="trash"/>Bỏ món</button></form></div>
+<div class="basket-description"><a href="{{ route('product',$id) }}">{{ $item['name'] }}</a><p>{{ number_format($item['price']*1000,0,',','.') }}đ <span>/ phần</span></p>
+    @if(in_array($id, $unavailableProductIds, true))
+        <p><strong class="field-error">Đã ngừng bán. Hãy bấm Bỏ món.</strong></p>
+    @endif
+    <form method="post" action="{{ route('cart.remove',$id) }}">@csrf<input type="hidden" name="return_address" data-remove-address value="{{ $selectedAddress?->id }}"><button class="basket-remove" type="submit" aria-label="Xóa {{ $item['name'] }} khỏi giỏ hàng"><x-icon name="trash"/>Bỏ món</button></form>
+</div>
 <form class="basket-quantity" method="post" action="{{ route('cart.update',$id) }}" data-cart-quantity data-quote-item="{{ $id }}">@csrf
 <label class="sr-only" for="qty-{{ $id }}">Số lượng {{ $item['name'] }}</label>
 <div class="basket-stepper"><button type="button" data-cart-step="-1" aria-label="Giảm số lượng {{ $item['name'] }}" @disabled($item['quantity']<=1)><x-icon name="minus"/></button><input id="qty-{{ $id }}" type="number" name="soluong" value="{{ $item['quantity'] }}" min="1" max="999" inputmode="numeric" required data-saved-quantity="{{ $item['quantity'] }}"><button type="button" data-cart-step="1" aria-label="Tăng số lượng {{ $item['name'] }}" @disabled($item['quantity']>=999)><x-icon name="plus"/></button></div>
@@ -65,13 +70,14 @@
 <h2 id="checkout-title">Thanh toán</h2>
 <form id="checkout-form" class="form-stack basket-form" method="post" action="{{ route('checkout') }}" data-checkout>@csrf
 <p class="checkout-intro">{{ $shopOperations['service_area']??'' }} @if($shopOperations['preparation_minutes']??null)Chuẩn bị dự kiến {{ $shopOperations['preparation_minutes'] }} phút.@endif</p>
-<label for="customer-note">Ghi chú cho bếp<textarea id="customer-note" name="customer_note" rows="2" maxlength="2000">{{ old('customer_note') }}</textarea></label>
+@php($paymentMethod = old('payment_method', $checkoutRecovery['payment_method'] ?? 'prepaid'))
+<label for="customer-note">Ghi chú cho bếp<textarea id="customer-note" name="customer_note" rows="2" maxlength="2000">{{ old('customer_note', $checkoutRecovery['customer_note'] ?? '') }}</textarea></label>
 <fieldset class="pay-options">
     <legend>Phương thức thanh toán</legend>
-    <label><input type="radio" name="payment_method" value="prepaid" @checked(old('payment_method')!=='cod')>
+    <label><input type="radio" name="payment_method" value="prepaid" @checked($paymentMethod !== 'cod')>
         <span>Thanh toán trước<small>{{ collect(config('services.transfer'))->filter()->count() === 3 ? 'Chuyển khoản theo hướng dẫn sau khi đặt.' : 'Liên hệ cửa hàng sau khi đặt để nhận số tài khoản.' }}</small></span>
     </label>
-    <label><input type="radio" name="payment_method" value="cod" @checked(old('payment_method')==='cod')>Thanh toán khi nhận hàng (COD)</label>
+    <label><input type="radio" name="payment_method" value="cod" @checked($paymentMethod === 'cod')>Thanh toán khi nhận hàng (COD)</label>
 </fieldset>
 @error('payment_method')<p class="field-error">Hãy chọn lại phương thức thanh toán.</p>@enderror
 <div class="voucher" data-preview="{{ route('cart.preview') }}">

@@ -319,6 +319,59 @@ class ShopOperationsTest extends TestCase
         $this->assertDatabaseHas('shop_promotions', ['code' => 'TEST5', 'used' => 1]);
     }
 
+    public function test_checkout_preserves_cod_and_note_when_a_product_stops_selling(): void
+    {
+        $this->product('OPS-OTHER', 5);
+        $this->post('/gio-hang', ['masp' => 'OPS-TEST', 'soluong' => 1]);
+        $this->post('/gio-hang', ['masp' => 'OPS-OTHER', 'soluong' => 1]);
+        $quote = $this->get('/gio-hang')->viewData('checkoutQuote');
+        DB::table('sanpham1')->where('masp', 'OPS-TEST')->update(['enable' => 0]);
+        $before = DB::table('bill')->count();
+        $form = [
+            'hoten' => 'Khách TEST',
+            'diachi' => 'Địa chỉ TEST',
+            'dienthoai' => '0900000000',
+            'email' => 'test@example.test',
+            'customer_note' => 'TEST · Để sốt riêng',
+            'payment_method' => 'cod',
+        ];
+
+        $this->post('/dat-hang', $form + ['checkout_quote' => json_encode($quote)])
+            ->assertRedirect(route('cart'))
+            ->assertSessionHasInput('customer_note', $form['customer_note'])
+            ->assertSessionHasInput('payment_method', 'cod')
+            ->assertSessionMissing('_old_input.checkout_quote');
+        $this->assertSame($before, DB::table('bill')->count());
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-TEST', 'stock' => 5]);
+        $this->assertDatabaseHas('sanpham1', ['masp' => 'OPS-OTHER', 'stock' => 5]);
+        $this->get('/gio-hang')
+            ->assertSee('Đã ngừng bán. Hãy bấm Bỏ món.')
+            ->assertSee($form['customer_note'])
+            ->assertSee('value="cod" checked', false);
+
+        $this->post('/gio-hang/OPS-TEST/xoa')->assertRedirect(route('cart'));
+        $correctedCart = $this->get('/gio-hang')
+            ->assertDontSee('Đã ngừng bán. Hãy bấm Bỏ món.')
+            ->assertSee($form['customer_note'])
+            ->assertSee('value="cod" checked', false);
+        $this->post('/dat-hang', $form + ['checkout_quote' => json_encode($correctedCart->viewData('checkoutQuote'))])
+            ->assertRedirect(route('orders'))
+            ->assertSessionMissing('checkout_recovery');
+        $this->assertSame($before + 1, DB::table('bill')->count());
+        $order = DB::table('bill')->orderByDesc('id')->first();
+        $this->assertSame(0, (int) $order->pttt);
+        $this->assertSame($form['customer_note'], $order->customer_note);
+        $this->assertSame(40, $order->total);
+    }
+
+    public function test_explicit_cart_clear_discards_checkout_recovery(): void
+    {
+        $this->withSession(['checkout_recovery' => ['customer_note' => 'Ghi chú đơn cũ', 'payment_method' => 'cod']]);
+        $this->post('/gio-hang/xoa-tat-ca')->assertRedirect(route('cart'))->assertSessionMissing('checkout_recovery');
+        $this->post('/gio-hang', ['masp' => 'OPS-TEST', 'soluong' => 1]);
+        $this->get('/gio-hang')->assertDontSee('Ghi chú đơn cũ')->assertSee('value="prepaid" checked', false);
+    }
+
     public function test_order_search_accepts_its_displayed_code_and_queue_reports_new_orders(): void
     {
         $before = $this->getJson('/quan-tri/orders', ['X-Order-Queue' => '1'])->json();

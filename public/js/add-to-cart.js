@@ -3,9 +3,34 @@
  if(!forms.length||!notice||!window.fetch)return;
  const title=notice.querySelector('[data-cart-notice-title]'),message=notice.querySelector('[data-cart-notice-message]'),link=notice.querySelector('[data-cart-notice-link]');
  let queue=Promise.resolve(),timer;const pending=new Set();
+ const icon=notice.querySelector('.cart-notice-icon');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function showDish(form){
+  // Use the full set cover even if the buyer is viewing an individual dish.
+  const card=form.closest('.product-card');
+  const source=card?.querySelector('.product-photo') || document.querySelector('.gallery-open');
+  const cover=card?null:document.querySelector('[data-gallery] .food-picture');
+  const thumbnail=(cover||source?.querySelector('.food-picture'))?.cloneNode(true);
+  if(!source||!thumbnail)return;
+  thumbnail.classList.remove('detail-image');
+  const image=thumbnail.querySelector('img');
+  image.removeAttribute('id');
+  image.alt='';
+  image.loading='eager';
+  icon.append(thumbnail);
+  if(reduced.matches||!thumbnail.animate)return;
+  thumbnail.animate([
+   {transform:'translateY(4px) scale(.96)',opacity:.25},
+   {transform:'translateY(0) scale(1)',opacity:1}
+  ],{duration:250,easing:'cubic-bezier(.22,.72,.26,1)'});
+  document.querySelector('.cart-count')?.animate(
+   [{scale:'1'},{scale:'1.12'},{scale:'1'}],{duration:250,easing:'ease-in-out'}
+  );
+ }
  const hide=()=>{notice.hidden=true;clearTimeout(timer);};
  const expire=()=>{clearTimeout(timer);if(!notice.classList.contains('is-error'))timer=setTimeout(()=>{if(!notice.contains(document.activeElement)&&!notice.matches(':hover'))hide();},6000);};
  const inform=(heading,text,error=false,login=false,target=null)=>{
+  icon.querySelector('.food-picture')?.remove();
   title.textContent=heading;message.textContent=text;notice.classList.toggle('is-error',error);
   link.href=target||(login?notice.dataset.loginUrl:notice.dataset.cartUrl);
   link.firstChild.textContent=login?'Đăng nhập ':target?'Kiểm tra tài khoản ':'Xem giỏ hàng ';
@@ -36,6 +61,8 @@
     document.querySelectorAll('.cart-count').forEach(el=>el.textContent=String(data.count));
     document.querySelectorAll('.cart-link').forEach(el=>el.setAttribute('aria-label',`Giỏ hàng, ${data.count} món`));
     inform('Đã thêm vào giỏ hàng',`${data.name} · ${data.added} phần`);
+    // Run after the button is restored, outside the network error handler and request queue.
+    queueMicrotask(()=>showDish(form));
    }catch{inform('Chưa xác nhận được món đã thêm','Hãy xem giỏ hàng trước khi thử lại để tránh thêm trùng.',true);}
    finally{pending.delete(form);button.disabled=false;button.removeAttribute('aria-busy');button.style.minWidth=minWidth;button.innerHTML=original;if(hadFocus&&document.activeElement===document.body)button.focus({preventScroll:true});}
   });

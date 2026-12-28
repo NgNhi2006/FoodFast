@@ -1,0 +1,143 @@
+/* Storefront only. Keep the touch target still while its contents respond. */
+:root { --store-ease: cubic-bezier(.22, .72, .26, 1); }
+.site-header .main-nav { top: 100%; }
+.menu-toggle { position: relative; }
+.menu-toggle svg:last-child { position: absolute; }
+.menu-toggle[aria-expanded=false] svg:last-child,
+.menu-toggle[aria-expanded=true] svg:first-child { opacity: 0; }
+
+/* Echo the sunrise below the Bếp Sớm wordmark. */
+.main-nav > a::after,
+.main-nav > a.active::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    border-top: 3px solid var(--orange);
+    border-radius: 50%;
+    background: none;
+    transform: scaleX(0);
+}
+.main-nav > a:is(.active, :focus-visible)::after { transform: scaleX(1); }
+.gallery-open:has(+ .thumbnails) { touch-action: pan-y pinch-zoom; }
+.gallery-open .gallery-outgoing { position: absolute; inset: 0; pointer-events: none; }
+.gallery-open[aria-busy=true] { cursor: progress; }
+.gallery-open-label { z-index: 1; }
+.cart-notice-icon:has(.food-picture) {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    background: transparent;
+}
+.cart-notice-icon:has(.food-picture) > svg { display: none; }
+.cart-notice-icon .food-picture { pointer-events: none; }
+.cart-notice-icon:has(.food-picture)::after {
+    content: "";
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 21px;
+    height: 21px;
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    background: var(--forest) center / 15px no-repeat
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10l4 4 8-9' fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4'/%3E%3C/svg%3E");
+}
+
+/* Keep printed combo covers intact, and preserve sprite offsets on older photos. */
+.product-photo:hover img { transform: none; filter: none; }
+.button:hover, .button:active { transform: none; }
+.storefront :is(.button, .add-button) { box-shadow: 0 0 0 transparent; }
+@media (hover: hover) and (pointer: fine) {
+    .main-nav > a:hover::after { transform: scaleX(1); }
+    .product-card:has(.product-photo:hover) .product-name { color: var(--orange-dark); }
+    .gallery-open:hover .gallery-open-label { color: var(--orange-dark); }
+    .storefront :is(.button, .add-button):hover:not(:disabled) {
+        box-shadow: 0 4px 12px rgba(56, 38, 22, .16);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root) { animation: none; }
+    ::view-transition-new(root) {
+        animation: store-page-in 200ms var(--store-ease);
+        mix-blend-mode: normal;
+    }
+    @keyframes store-page-in { from { opacity: 0; } }
+    .storefront :is(.button, .add-button, .ac-primary, .ac-secondary, .basket-stepper button, .quantity-control button) {
+        scale: 1;
+        transition: background-color 260ms var(--store-ease), color 200ms,
+            border-color 220ms, box-shadow 300ms var(--store-ease), scale 240ms var(--store-ease);
+    }
+    .storefront :is(.button, .add-button, .ac-primary, .ac-secondary, .basket-stepper button, .quantity-control button):active:not(:disabled) {
+        transform: none;
+        scale: .97;
+        box-shadow: 0 1px 3px rgba(56, 38, 22, .12);
+        transition-duration: 120ms;
+    }
+    .main-nav > a::after,
+    .menu-toggle svg,
+    .sunrise-toggle svg,
+    .gallery-open-label,
+    :is(a.button, .text-link, .cart-notice-copy a) > svg {
+        transition: transform 300ms var(--store-ease), opacity 210ms,
+            color 220ms, background-color 250ms;
+    }
+    .menu-toggle[aria-expanded=false] svg:last-child,
+    .menu-toggle[aria-expanded=true] svg:first-child { transform: rotate(-45deg) scale(.75); }
+    .main-nav a, .type-link, .product-name, .brand-category h3, .account-menu a, .account-menu button {
+        transition: background-color 240ms, color 240ms;
+    }
+    :is(.basket-stepper, .quantity-control) button:enabled:active {
+        background: var(--peach);
+    }
+    .cart-notice-icon:has(.food-picture)::after {
+        animation: dish-confirm 230ms 130ms var(--store-ease) backwards;
+    }
+    .cart-notice {
+        animation: none;
+        transition: opacity 240ms var(--store-ease), transform 280ms var(--store-ease),
+            display 280ms allow-discrete;
+    }
+    .cart-notice[hidden] {
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition-duration: 170ms;
+    }
+    @starting-style {
+        .cart-notice:not([hidden]) { opacity: 0; transform: translateY(8px); }
+    }
+    @keyframes dish-confirm { from { transform: scale(.85); opacity: 0; } }
+    .account-menu[open] > div { animation: store-dropdown 180ms var(--store-ease); }
+    @keyframes store-dropdown { from { opacity: 0; transform: translateY(-6px); } }
+    @media (max-width: 850px) {
+        .main-nav {
+            opacity: 0;
+            transform: translateY(-6px);
+            pointer-events: none;
+            transition: opacity 175ms var(--store-ease), transform 175ms var(--store-ease),
+                display 175ms allow-discrete;
+        }
+        .main-nav.is-open {
+            pointer-events: auto;
+            opacity: 1;
+            transform: none;
+            transition-duration: 240ms;
+            transition-timing-function: var(--store-ease);
+        }
+        @starting-style {
+            .main-nav.is-open { opacity: 0; transform: translateY(-6px); }
+        }
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .product-photo .food-picture, .brand-category-photo .food-picture {
+            transition: transform 420ms var(--store-ease);
+        }
+        .product-card:not(.combo-card):has(:is(.product-photo, .product-name):hover) .food-picture,
+        .brand-category:hover .food-picture:not(:has(img[src*="combo-"])) {
+            transform: scale(1.035);
+        }
+        .gallery-open:hover .gallery-open-label { transform: scale(1.05); }
+        :is(a.button, .text-link, .cart-notice-copy a):hover > svg { transform: translateX(3px); }
+    }
+}

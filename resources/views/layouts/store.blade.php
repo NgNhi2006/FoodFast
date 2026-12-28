@@ -27,13 +27,21 @@
 @endif
 <link rel="stylesheet" href="{{ asset('css/typography.css') }}?v={{ filemtime(public_path('css/typography.css')) }}">
 @stack('head')
+<link rel="stylesheet" href="{{ asset('css/store-motion.css') }}?v={{ filemtime(public_path('css/store-motion.css')) }}">
+@if(request()->routeIs('catalog','product'))
+@verbatim
+<style media="(prefers-reduced-motion: no-preference)">
+    @view-transition { navigation: auto; }
+</style>
+@endverbatim
+@endif
 </head>
-<body>
+<body class="storefront">
 <a class="skip-link" href="#main">Đến nội dung chính</a>
 <header class="site-header">
 <div class="container header-inner">
 <a class="brand brand-lockup" href="{{ route('home') }}" aria-label="Bếp Sớm, trang chủ">@include('partials.brand')</a>
-<button class="icon-button menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav"><x-icon name="menu"/></button>
+<button class="icon-button menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav"><x-icon name="menu"/><x-icon name="close"/></button>
 <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
 <a @class(['active'=>request()->routeIs('home')]) href="{{ route('home') }}">Trang chủ</a>
 <a @class(['active'=>request()->routeIs('catalog','product')]) href="{{ route('catalog') }}">Thực đơn</a>

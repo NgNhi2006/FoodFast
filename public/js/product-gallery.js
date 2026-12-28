@@ -6,6 +6,76 @@
  const previous=dialog.querySelector('[data-image-previous]'),next=dialog.querySelector('[data-image-next]');
  const zoom=dialog.querySelector('[data-image-zoom]'),counter=dialog.querySelector('[data-image-count]'),error=dialog.querySelector('[data-image-error]');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),pointers=new Map();
+ // Keep the last decoded picture visible if a swipe is interrupted or the next image fails.
+ if(pageThumbs.length>1){
+  const hint=document.querySelector('.gallery-help');
+  const help=matchMedia('(pointer: coarse)').matches?'Vuốt ngang để đổi ảnh, chạm để xem lớn.':hint.textContent;
+  hint.textContent=help;
+  hint.setAttribute('role','status');
+  opener.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
+  let current=0,requested=0,sequence=0,touch=null;
+  const select=async value=>{
+   const id=++sequence;
+   requested=(value+pageThumbs.length)%pageThumbs.length;
+   hint.textContent=help;
+   opener.removeAttribute('aria-busy');
+   if(requested===current)return;
+   const button=pageThumbs[requested];
+   const picture=button.querySelector('[data-food-picture]').cloneNode(true);
+   const image=picture.querySelector('img');
+   picture.classList.add('detail-image');
+   image.loading='eager';
+   if(button.dataset.galleryRetina)image.srcset=button.dataset.galleryRetina+' 2x';
+   else image.removeAttribute('srcset');
+   image.src=button.dataset.gallery;
+   opener.setAttribute('aria-busy','true');
+   try{await image.decode();}
+   catch{
+    if(id===sequence){
+     requested=current;
+     opener.removeAttribute('aria-busy');
+     hint.textContent='Chưa tải được ảnh. Chọn lại ảnh để thử lại.';
+    }
+    return;
+   }
+   if(id!==sequence)return;
+   opener.removeAttribute('aria-busy');
+   const main=opener.querySelector('#main-product-image'),old=main.closest('[data-food-picture]');
+   image.alt=main.alt;
+   image.id=main.id;
+   old.replaceWith(picture);
+   opener.querySelector('.gallery-outgoing')?.remove();
+   if(!reduced.matches && old.animate && !dialog.open){
+    main.removeAttribute('id');
+    old.classList.add('gallery-outgoing');
+    old.setAttribute('aria-hidden','true');
+    picture.after(old);
+    const fade=old.animate([{opacity:1},{opacity:0}],{duration:200,easing:'cubic-bezier(.22,.72,.26,1)',fill:'forwards'});
+    fade.onfinish=fade.oncancel=()=>old.remove();
+   }
+   current=requested;
+   pageThumbs.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===current)));
+  };
+  pageThumbs.forEach((button,i)=>button.addEventListener('click',()=>select(i)));
+  opener.addEventListener('keydown',event=>{
+   if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+   event.preventDefault();
+   select(requested+(event.key==='ArrowRight'?1:-1));
+  });
+  opener.addEventListener('touchstart',event=>{
+   touch=event.touches.length===1?event.touches[0]:null;
+  },{passive:true});
+  opener.addEventListener('touchend',event=>{
+   if(!touch)return;
+   const dx=event.changedTouches[0].clientX-touch.clientX,dy=event.changedTouches[0].clientY-touch.clientY;
+   touch=null;
+   if(Math.abs(dx)<44||Math.abs(dx)<Math.abs(dy)*1.4)return;
+   if(event.cancelable)event.preventDefault();
+   select(requested+(dx<0?1:-1));
+  },{passive:false});
+  opener.addEventListener('touchcancel',()=>{touch=null;});
+  opener.addEventListener('click',()=>{if(requested!==current)select(current);});
+ }
  const pictures=new Map();
  let index=0,scale=1,x=0,y=0,generation=0,overflow='',closing=false,drag=null,pinch=null,lastTap=0,closeTimer,suppressClick=false,lastPointer='mouse',frame=0,canvasWidth=0,canvasHeight=0;
  const measure=()=>{canvasWidth=canvas.offsetWidth;canvasHeight=canvas.offsetHeight;};

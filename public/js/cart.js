@@ -12,6 +12,14 @@
  let revision=0, checking=false, invalid=false;
  const lockCheckout=()=>{const busy=pending>0||timers.size>0||checking||invalid;order.disabled=busy;cart.querySelectorAll('.basket-remove,.basket-clear').forEach(button=>button.disabled=pending>0||timers.size>0);};
  const code=()=>promo.value.trim().toUpperCase();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function markUpdated(...fields){
+  if(reduced.matches)return;
+  fields.forEach(field=>field?.animate?.(
+   [{backgroundColor:'#f5dfbe'},{backgroundColor:'transparent'}],
+   {duration:600,easing:'ease-out'}
+  ));
+ }
  function renderDiscount(discount, name){
   const subtotal=Object.values(quote.items).reduce((sum,item)=>sum+item.price*item.quantity,0);
   quote.discount=discount;
@@ -54,6 +62,7 @@
    renderDiscount(data.discount,data.promotion);
    invalid=false;
    result.textContent='Áp dụng mã '+data.promotion+' thành công. Bạn được giảm '+money(data.discount*1000)+'.';
+   markUpdated(cart.querySelector('[data-saving]'),cart.querySelector('[data-cart-grand]'));
   }catch(error){
    if(current!==revision)return;
    invalid=true;
@@ -101,6 +110,7 @@
     document.querySelectorAll('.cart-count').forEach(el=>el.textContent=String(data.count));
     const header=document.querySelector('.cart-link');if(header)header.setAttribute('aria-label',`Giỏ hàng, ${data.count} món`);
     status.textContent='Đã cập nhật số lượng.';
+    markUpdated(form.closest('[data-cart-item]').querySelector('[data-cart-subtotal]'),cart.querySelector('[data-cart-grand]'));
    }catch{
     if(input.value===quantity)input.value=input.dataset.savedQuantity;
     form.dataset.retryQuantity=quantity;form.querySelector('.basket-save').textContent='Thử lại';

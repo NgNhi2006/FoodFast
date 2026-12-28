@@ -2,19 +2,6 @@
 
 Website đặt món cho cửa hàng bánh, đồ ăn sáng và đồ uống, xây dựng bằng **Laravel 13, Blade và MariaDB**. Khách hàng có thể xem thực đơn, tìm món, đặt hàng và theo dõi đơn. Khu quản trị hỗ trợ quản lý món, đơn hàng, khách hàng và hoạt động cửa hàng.
 
-## Giao diện
-
-![Trang chủ Bếp Sớm](docs/banner-options/selected-05/home-1440.png)
-
-<details>
-<summary>Xem thêm thực đơn và màn hình quản lý bếp</summary>
-
-![Thực đơn](docs/typography-v2/thuc-don-1440.png)
-
-![Màn hình bếp — dữ liệu minh họa](docs/operations/kitchen-1440.png)
-
-</details>
-
 ## Yêu cầu
 
 - PHP **8.4.1+**, Composer 2 và extension PDO MySQL.
@@ -60,7 +47,7 @@ Khi sửa giao diện, chạy `npm run dev` ở terminal thứ hai để cập n
 
 ## Dữ liệu và tài khoản
 
-Bản cài mới chỉ có cấu trúc database, chưa có món và tài khoản như ảnh. Cấu hình SMTP trong `.env` để đăng ký và nhận mã xác nhận email; xem [hướng dẫn email](docs/GMAIL-SMTP.md).
+Bản cài mới có cấu trúc database và chưa có dữ liệu cửa hàng. Cấu hình SMTP trong `.env` để đăng ký và nhận mã xác nhận email. [Hướng dẫn email](docs/GMAIL-SMTP.md)
 
 Sau khi đăng ký, cấp quyền quản trị cho tài khoản của bạn:
 
@@ -68,7 +55,7 @@ Sau khi đăng ký, cấp quyền quản trị cho tài khoản của bạn:
 php artisan foodfast:grant-admin ten_dang_nhap
 ```
 
-Vào khu quản trị để thêm danh mục, món và cấu hình cửa hàng. Nếu có bản SQL bàn giao, xem [hướng dẫn nhập dữ liệu](docs/MIGRATION.md).
+Vào khu quản trị để thêm danh mục, món và cấu hình cửa hàng.
 
 Máy Windows đã được cấu hình sẵn có thể mở `Start-FoodFastV2.cmd` để khởi động nhanh.
 

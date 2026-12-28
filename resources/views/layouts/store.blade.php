@@ -44,7 +44,13 @@
 </nav>
 <div class="header-actions">
 @if(session('user'))
-<details class="account-menu"><summary><x-icon name="user"/><span>{{ session('user') }}</span></summary><div>
+<details class="account-menu"><summary>
+@if($currentAccount?->avatar_path)
+<img class="header-avatar" src="{{ route('account.avatar') }}" alt="" width="28" height="28">
+@else
+<x-icon name="user"/>
+@endif
+<span>{{ session('user') }}</span></summary><div>
 <a href="{{ route('account.profile') }}" @if(request()->routeIs('account.profile')) aria-current="page" @endif>Tài khoản của tôi</a>
 @if($currentAccount?->isAdmin())<a href="{{ route('admin') }}">Quản trị</a>@endif
 <a href="{{ route('account.security') }}">Bảo mật tài khoản</a>

@@ -82,6 +82,13 @@ class DeliveryAddressTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('taikhoan', ['tendangnhap'=>'TEST_BOOK_A','gender'=>'other','birth_date'=>'2000-07-01']);
         $this->get(route('account.avatar'))->assertOk();
+        $this->get('/')->assertSee('class="header-avatar"', false);
         $this->withSession(['user'=>'TEST_BOOK_B','auth_version'=>1])->get(route('account.avatar'))->assertNotFound();
+        $this->get('/')->assertDontSee('class="header-avatar"', false);
+
+        $this->withSession(['user'=>'TEST_BOOK_A','auth_version'=>1])
+            ->post(route('account.profile.update'), ['hoten'=>'TEST A','remove_avatar'=>1])
+            ->assertRedirect(route('account.profile'));
+        $this->get('/')->assertDontSee('class="header-avatar"', false);
     }
 }

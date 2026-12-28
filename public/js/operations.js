@@ -14,14 +14,55 @@ document.querySelectorAll('form[method=post]').forEach(form=>{
         form.setAttribute('aria-label','Chỉ xem · chưa được cấp quyền thao tác');
     }
 });
-if (navigation && matchMedia('(max-width:820px)').matches) navigation.open = false;
-matchMedia('(max-width:820px)').addEventListener('change',event=>{if(navigation)navigation.open=!event.matches;});
-document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && navigation?.open && matchMedia('(max-width:820px)').matches) {
-        navigation.open = false;
-        navigation.querySelector('summary').focus();
-    }
-});
+if (navigation) {
+    const compact = matchMedia('(max-width:820px)');
+    const menu = navigation.querySelector('nav');
+    const scrollBox = () => compact.matches ? menu : navigation;
+    const scrollKey = () => 'bep-som.admin-menu-scroll.' + (compact.matches ? 'compact' : 'desktop');
+    const rememberScroll = () => {
+        const box = scrollBox();
+        if (!navigation.open || box.scrollHeight <= box.clientHeight) return;
+        try {
+            sessionStorage.setItem(scrollKey(), String(box.scrollTop));
+        } catch {
+            // Navigation still works when the browser blocks session storage.
+        }
+    };
+    const restoreScroll = () => {
+        if (!navigation.open) return;
+        try {
+            const position = sessionStorage.getItem(scrollKey());
+            if (position !== null) scrollBox().scrollTop = Number(position);
+        } catch {
+            // Leave the browser's default scroll position.
+        }
+    };
+
+    navigation.open = !compact.matches;
+    navigation.addEventListener('scroll', () => {
+        if (!compact.matches) rememberScroll();
+    }, { passive: true });
+    menu.addEventListener('scroll', () => {
+        if (compact.matches) rememberScroll();
+    }, { passive: true });
+    menu.addEventListener('click', event => {
+        if (event.target.closest('a')) rememberScroll();
+    });
+    navigation.addEventListener('toggle', restoreScroll);
+    window.addEventListener('pageshow', restoreScroll);
+    window.addEventListener('pagehide', rememberScroll);
+    compact.addEventListener('change', () => {
+        navigation.open = !compact.matches;
+        restoreScroll();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && navigation.open && compact.matches) {
+            navigation.open = false;
+            navigation.querySelector('summary').focus();
+        }
+    });
+    restoreScroll();
+}
 document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
 const bulkForm=document.querySelector('#product-bulk');
 if(bulkForm)document.querySelectorAll('[data-bulk-name]').forEach(input=>input.addEventListener('change',()=>{

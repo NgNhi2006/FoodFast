@@ -28,3 +28,20 @@ p{letter-spacing:0;text-wrap:pretty}
 .site-header .account-menu>div :is(a,button){font:500 15px/1.5 var(--font-body);padding:11px 14px;text-align:left;letter-spacing:0;width:100%}
 .site-header .account-menu>div{min-width:215px;padding:8px}
 .site-header .account-menu>div form{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+
+.product-card .product-name.combo-title {
+    min-height: 0;
+}
+.combo-card .product-photo,
+.combo-card .product-photo > .food-picture {
+    border-radius: 0;
+}
+.combo-card .product-photo .food-tile-window > img {
+    object-fit: contain;
+}
+.product-card .combo-dishes {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}

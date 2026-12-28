@@ -1,5 +1,21 @@
 .gallery-open{display:block;position:relative;width:100%;padding:0;border:0;background:var(--peach);border-radius:16px;overflow:hidden;cursor:zoom-in;color:var(--ink)}
 .gallery-open .detail-image{aspect-ratio:1;height:auto;margin:0}
+.combo-gallery .gallery-open {
+  border-radius: 0;
+  background: #f6f2e3;
+}
+.combo-gallery .gallery-open .detail-image {
+  aspect-ratio: 1;
+  min-height: 0;
+  border-radius: 0;
+}
+.combo-gallery .food-picture:not(.is-tile) .food-tile-window > img {
+  object-fit: contain;
+}
+.combo-gallery .image-viewer-viewport,
+.combo-gallery [data-image-canvas] > .food-picture {
+  border-radius: 0;
+}
 .gallery-open-label{position:absolute;right:16px;bottom:16px;display:grid;place-items:center;width:46px;height:46px;background:#fffdf8ee;border-radius:50%}
 .gallery-open:hover .gallery-open-label{background:#fffdf8}.gallery-help{color:var(--muted);font-size:14px;margin-top:12px}
 .image-viewer{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;max-width:none;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;background:transparent;color:#fffdf8;overflow:hidden;overscroll-behavior:contain}

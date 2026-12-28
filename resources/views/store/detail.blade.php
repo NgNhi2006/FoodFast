@@ -5,17 +5,18 @@
 <nav class="breadcrumb" aria-label="Đường dẫn món ăn"><a href="{{ route('catalog') }}">Thực đơn</a> / @if($product->category)<a href="{{ route('catalog',['nhom_id'=>$product->nhom_id]) }}">{{ $product->category->tennhom }}</a> / @endif<span aria-current="page">{{ $product->tensp }}</span></nav>
 <div class="detail-grid">
 @php($galleryImages=\App\Support\FoodImage::gallery($product))
-<div class="gallery" data-product-gallery>
+@php($hasComboCover = str_starts_with($product->masp, 'FF-COMBO-') && str_starts_with($product->img1 ?? '', 'combo-'))
+<div @class(['gallery', 'combo-gallery' => $hasComboCover]) data-product-gallery>
 <button type="button" class="gallery-open" data-image-open aria-haspopup="dialog" aria-controls="product-image-viewer" aria-label="Phóng to ảnh {{ $product->tensp }}">
 @include('partials.food-picture',['filename'=>$galleryImages[0] ?? $product->img1,'alt'=>$product->tensp,'pictureClass'=>'detail-image','imageId'=>'main-product-image','imageWidth'=>960,'eager'=>true])
 <span class="gallery-open-label" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 3l6 6M21 3l-6 6M21 21l-6-6M3 21l6-6"/></svg></span></button>
 @if(count($galleryImages)>1)
-<div class="thumbnails" role="group" aria-label="Các góc ảnh của món">
+<div class="thumbnails" role="group" aria-label="{{ $hasComboCover ? 'Ảnh cả combo và từng món' : 'Các góc ảnh của món' }}">
     @foreach($galleryImages as $filename)
         <button type="button" data-gallery="{{ \App\Support\FoodImage::url($filename, 960) }}"
                 data-gallery-retina="{{ \App\Support\FoodImage::retinaUrl($filename, 960) }}"
                 data-gallery-file="{{ $filename }}"
-                aria-label="Xem ảnh {{ $loop->iteration }} của {{ $product->tensp }}"
+                aria-label="{{ $hasComboCover ? ($loop->first ? 'Xem ảnh cả combo' : 'Xem ảnh món '.$loop->index.' trong combo') : 'Xem ảnh '.$loop->iteration.' của '.$product->tensp }}"
                 aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
             @include('partials.food-picture', ['filename'=>$filename, 'alt'=>'', 'imageWidth'=>200])
         </button>
@@ -23,7 +24,7 @@
 </div>
 @endif
 
-<p class="gallery-help">Bấm vào ảnh để xem lớn và phóng to chi tiết.</p>
+<p class="gallery-help">{{ $hasComboCover ? 'Chọn ảnh để xem cả combo hoặc từng món.' : 'Bấm vào ảnh để xem lớn và phóng to chi tiết.' }}</p>
 <dialog id="product-image-viewer" class="image-viewer" aria-labelledby="image-viewer-title" aria-describedby="image-viewer-help">
 <div class="image-viewer-header">
 <div class="image-viewer-heading"><h2 id="image-viewer-title">{{ $product->tensp }}</h2><span data-image-count role="status" aria-live="polite"></span></div>
@@ -36,7 +37,7 @@
 <p id="image-viewer-help">Cuộn hoặc chạm hai lần để phóng to · Esc để đóng</p></div>
 </dialog>
 </div>
-<div class="detail-copy"><h1>{{ $product->tensp }}</h1><div class="prices large"><strong>{{ number_format($product->dongiamoi*1000,0,',','.') }}đ</strong>@if($product->dongiacu>$product->dongiamoi)<del>{{ number_format($product->dongiacu*1000,0,',','.') }}đ</del>@endif</div>
+<div class="detail-copy"><h1>{{ $hasComboCover ? explode(' · ', $product->tensp, 2)[0] : $product->tensp }}</h1><div class="prices large"><strong>{{ number_format($product->dongiamoi*1000,0,',','.') }}đ</strong>@if($product->dongiacu>$product->dongiamoi)<del>{{ number_format($product->dongiacu*1000,0,',','.') }}đ</del>@endif</div>
 <p class="detail-description">{{ $product->mota }}</p>
 @if($ingredients = config('menu_ingredients')[$product->masp][$product->tensp] ?? null)
 <section class="dish-ingredients">

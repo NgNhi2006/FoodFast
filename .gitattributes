@@ -6,6 +6,10 @@
 *.md diff=markdown
 *.php diff=php
 
+# GitHub Languages: count Laravel templates separately and exclude bundled Leaflet.
+*.blade.php linguist-language=Blade
+/public/vendor/** linguist-vendored
+
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore

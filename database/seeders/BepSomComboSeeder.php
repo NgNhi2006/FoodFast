@@ -27,6 +27,10 @@ class BepSomComboSeeder extends Seeder
             'FF-MORNING-31' => '1 chiếc',
             'FF-MORNING-18' => '1 ly',
         ]],
+        ['FF-COMBO-04', 'Combo Giòn Mát', 'Combo Giòn Mát', 'gion-mat', 59, [
+            'FF-MORNING-26' => '1 ổ',
+            'FF-MORNING-43' => '1 ly',
+        ]],
     ];
 
     public function run(): void

@@ -1,5 +1,11 @@
 @extends('layouts.store')
+@php($showFilm = empty($shopContent['hero_image']) && empty($shopContent['hero_phone_image']))
+@php($filmPath = Route::has('home.banner') ? 'banner/' : 'brand/')
 @push('head')
+@if($showFilm)
+<link rel="preload" as="image" href="{{ asset($filmPath.'binh-minh-v4.webp') }}" fetchpriority="high">
+<script defer src="{{ asset('js/home-video.js') }}?v={{ filemtime(public_path('js/home-video.js')) }}"></script>
+@endif
 <link rel="stylesheet" href="{{ asset('css/home-contact.css') }}?v={{ filemtime(public_path('css/home-contact.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/home-hero.css') }}?v={{ filemtime(public_path('css/home-hero.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/home-guide.css') }}?v={{ filemtime(public_path('css/home-guide.css')) }}">
@@ -10,19 +16,50 @@
 @if($featured->count()<4)@php($featured=$products->take(4))@endif
 @if($products->where('featured',1)->isNotEmpty())@php($featured=$products->where('featured',1)->sortBy('sort_order')->take(4))@endif
 @php($drink=$products->firstWhere('masp','FF-MORNING-19') ?? $products->firstWhere('masp','FF-MORNING-06') ?? $products->last())
-<section class="brand-hero brand-hero-five" aria-labelledby="brand-hero-title">
+<section class="brand-hero {{ $showFilm ? 'brand-hero-sunrise' : 'brand-hero-five' }}" aria-labelledby="brand-hero-title">
+@if($showFilm)
+<div class="sunrise-film">
+    <video id="sunrise-video" autoplay muted playsinline loop preload="none" poster="{{ asset($filmPath.'binh-minh-v4.webp') }}"
+           aria-label="Mặt trời cookie trên đồi bánh, chocolate nóng và croissant kem dâu">
+        <source media="(max-width: 900px)" src="{{ asset($filmPath.'binh-minh-v4-small.mp4') }}" type="video/mp4">
+        <source src="{{ asset($filmPath.'binh-minh-v4.mp4') }}" type="video/mp4">
+    </video>
+    <button type="button" class="sunrise-toggle" aria-controls="sunrise-video" aria-label="Phát video" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+            <path class="sunrise-play" d="M6 3.8a1 1 0 0 1 1.52-.86l13.2 8.2a1 1 0 0 1 0 1.72l-13.2 8.2A1 1 0 0 1 6 20.2Z"/>
+            <path class="sunrise-pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+        </svg>
+    </button>
+</div>
+@endif
 <div class="brand-hero-copy">
+@if($showFilm)
+<h1 id="brand-hero-title">
+    @if(!empty($shopContent['hero_title'])){{ $shopContent['hero_title'] }}@else<span>Nắng còn mơ,</span> <em>bơ đã thức.</em>@endif
+</h1>
+<p>
+    @if(!empty($shopContent['hero_lead']))
+        {{ $shopContent['hero_lead'] }}
+    @else
+        Vàng ươm một góc ban mai,<br>
+        Bếp vừa nướng nắng, mời ai ăn cùng.
+    @endif
+</p>
+@else
 <h1 id="brand-hero-title" class="brand-hero-poem">@if(!empty($shopContent['hero_title'])){{ $shopContent['hero_title'] }}@else<span><span>Gói chút hương bánh</span> <span>vào ngày mới,</span></span> <span><span>để những điều bình thường</span> <span>cũng hóa thân quen.</span></span>@endif</h1>
 <p class="brand-hero-lead">{{ ($shopContent['hero_lead'] ?? '') ?: 'Mùi cà phê giữ chân buổi sáng, hương bánh thơm níu lại chút bình yên.' }}</p>
+@endif
 <div class="brand-hero-actions"><a class="button button-dark" href="{{ ($shopContent['button_url']??'') ?: route('catalog') }}">{{ ($shopContent['button_text']??'') ?: 'Khám phá thực đơn' }} <x-icon name="arrow"/></a><a class="text-link" href="#foodfast-story">Câu chuyện Bếp Sớm <x-icon name="arrow"/></a></div>
 </div>
+@unless($showFilm)
 <figure class="brand-hero-photo" data-bakery-hero>
 @if(!empty($shopContent['hero_phone_image']))<picture style="display:contents"><source media="(max-width:700px)" srcset="{{ asset('upload/'.$shopContent['hero_phone_image']) }}">@endif
 <img src="{{ !empty($shopContent['hero_image']) ? asset('upload/'.$shopContent['hero_image']) : asset('brand/brand-hero.webp') }}" alt="Bàn bánh và cà phê trong ánh sáng ấm" width="1672" height="941" fetchpriority="high" decoding="async" @if(!empty($shopContent['hero_image'])) style="object-position:{{ $shopContent['hero_focus']??50 }}% 50%" @endif>
 @if(!empty($shopContent['hero_phone_image']))</picture>@endif
 </figure>
-</section>
 @vite('resources/js/bakery-hero.js')
+@endunless
+</section>
 <section class="brand-intro container" id="foodfast-story" aria-labelledby="intro-title"><h2 id="intro-title">Một thực đơn.<br>Nhiều khẩu vị.</h2><div><p>Không phải lúc nào bạn cũng muốn cùng một món. Có hôm là bánh mì mặn, có hôm là một miếng bánh kem, có hôm chỉ cần một ly cà phê.</p><p>Bếp Sớm dành chỗ cho những lựa chọn ấy — để bạn khám phá từng loại món, xem rõ giá và chọn phần ăn theo ý mình.</p><a class="text-link" href="{{ route('about') }}">Tìm hiểu về Bếp Sớm <x-icon name="arrow"/></a></div></section>
 <section class="brand-categories container" aria-labelledby="categories-title"><div class="section-heading"><div><h2 id="categories-title">Hôm nay, bạn thích gì?</h2><p>Khám phá thực đơn theo từng loại món.</p></div><a class="text-link" href="{{ route('catalog') }}">Xem tất cả <x-icon name="arrow"/></a></div><div class="brand-category-grid">
 @foreach($categories as $category)@php($sample=$products->firstWhere('nhom_id',$category->id))@if($sample)<a class="brand-category" href="{{ route('catalog',['nhom_id'=>$category->id]) }}"><div class="brand-category-photo">@include('partials.food-picture',['filename'=>$sample->img1,'alt'=>''])</div><h3>{{ $category->tennhom }}</h3><span>{{ $products->where('nhom_id',$category->id)->count() }} món <x-icon name="arrow"/></span></a>@endif @endforeach

@@ -1,3 +1,9 @@
+<IfModule mod_headers.c>
+    <FilesMatch "^binh-minh-v4(-small)?\.(mp4|webp)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

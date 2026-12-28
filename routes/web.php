@@ -12,6 +12,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [Store::class, 'home'])->name('home');
+// PHP's development server ignores byte ranges, including short video probes.
+// Deployed sites serve the same files directly from public/brand.
+if (app()->environment('local', 'testing')) {
+    Route::get('/banner/{file}', function (string $file) {
+        return response()->file(public_path('brand/'.$file), [
+            'Content-Type' => str_ends_with($file, '.mp4') ? 'video/mp4' : 'image/webp',
+            'Cache-Control' => 'public, max-age=604800',
+        ]);
+    })->where('file', 'binh-minh-v4(?:(?:-small)?\.mp4|\.webp)')
+        ->withoutMiddleware('web')->name('home.banner');
+}
 Route::get('/thuc-don', [Store::class, 'catalog'])->name('catalog');
 Route::get('/mon/{id}', [Store::class, 'detail'])->name('product');
 Route::get('/lien-he', [Store::class, 'contact'])->name('contact');

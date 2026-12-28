@@ -41,3 +41,127 @@
 }
 
 @media(max-width:800px){.brand-hero-five .brand-hero-copy h1.brand-hero-poem>span+span{font-size:.9em;text-wrap:pretty}}
+
+/* Bình minh ở Bếp Sớm. Reserve the same space for the poster and film. */
+.brand-hero-sunrise {
+    --paper: #f7eedf;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(400px, 42vw, 920px);
+    overflow: hidden;
+    background: var(--paper);
+}
+.sunrise-film {
+    position: absolute;
+    inset: 0 0 0 29%;
+    background: #e5d3b8;
+}
+.sunrise-film :is(video, img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 52% 50%;
+}
+.sunrise-film::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--paper), rgb(247 238 223 / 94%) 7%,
+        rgb(247 238 223 / 55%) 17%, rgb(247 238 223 / 11%) 26%, transparent 35%);
+}
+.sunrise-toggle {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: rgb(255 255 255 / 85%);
+    background: transparent;
+    cursor: pointer;
+}
+.sunrise-toggle svg {
+    display: block;
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    margin: auto;
+    padding: 7px;
+    border-radius: 50%;
+    background: rgb(32 28 18 / 35%);
+    backdrop-filter: blur(5px);
+}
+.sunrise-toggle:focus-visible { outline: 2px solid white; outline-offset: -4px }
+.sunrise-toggle:focus-visible svg, .sunrise-toggle:active svg { color: white; background: #23392ed9 }
+@media (hover: hover) {
+    .sunrise-toggle:hover svg { color: white; background: #23392ed9 }
+}
+.sunrise-toggle.is-playing .sunrise-play,
+.sunrise-toggle:not(.is-playing) .sunrise-pause,
+.sunrise-toggle[hidden] { display: none }
+.brand-hero-sunrise .brand-hero-copy {
+    position: relative;
+    width: 46%;
+    min-width: 0;
+    padding: 36px 0 36px 5.4vw;
+    overflow-wrap: anywhere;
+}
+.brand-hero-sunrise .brand-hero-copy h1 {
+    font: 540 min(4.42vw, 96px)/1.16 var(--font-display);
+    letter-spacing: -.04em;
+    color: #23493b;
+    margin: 0;
+    text-wrap: balance;
+}
+.brand-hero-sunrise .brand-hero-copy h1 em {
+    font-size: inherit;
+    font-weight: 510;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: #a74726;
+    margin-top: .04em;
+    padding: 0;
+}
+.brand-hero-sunrise .brand-hero-copy p {
+    width: 100%;
+    max-width: min(32vw, 24em);
+    margin: 1.3em 0 1.55em;
+    font-size: clamp(14px, 1.1vw, 19px);
+    line-height: 1.7;
+    color: #544b3c;
+    text-wrap: balance;
+}
+.brand-hero-sunrise .brand-hero-actions { gap: 22px; max-width: 100% }
+.brand-hero-sunrise .brand-hero-actions .button {
+    min-height: 54px;
+    padding-inline: 24px;
+    gap: 16px;
+    border-radius: 8px;
+    background: #254c3c;
+    color: white;
+    font-size: clamp(14px, 1.05vw, 17px);
+}
+.brand-hero-sunrise .brand-hero-actions .button:hover { background: #163d2d }
+.brand-hero-sunrise .text-link { color: #3f594a; font-size: clamp(13px, .97vw, 16px) }
+.brand-hero-sunrise .text-link svg { width: 17px }
+@media (max-width: 990px) {
+    .brand-hero-sunrise .brand-hero-copy { padding-left: 4vw }
+    .brand-hero-sunrise .brand-hero-copy p { max-width: 37vw }
+}
+@media (max-width: 700px) {
+    .brand-hero-sunrise { flex-direction: column; min-height: 0 }
+    .sunrise-film { position: relative; inset: auto; width: 100%; height: 69vw }
+    .sunrise-film::after { display: none }
+    .sunrise-toggle { right: 6px; bottom: 6px }
+    .sunrise-toggle svg { width: 28px; height: 28px }
+    .brand-hero-sunrise .brand-hero-copy { width: 100%; padding: 25px 6vw 32px }
+    .brand-hero-sunrise .brand-hero-copy h1 { font-size: clamp(34px, 9.5vw, 50px); line-height: 1.15 }
+    .brand-hero-sunrise .brand-hero-copy p { max-width: 24em; margin: 15px 0 20px; line-height: 1.68; text-wrap: pretty }
+    .brand-hero-sunrise .brand-hero-actions { gap: 21px }
+    .brand-hero-sunrise .brand-hero-actions .button { min-height: 49px; padding-inline: 20px }
+}
